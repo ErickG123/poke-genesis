@@ -1,0 +1,84 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">{{ i18n.t('app.subtitle') }}</p>
+    <h1>{{ i18n.t('vision.title') }}</h1>
+    <p class="muted">{{ i18n.t('vision.description') }}</p>
+  </div>
+</section>
+
+<section class="review-toolbar" aria-labelledby="queue-heading">
+  <div>
+    <h2 id="queue-heading">{{ i18n.t('vision.queueTitle') }}</h2>
+    <p class="muted">{{ i18n.t('vision.localNotice') }}</p>
+  </div>
+  <label class="file-picker">
+    <span>{{ i18n.t('vision.importQueue') }}</span>
+    <input type="file" accept="application/json,.json" (change)="loadQueue($event)" />
+  </label>
+</section>
+
+@if (error()) {
+  <p class="error-message" role="alert">{{ error() }}</p>
+}
+
+@if (candidates().length === 0) {
+  <section class="empty-state">
+    <h2>{{ i18n.t('vision.emptyTitle') }}</h2>
+    <p>{{ i18n.t('vision.emptyBody') }}</p>
+  </section>
+} @else {
+  <section class="review-list" aria-label="{{ i18n.t('vision.queueTitle') }}">
+    @for (candidate of candidates(); track candidate.interventionId) {
+      <article class="review-card">
+        <header>
+          <div>
+            <h3>{{ candidate.frameId }}</h3>
+            <p class="muted">{{ i18n.t('vision.originalText') }}: {{ candidate.rawText || '—' }}</p>
+          </div>
+          <span class="review-status" [class.reviewed]="candidate.reviewed">
+            {{ candidate.reviewed ? i18n.t('vision.reviewed') : i18n.t('vision.pending') }}
+          </span>
+        </header>
+        <div class="preview-picker">
+          <label [for]="'preview-' + candidate.interventionId">{{ i18n.t('vision.attachPreview') }}</label>
+          <input [id]="'preview-' + candidate.interventionId" type="file" accept="image/png" (change)="attachPreview($event, candidate)" />
+          @if (candidate.previewUrl) {
+            <img class="frame-preview" [src]="candidate.previewUrl" [alt]="i18n.t('vision.previewAlt') + ' ' + candidate.frameId" />
+          }
+        </div>
+        <div class="review-fields">
+          <label>
+            {{ i18n.t('vision.correctedText') }}
+            <input [(ngModel)]="candidate.correctedText" [name]="'text-' + candidate.interventionId" />
+          </label>
+          <label>
+            {{ i18n.t('vision.screenState') }}
+            <select [(ngModel)]="candidate.correctedState" [name]="'state-' + candidate.interventionId">
+              @for (state of screenStates; track state) {
+                <option [value]="state">{{ state }}</option>
+              }
+            </select>
+          </label>
+          <p class="muted">
+            {{ i18n.t('vision.confidence') }}:
+            {{ candidate.confidence === null ? i18n.t('overview.unknown') : (candidate.confidence | number: '1.0-3') }}
+          </p>
+        </div>
+        <button type="button" class="review-button" (click)="markReviewed(candidate)">
+          {{ i18n.t('vision.markReviewed') }}
+        </button>
+      </article>
+    }
+  </section>
+
+  <section class="export-panel">
+    <label>
+      {{ i18n.t('vision.reviewer') }}
+      <input [ngModel]="reviewer()" (ngModelChange)="reviewer.set($event)" name="reviewer" autocomplete="off" />
+    </label>
+    <button type="button" class="export-button" (click)="exportReviews()">
+      {{ i18n.t('vision.exportReviews') }}
+    </button>
+    <p class="muted">{{ i18n.t('vision.interventionNote') }}</p>
+  </section>
+}

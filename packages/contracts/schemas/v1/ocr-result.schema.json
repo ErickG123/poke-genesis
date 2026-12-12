@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/ocr-result.schema.json",
+  "title": "PokéGenesis OCR result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "frame_id", "frame_index", "frame_sha256", "simulated", "source", "engine", "engine_version", "language", "psm", "words", "raw_text", "normalized_text", "character_confidences", "language_detection", "elapsed_ms", "pipeline_version", "limitations"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "frame_id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+    "frame_index": {"type": "integer", "minimum": 0},
+    "frame_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "simulated": {"type": "boolean"},
+    "source": {"type": "string", "minLength": 1},
+    "engine": {"const": "tesseract-cli"},
+    "engine_version": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "minLength": 1},
+    "psm": {"type": "integer", "minimum": 0, "maximum": 13},
+    "words": {"type": "array", "items": {"$ref": "#/$defs/word"}},
+    "raw_text": {"type": "string"},
+    "normalized_text": {"type": "string"},
+    "character_confidences": {"type": "null", "description": "Tesseract TSV provides word-level confidence only."},
+    "language_detection": {"const": "not_detected"},
+    "elapsed_ms": {"type": "number", "minimum": 0},
+    "pipeline_version": {"const": "pg10-ocr-v1"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "word": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "confidence", "bbox", "line"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "bbox": {"type": "array", "prefixItems": [{"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}], "items": false, "minItems": 4, "maxItems": 4},
+        "line": {"type": "array", "prefixItems": [{"type": "integer", "minimum": 1}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 1}], "items": false, "minItems": 4, "maxItems": 4}
+      }
+    }
+  }
+}

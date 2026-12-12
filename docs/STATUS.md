@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-08 foi commitada como PARTIAL; PG-09 finalizada como PARTIAL após validação em 2026-12-12. PG-08: identidade ROM impede leitura real; PG-09: falta captura local ativa e OpenCV.
+PG-08 foi commitada como PARTIAL; PG-09 finalizada como PARTIAL; PG-10 finalizada como PARTIAL em 2026-12-12. PG-08: identidade ROM impede leitura real; PG-09/PG-10: captura real e anotações humanas ainda faltam.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -33,7 +33,7 @@ PG-08 foi commitada como PARTIAL; PG-09 finalizada como PARTIAL após validaçã
 | PG-07 Atlas de referência de FireRed | PASS | PG-01, PG-04, PG-06 | `SPEC-0007`, `ADR-0006`, atlas e relatório; compatibilidade com ROM continua não verificada |
 | PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | SPEC-0008/ADR-0007; passos para desbloqueio no relatório |
 | PG-09 Pipeline visual e dataset studio | PARTIAL | PG-02, PG-04, PG-06 | SPEC-0009/ADR-0008; gates reais e próximos passos no relatório |
-| PG-10 Reconhecimento de telas, OCR e menus | NOT_STARTED | PG-09 |
+| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 (PARTIAL) | `docs/reports/PG-10-report.md`; OCR Tesseract sintético, suíte Python (1 skip), 4 testes UI; telas reais BLOCKED |
 | PG-11 Percepção de mapa e objetos | NOT_STARTED | PG-09, PG-10 |
 | PG-12 Atlas observado e navegação | NOT_STARTED | PG-11, PG-06 |
 | PG-13 Percepção de batalhas e enciclopédia observada | NOT_STARTED | PG-10, PG-11 |
@@ -67,6 +67,6 @@ PG-08 foi commitada como PARTIAL; PG-09 finalizada como PARTIAL após validaçã
 
 ## Evidências
 
-- Relatórios: `docs/reports/PG-00-report.md` a `docs/reports/PG-07-report.md`.
+- Relatórios: `docs/reports/PG-00-report.md` a `docs/reports/PG-10-report.md`.
 - Inventário: `docs/operations/inventario-ambiente.md`.
 - Artefatos privados: `.local/` (ignorado pelo Git).

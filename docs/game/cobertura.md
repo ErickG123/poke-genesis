@@ -58,3 +58,7 @@ Fase PASS. Tauri/Angular inicializados; handshake real da ponte mGBA e sessão m
 ## Infraestrutura PG-06 — isolamento científico
 
 Fase PASS para contratos e boundaries locais: projectors por modo, provenance de recompensa, schemas disjuntos, subprocessos de protocolo, namespace stores separados, ACL da aplicação e invalidação de runs contaminadas foram exercitados com frames/IDs/canários sintéticos. Os workers retornam apenas `INPUT_ACCEPTED`; não executam política, OCR, inferência, scoring, avaliação do jogo ou treinamento. Nenhum item foi adicionado aos namespaces de jogo, que permanecem 0/unknown. Ver [relatório PG-06](../reports/PG-06-report.md) e os limites do [threat model](../security/PG-06-threat-model.md).
+
+## PG-10 — telas, OCR e menus
+
+Nenhuma screenshot real nem anotação de tela foi selecionada para PG-10. As contagens de `observed` e `agent_knowledge` continuam 0/unknown; as duas palavras reconhecidas em imagem sintética não representam cobertura do jogo. O baseline de tela não possui template FireRed calibrado. Consulte [SPEC-0010](../specifications/SPEC-0010-ocr-menus.md), [benchmark sintético](../ocr/PG-10-benchmark.md) e [relatório](../reports/PG-10-report.md).

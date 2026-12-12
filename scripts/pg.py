@@ -569,6 +569,38 @@ def command_dataset(parsed: argparse.Namespace) -> int:
     return 0
 
 
+def command_vision(parsed: argparse.Namespace) -> int:
+    sys.path.insert(0, str(ROOT / "python"))
+    from pokegenesis.ocr import (
+        evaluate_ocr,
+        import_human_review_export,
+        run_tesseract_rgb8,
+    )
+    from pokegenesis.png import decode_rgb8_png
+
+    if parsed.vision_command == "ocr-png":
+        image_path = Path(parsed.path).expanduser().resolve(strict=True)
+        if not image_path.is_file() or image_path.stat().st_size > 16 * 1024 * 1024:
+            raise ValueError("input must be a local PNG file no larger than 16 MiB")
+        width, height, pixels = decode_rgb8_png(image_path.read_bytes())
+        result = run_tesseract_rgb8(width, height, pixels, frame_id=parsed.frame_id,
+                                    frame_index=parsed.frame_index, source="imported_image",
+                                    simulated=parsed.simulated, language=parsed.language,
+                                    psm=parsed.psm, upscale=parsed.upscale,
+                                    executable=parsed.executable, timeout_seconds=parsed.timeout)
+        output = result.to_dict()
+    elif parsed.vision_command == "evaluate":
+        references = json.loads(Path(parsed.references).read_text(encoding="utf-8"))
+        predictions = json.loads(Path(parsed.predictions).read_text(encoding="utf-8"))
+        output = evaluate_ocr(references, predictions, annotations_source=parsed.annotations_source,
+                              split_name=parsed.split_name)
+    else:
+        output = {"origin": "human_intervention",
+                  "records": import_human_review_export(parsed.queue, parsed.reviews)}
+    print(json.dumps(output, ensure_ascii=False, indent=2))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -640,6 +672,26 @@ def main() -> int:
     export_dataset = dataset_subparsers.add_parser("export", help="export local COCO or YOLO package")
     export_dataset.add_argument("dataset_id")
     export_dataset.add_argument("--format", choices=("coco", "yolo"), required=True)
+    vision_parser = subparsers.add_parser("vision", help="run local screen/OCR evaluation tools")
+    vision_subparsers = vision_parser.add_subparsers(dest="vision_command", required=True)
+    ocr_parser = vision_subparsers.add_parser("ocr-png", help="OCR one explicitly selected local PNG using local Tesseract")
+    ocr_parser.add_argument("path")
+    ocr_parser.add_argument("--frame-id", default="frame-imported-image")
+    ocr_parser.add_argument("--frame-index", type=int, default=0)
+    ocr_parser.add_argument("--language", required=True, help="installed Tesseract language, e.g. eng or por")
+    ocr_parser.add_argument("--psm", type=int, default=6)
+    ocr_parser.add_argument("--upscale", type=int, default=3)
+    ocr_parser.add_argument("--timeout", type=float, default=15)
+    ocr_parser.add_argument("--executable", help="explicit local Tesseract CLI path")
+    ocr_parser.add_argument("--simulated", action="store_true", help="mark this input as a synthetic fixture")
+    evaluate_parser = vision_subparsers.add_parser("evaluate", help="score predictions against separate annotation JSON")
+    evaluate_parser.add_argument("references")
+    evaluate_parser.add_argument("predictions")
+    evaluate_parser.add_argument("--annotations-source", choices=("human", "synthetic_fixture"), required=True)
+    evaluate_parser.add_argument("--split-name", choices=("validation", "test"), required=True)
+    review_import_parser = vision_subparsers.add_parser("review-import", help="append desktop corrections to a private queue history")
+    review_import_parser.add_argument("queue")
+    review_import_parser.add_argument("reviews")
     parsed = parser.parse_args()
     try:
         if parsed.command == "bootstrap":
@@ -658,6 +710,8 @@ def main() -> int:
             return command_oracle(parsed)
         if parsed.command == "dataset":
             return command_dataset(parsed)
+        if parsed.command == "vision":
+            return command_vision(parsed)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         if isinstance(error, OSError):
             print(f"error: local file operation failed ({type(error).__name__}); check the path and permissions", file=sys.stderr)

@@ -15,8 +15,7 @@ export const routes: Routes = [
   {
     path: 'vision',
     loadComponent: () =>
-      import('./features/empty-feature.page').then((module) => module.EmptyFeaturePage),
-    data: { titleKey: 'nav.vision' },
+      import('./features/vision/vision-review.page').then((module) => module.VisionReviewPage),
   },
   {
     path: 'atlas',
