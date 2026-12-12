@@ -1,0 +1,60 @@
+# Estado do PokéGenesis
+
+Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e testes aplicáveis comprovados.
+
+## Fase atual
+
+| Fase | Status | Dependências | Última evidência |
+|---|---|---|---|
+| PG-00 Fundação | PASS | nenhuma | `docs/reports/PG-00-report.md`; cinco testes sintéticos passaram; hash da ROM preservado |
+
+## Índice de fases
+
+| Fase | Status | Dependências |
+|---|---|---|
+| PG-00 Fundação e governança | PASS | nenhuma |
+| PG-01 Registro e identidade da ROM | NOT_STARTED | PG-00 |
+| PG-02 Spike e adaptador do emulador | NOT_STARTED | PG-01 |
+| PG-03 Sessões, controle e replay | NOT_STARTED | PG-02 |
+| PG-04 Event store, evidências e observabilidade | NOT_STARTED | PG-00; integrar PG-02/03 |
+| PG-05 Fundação desktop e IPC | NOT_STARTED | PG-00, PG-04 |
+| PG-06 Isolamento científico e modos de acesso | NOT_STARTED | PG-02, PG-04 |
+| PG-07 Atlas de referência de FireRed | NOT_STARTED | PG-01, PG-04, PG-06 |
+| PG-08 Oráculo técnico de avaliação | NOT_STARTED | PG-01, PG-06, PG-07 |
+| PG-09 Pipeline visual e dataset studio | NOT_STARTED | PG-02, PG-04, PG-06 |
+| PG-10 Reconhecimento de telas, OCR e menus | NOT_STARTED | PG-09 |
+| PG-11 Percepção de mapa e objetos | NOT_STARTED | PG-09, PG-10 |
+| PG-12 Atlas observado e navegação | NOT_STARTED | PG-11, PG-06 |
+| PG-13 Percepção de batalhas e enciclopédia observada | NOT_STARTED | PG-10, PG-11 |
+| PG-14 Ambientes Gymnasium e agentes baseline | NOT_STARTED | PG-02, PG-04, PG-06, PG-10 |
+| PG-15 Treinamento RL e registro de modelos | NOT_STARTED | PG-14 |
+| PG-16 Demonstração humana e curriculum | NOT_STARTED | PG-03, PG-14, PG-15 |
+| PG-17 Multiverso e experimentação contrafactual | NOT_STARTED | PG-03, PG-04, PG-06 |
+| PG-18 Memória científica e grafo de conhecimento | NOT_STARTED | PG-04, PG-06, PG-09, PG-13 |
+| PG-19 Hipóteses e descoberta causal | NOT_STARTED | PG-17, PG-18 |
+| PG-20 Agente cientista autônomo | NOT_STARTED | PG-12, PG-17, PG-18, PG-19 |
+| PG-21 Mecânicas de terreno e encontros | NOT_STARTED | PG-20 |
+| PG-22 Descoberta de mecânicas de batalha | NOT_STARTED | PG-13, PG-17, PG-20 |
+| PG-23 Campanhas de mapeamento e progressão | NOT_STARTED | PG-07, PG-12, PG-13, PG-20, PG-22 |
+| PG-24 Mundos modificados e avaliação cega | NOT_STARTED | PG-01, PG-06, PG-17, PG-20 |
+| PG-25 World model e previsão de consequências | NOT_STARTED | PG-09, PG-14, PG-17, PG-18 |
+| PG-26 Planejamento local e agentes híbridos | NOT_STARTED | PG-16, PG-18, PG-20, PG-25 |
+| PG-27 Cooperação, crítica e gerações | NOT_STARTED | PG-18, PG-20, PG-26 |
+| PG-28 Treinamento paralelo e gerenciamento de recursos | NOT_STARTED | PG-15, PG-17, PG-20 |
+| PG-29 Laboratório desktop e documentação navegável | NOT_STARTED | PG-05, PG-07, PG-18, PG-20, PG-28 |
+| PG-30 Benchmark científico e ablações | NOT_STARTED | PG-20, PG-22, PG-24, PG-25, PG-26, PG-27 |
+| PG-31 Auditoria, segurança, backup e release | NOT_STARTED | todas as fases aplicáveis |
+
+## Riscos e dependências abertas
+
+- ROM está identificada por hash/header local; revisão, idioma e compatibilidade não validados. Detalhes em `docs/operations/inventario-ambiente.md`.
+- Rust instalado é nightly; Tauri CLI, Angular CLI e `uv` não foram encontrados. Nenhum software foi instalado.
+- mGBA não foi localizado nem testado. Nenhum treinamento foi iniciado.
+- Cobertura de jogo e do agente permanece não mapeada; ver `docs/game/cobertura.md`.
+- Hardware observado: Intel Core i5-12400 (6 cores/12 threads), 16 GiB RAM; disco livre variou entre consultas e permanece snapshot.
+
+## Evidências
+
+- Relatório da fase atual: `docs/reports/PG-00-report.md`.
+- Inventário: `docs/operations/inventario-ambiente.md`.
+- Artefatos privados: `.local/` (ignorado pelo Git).

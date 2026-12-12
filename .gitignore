@@ -1,0 +1,41 @@
+# ROMs, BIOS, saves and emulator state are private user data in any directory.
+*.gba
+*.gb
+*.gbc
+*.rom
+*.sav
+*.srm
+*.state*
+*.bios
+*bios*.bin
+*.dmp
+*.dump
+*.7z
+*.rar
+*.zip
+
+# PokéGenesis runtime data, experiments and private outputs.
+.local/
+**/runs/
+**/snapshots/
+**/datasets/
+**/models/
+**/checkpoints/
+**/oracle/
+**/benchmarks/private/
+
+# Local secrets and Python/JS/Rust build artifacts.
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+node_modules/
+dist/
+target/
+coverage/
+*.log
