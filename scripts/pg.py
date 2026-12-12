@@ -465,6 +465,32 @@ def command_test() -> int:
     return 0 if result.wasSuccessful() else 1
 
 
+def command_atlas(parsed: argparse.Namespace) -> int:
+    sys.path.insert(0, str(ROOT / "python"))
+    from pokegenesis.reference_atlas import (
+        coverage_report,
+        search_catalog,
+        sync_catalog,
+        verify_catalog,
+        write_markdown,
+    )
+
+    if parsed.atlas_command == "sync":
+        result = sync_catalog()
+    elif parsed.atlas_command == "search":
+        result = search_catalog(parsed.query, limit=parsed.limit, category=parsed.category)
+    elif parsed.atlas_command == "coverage":
+        result = coverage_report()
+    elif parsed.atlas_command == "render":
+        result = write_markdown()
+    elif parsed.atlas_command == "verify":
+        result = verify_catalog()
+    else:
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -482,6 +508,16 @@ def main() -> int:
     rom_subparsers.add_parser("list", help="list registry entries without exposing local paths")
     verify_parser = rom_subparsers.add_parser("verify", help="verify a registered ROM hash and header")
     verify_parser.add_argument("target", nargs="?", help="rom_id or path to a registered .gba")
+    atlas_parser = subparsers.add_parser("atlas", help="reference atlas search and coverage tools")
+    atlas_subparsers = atlas_parser.add_subparsers(dest="atlas_command", required=True)
+    atlas_subparsers.add_parser("sync", help="idempotently import curated source facts into private reference_atlas storage")
+    search_parser = atlas_subparsers.add_parser("search", help="search the private reference atlas as researcher")
+    search_parser.add_argument("query")
+    search_parser.add_argument("--category", choices=("maps", "map_connections", "layouts", "tiles_and_behaviors", "warps", "npcs", "scripts", "encounters", "species", "moves", "items", "trainers", "quests", "ui_states", "mechanics", "limits"))
+    search_parser.add_argument("--limit", type=int, default=50)
+    atlas_subparsers.add_parser("coverage", help="show coverage counts and unknown denominators by category")
+    atlas_subparsers.add_parser("render", help="regenerate the attributed Markdown atlas")
+    atlas_subparsers.add_parser("verify", help="verify catalog records and private SQLite integrity")
     parsed = parser.parse_args()
     try:
         if parsed.command == "bootstrap":
@@ -494,6 +530,8 @@ def main() -> int:
             return command_test()
         if parsed.command == "rom":
             return command_rom(parsed)
+        if parsed.command == "atlas":
+            return command_atlas(parsed)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         if isinstance(error, OSError):
             print(f"error: local file operation failed ({type(error).__name__}); check the path and permissions", file=sys.stderr)

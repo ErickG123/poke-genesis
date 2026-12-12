@@ -93,6 +93,23 @@ class EventStoreTests(unittest.TestCase):
             self.store._connection.execute("DELETE FROM events WHERE event_id='event-test001'")
         self.assertEqual(self.store.verify_integrity()["status"], "PASS")
 
+    def test_record_search_is_bounded_filters_latest_versions_and_escapes_wildcards(self):
+        for record_id, map_id in (("knowledge-search-map001", "MAP_PALLET_TOWN"),
+                                  ("knowledge-search-map002", "MAP_ROUTE1")):
+            self.store.store_record({
+                "record_type": "knowledge", "record_id": record_id, "version": 1,
+                "schema_version": SCHEMA_VERSION, "created_at_utc": "2026-12-12T12:00:00Z",
+                "source": "synthetic_test", "provenance": {"fixture": "synthetic"},
+                "payload": {"namespace": "reference_atlas", "statement": map_id,
+                            "status": "VERIFIED", "evidence_refs": []},
+            })
+        found = self.store.query_records(search="pallet", record_type="knowledge", limit=1)
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["record_id"], "knowledge-search-map001")
+        self.assertEqual(self.store.query_records(search="MAP_%", record_type="knowledge"), [])
+        with self.assertRaises(ValueError):
+            self.store.query_records(limit=1001)
+
     def test_batch_failure_rolls_back_and_reopens_cleanly(self):
         self.store.store_record(self.run_record())
         with self.assertRaisesRegex(ContractError, "does not exist"):

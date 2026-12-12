@@ -29,8 +29,6 @@ SCHEMA_VERSION = "1.0.0"
 MAX_AGENT_MESSAGE_BYTES = 512 * 1024
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$")
 _SAFE_FIELD = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
-
-
 class AccessMode(str, Enum):
     VISION_ONLY = "VISION_ONLY"
     VISION_ORACLE_REWARD = "VISION_ORACLE_REWARD"
@@ -49,6 +47,14 @@ class Namespace(str, Enum):
     OBSERVED_ATLAS = "observed_atlas"
     AGENT_KNOWLEDGE = "agent_knowledge"
     ORACLE_EVAL = "oracle_eval"
+
+
+_NAMESPACE_PATHS = {
+    Namespace.REFERENCE_ATLAS: Path("atlas") / "reference",
+    Namespace.OBSERVED_ATLAS: Path("atlas") / "observed",
+    Namespace.AGENT_KNOWLEDGE: Path("knowledge"),
+    Namespace.ORACLE_EVAL: Path("oracle"),
+}
 
 
 class AccessRole(str, Enum):
@@ -480,7 +486,7 @@ def open_namespace(
 
     base = Path(root).expanduser().resolve()
     base.mkdir(parents=True, exist_ok=True)
-    target = base / parsed_namespace.value
+    target = base / _NAMESPACE_PATHS[parsed_namespace]
     resolved = target.resolve()
     if not resolved.is_relative_to(base):
         raise AccessDenied("namespace path escapes its configured root")
@@ -500,7 +506,7 @@ def open_private_namespace(
 ) -> NamespaceHandle:
     """Production router with a fixed private root; the agent supplies no paths."""
     repo_root = Path(__file__).resolve().parents[2]
-    root = repo_root / ".local" / "science" / "namespaces"
+    root = repo_root / ".local"
     return open_namespace(root, role, namespace, operation, closed_episode=closed_episode)
 
 
@@ -571,6 +577,15 @@ class NamespaceHandle:
                      limit: int = 1000) -> list[dict[str, Any]]:
         self._check("read")
         return self._store.query_events(run_id=run_id, event_type=event_type, limit=limit)
+
+    def query_records(self, *, search: str | None = None, record_type: str | None = None,
+                      limit: int = 100) -> list[dict[str, Any]]:
+        self._check("read")
+        return self._store.query_records(search=search, record_type=record_type, limit=limit)
+
+    def verify_integrity(self) -> dict[str, Any]:
+        self._check("read")
+        return self._store.verify_integrity()
 
     def read_blob(self, digest: str) -> bytes:
         self._check("read")

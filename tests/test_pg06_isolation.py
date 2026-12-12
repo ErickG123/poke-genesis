@@ -276,7 +276,7 @@ class IsolationTests(unittest.TestCase):
         with self.assertRaises(AccessDenied):
             open_namespace(self.root / "namespaces", AccessRole.AGENT, Namespace.REFERENCE_ATLAS, "read")
         self.assertEqual(len({observed_db, knowledge_db, oracle_db, reference_db}), 4)
-        self.assertEqual(len(list((self.root / "namespaces").iterdir())), 4)
+        self.assertEqual(len(list((self.root / "namespaces").rglob("events.sqlite3"))), 4)
 
     def test_leakage_invalidation_is_terminal_audited_and_excludes_benchmark(self):
         run = self.root / "run"

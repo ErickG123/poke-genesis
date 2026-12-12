@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/contracts/reference-atlas-entry/v1",
+  "title": "PokéGenesis reference atlas entry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "entry_id", "variant_id", "category", "entity_type", "entity_id", "status", "facts", "source", "evidence", "confidence", "confidence_method", "compatibility"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "entry_id": {"$ref": "#/$defs/id"},
+    "variant_id": {"$ref": "#/$defs/id"},
+    "category": {"enum": ["maps", "map_connections", "layouts", "tiles_and_behaviors", "warps", "npcs", "scripts", "encounters", "species", "moves", "items", "trainers", "quests", "ui_states", "mechanics", "limits"]},
+    "entity_type": {"enum": ["map", "map_connection", "layout", "tile_behavior", "warp", "npc", "script", "encounter_table", "species", "move", "item", "trainer", "quest_flag", "ui_state", "mechanic", "limit"]},
+    "entity_id": {"$ref": "#/$defs/id"},
+    "status": {"enum": ["NOT_MAPPED", "PARTIAL", "VERIFIED", "CONFLICT", "NOT_APPLICABLE"]},
+    "facts": {"type": "object", "maxProperties": 32},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_id", "repository_url", "revision", "file", "license_status"],
+      "properties": {
+        "source_id": {"$ref": "#/$defs/id"},
+        "repository_url": {"type": "string", "format": "uri"},
+        "revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+        "file": {"type": "string", "minLength": 1, "maxLength": 300},
+        "license_status": {"enum": ["declared", "not_declared", "unknown"]}
+      }
+    },
+    "evidence": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/evidence"}},
+    "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "confidence_method": {"enum": ["direct_source_field", "cross_source_agreement", "human_review", "not_calibrated", "unknown"]},
+    "compatibility": {"enum": ["source_profile_only", "verified_against_rom", "unverified", "conflict"]},
+    "notes": {"type": "string", "maxLength": 1000}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidence_id", "url", "file", "line_start", "line_end", "relation"],
+      "properties": {
+        "evidence_id": {"$ref": "#/$defs/id"},
+        "url": {"type": "string", "format": "uri"},
+        "file": {"type": "string", "minLength": 1, "maxLength": 300},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1},
+        "relation": {"enum": ["supports", "refutes", "context"]}
+      }
+    }
+  }
+}

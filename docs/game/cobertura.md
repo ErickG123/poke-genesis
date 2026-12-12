@@ -4,12 +4,14 @@ Este é o índice inicial de cobertura, não um mapa do jogo. O catálogo comple
 
 | Namespace | Itens mapeados | Denominador | Status |
 |---|---:|---|---|
-| reference | 0 | unknown | NOT_MAPPED |
+| reference_atlas | 7 (3 mapas, 4 conexões) | unknown | PARTIAL; source profile only |
 | observed | 0 | unknown | NOT_MAPPED |
 | agent_knowledge | 0 | unknown | NOT_MAPPED |
 | oracle_eval | 0 | unknown | NOT_MAPPED |
 
-Nenhum mapa, mecânica, entidade ou campanha foi verificado nesta fase. Esses zeros são estado do catálogo inicial, não métrica de desempenho ou prova de ausência no jogo. Não usar a referência como memória do agente.
+PG-07 adicionou sete fatos estruturais curados do perfil-fonte inglês `pret/pokefirered`, commit `ce6406d8c2eaf46d543c8a2606de0c3cb1951982`: três IDs/tipos de mapa e quatro conexões dirigidas. Eles são `VERIFIED` somente nas linhas citadas da fonte upstream; compatibilidade com a ROM local permanece não verificada. O catálogo não cobre o jogo completo e não é memória do agente. Consulte o [atlas de referência](reference-atlas.md) e o [relatório PG-07](../reports/PG-07-report.md).
+
+Os denominadores permanecem `unknown`; portanto não há fração de cobertura. Os zeros dos demais namespaces indicam estado dos respectivos catálogos e não provam ausência de conteúdo no jogo.
 
 ## Identidade técnica da ROM
 

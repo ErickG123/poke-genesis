@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "firered-en-source-initial-v1",
+  "source_profile": {
+    "source_id": "pret-pokefirered",
+    "repository_url": "https://github.com/pret/pokefirered",
+    "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+    "license_status": "not_declared",
+    "checked_at_utc": "2026-12-12T19:57:34Z",
+    "scope": "English FireRed/LeafGreen decompilation source tree; build revision not linked to local ROM",
+    "target_rom_compatibility": "unverified"
+  },
+  "entries": [
+    {
+      "schema_version": "1.0.0",
+      "entry_id": "map-pallet-town",
+      "variant_id": "source:pret-pokefirered:english-build-family",
+      "category": "maps",
+      "entity_type": "map",
+      "entity_id": "MAP_PALLET_TOWN",
+      "status": "VERIFIED",
+      "facts": {
+        "display_name": "PalletTown",
+        "map_type": "MAP_TYPE_TOWN"
+      },
+      "source": {
+        "source_id": "pret-pokefirered",
+        "repository_url": "https://github.com/pret/pokefirered",
+        "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+        "file": "data/maps/PalletTown/map.json",
+        "license_status": "not_declared"
+      },
+      "evidence": [
+        {
+          "evidence_id": "src-pallet-map-id-type-001",
+          "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/PalletTown/map.json",
+          "file": "data/maps/PalletTown/map.json",
+          "line_start": 509,
+          "line_end": 536,
+          "relation": "supports"
+        }
+      ],
+      "confidence": null,
+      "confidence_method": "not_calibrated",
+      "compatibility": "source_profile_only",
+      "notes": "Verificado no commit-fonte; não validado contra a ROM local."
+    },
+    {
+      "schema_version": "1.0.0",
+      "entry_id": "map-route-1",
+      "variant_id": "source:pret-pokefirered:english-build-family",
+      "category": "maps",
+      "entity_type": "map",
+      "entity_id": "MAP_ROUTE1",
+      "status": "VERIFIED",
+      "facts": {
+        "display_name": "Route1",
+        "map_type": "MAP_TYPE_ROUTE"
+      },
+      "source": {
+        "source_id": "pret-pokefirered",
+        "repository_url": "https://github.com/pret/pokefirered",
+        "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+        "file": "data/maps/Route1/map.json",
+        "license_status": "not_declared"
+      },
+      "evidence": [
+        {
+          "evidence_id": "src-route-1-map-id-type-001",
+          "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/Route1/map.json",
+          "file": "data/maps/Route1/map.json",
+          "line_start": 312,
+          "line_end": 339,
+          "relation": "supports"
+        }
+      ],
+      "confidence": null,
+      "confidence_method": "not_calibrated",
+      "compatibility": "source_profile_only",
+      "notes": "Verificado no commit-fonte; não validado contra a ROM local."
+    },
+    {
+      "schema_version": "1.0.0",
+      "entry_id": "map-viridian-city",
+      "variant_id": "source:pret-pokefirered:english-build-family",
+      "category": "maps",
+      "entity_type": "map",
+      "entity_id": "MAP_VIRIDIAN_CITY",
+      "status": "VERIFIED",
+      "facts": {
+        "display_name": "ViridianCity",
+        "map_type": "MAP_TYPE_TOWN"
+      },
+      "source": {
+        "source_id": "pret-pokefirered",
+        "repository_url": "https://github.com/pret/pokefirered",
+        "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+        "file": "data/maps/ViridianCity/map.json",
+        "license_status": "not_declared"
+      },
+      "evidence": [
+        {
+          "evidence_id": "src-viridian-map-id-type-001",
+          "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/ViridianCity/map.json",
+          "file": "data/maps/ViridianCity/map.json",
+          "line_start": 734,
+          "line_end": 761,
+          "relation": "supports"
+        }
+      ],
+      "confidence": null,
+      "confidence_method": "not_calibrated",
+      "compatibility": "source_profile_only",
+      "notes": "Verificado no commit-fonte; não validado contra a ROM local."
+    },
+    {
+      "schema_version": "1.0.0",
+      "entry_id": "connection-pallet-route-1-north",
+      "variant_id": "source:pret-pokefirered:english-build-family",
+      "category": "map_connections",
+      "entity_type": "map_connection",
+      "entity_id": "MAP_PALLET_TOWN:up:MAP_ROUTE1",
+      "status": "VERIFIED",
+      "facts": {
+        "from_map": "MAP_PALLET_TOWN",
+        "to_map": "MAP_ROUTE1",
+        "direction": "up"
+      },
+      "source": {
+        "source_id": "pret-pokefirered",
+        "repository_url": "https://github.com/pret/pokefirered",
+        "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+        "file": "data/maps/PalletTown/map.json",
+        "license_status": "not_declared"
+      },
+      "evidence": [
+        {
+          "evidence_id": "src-pallet-route1-edge-001",
+          "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/PalletTown/map.json",
+          "file": "data/maps/PalletTown/map.json",
+          "line_start": 538,
+          "line_end": 560,
+          "relation": "supports"
+        }
+      ],
+      "confidence": null,
+      "confidence_method": "not_calibrated",
+      "compatibility": "source_profile_only"
+    },
+    {
+      "schema_version": "1.0.0",
+      "entry_id": "connection-route-1-viridian-north",
+      "variant_id": "source:pret-pokefirered:english-build-family",
+      "category": "map_connections",
+      "entity_type": "map_connection",
+      "entity_id": "MAP_ROUTE1:up:MAP_VIRIDIAN_CITY",
+      "status": "VERIFIED",
+      "facts": {
+        "from_map": "MAP_ROUTE1",
+        "to_map": "MAP_VIRIDIAN_CITY",
+        "direction": "up"
+      },
+      "source": {
+        "source_id": "pret-pokefirered",
+        "repository_url": "https://github.com/pret/pokefirered",
+        "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+        "file": "data/maps/Route1/map.json",
+        "license_status": "not_declared"
+      },
+      "evidence": [
+        {
+          "evidence_id": "src-route1-viridian-edge-001",
+          "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/Route1/map.json",
+          "file": "data/maps/Route1/map.json",
+          "line_start": 341,
+          "line_end": 363,
+          "relation": "supports"
+        }
+      ],
+      "confidence": null,
+      "confidence_method": "not_calibrated",
+      "compatibility": "source_profile_only"
+    },
+    {
+      "schema_version": "1.0.0",
+      "entry_id": "connection-route-1-pallet-south",
+      "variant_id": "source:pret-pokefirered:english-build-family",
+      "category": "map_connections",
+      "entity_type": "map_connection",
+      "entity_id": "MAP_ROUTE1:down:MAP_PALLET_TOWN",
+      "status": "VERIFIED",
+      "facts": {
+        "from_map": "MAP_ROUTE1",
+        "to_map": "MAP_PALLET_TOWN",
+        "direction": "down"
+      },
+      "source": {
+        "source_id": "pret-pokefirered",
+        "repository_url": "https://github.com/pret/pokefirered",
+        "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+        "file": "data/maps/Route1/map.json",
+        "license_status": "not_declared"
+      },
+      "evidence": [
+        {
+          "evidence_id": "src-route1-pallet-edge-001",
+          "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/Route1/map.json",
+          "file": "data/maps/Route1/map.json",
+          "line_start": 341,
+          "line_end": 363,
+          "relation": "supports"
+        }
+      ],
+      "confidence": null,
+      "confidence_method": "not_calibrated",
+      "compatibility": "source_profile_only"
+    },
+    {
+      "schema_version": "1.0.0",
+      "entry_id": "connection-viridian-route-1-south",
+      "variant_id": "source:pret-pokefirered:english-build-family",
+      "category": "map_connections",
+      "entity_type": "map_connection",
+      "entity_id": "MAP_VIRIDIAN_CITY:down:MAP_ROUTE1",
+      "status": "VERIFIED",
+      "facts": {
+        "from_map": "MAP_VIRIDIAN_CITY",
+        "to_map": "MAP_ROUTE1",
+        "direction": "down"
+      },
+      "source": {
+        "source_id": "pret-pokefirered",
+        "repository_url": "https://github.com/pret/pokefirered",
+        "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+        "file": "data/maps/ViridianCity/map.json",
+        "license_status": "not_declared"
+      },
+      "evidence": [
+        {
+          "evidence_id": "src-viridian-route1-edge-001",
+          "url": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps/ViridianCity/map.json",
+          "file": "data/maps/ViridianCity/map.json",
+          "line_start": 763,
+          "line_end": 794,
+          "relation": "supports"
+        }
+      ],
+      "confidence": null,
+      "confidence_method": "not_calibrated",
+      "compatibility": "source_profile_only"
+    }
+  ],
+  "denominators": {
+    "maps": null,
+    "map_connections": null,
+    "layouts": null,
+    "tiles_and_behaviors": null,
+    "warps": null,
+    "npcs": null,
+    "scripts": null,
+    "encounters": null,
+    "species": null,
+    "moves": null,
+    "items": null,
+    "trainers": null,
+    "quests": null,
+    "ui_states": null,
+    "mechanics": null,
+    "limits": null
+  }
+}

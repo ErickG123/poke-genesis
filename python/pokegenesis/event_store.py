@@ -300,6 +300,41 @@ class EventStore:
                 return None
             return self._latest_record_cursor_for_row(row)
 
+    def query_records(
+        self, *, search: str | None = None, record_type: str | None = None, limit: int = 100
+    ) -> list[dict[str, Any]]:
+        """Return bounded latest record versions, optionally filtered by text/type."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        if record_type is not None and record_type not in {
+            "run", "episode", "step", "frame", "observation", "hypothesis", "experiment",
+            "artifact", "knowledge", "model",
+        }:
+            raise ValueError("record_type is unsupported")
+        if search is not None and (not isinstance(search, str) or len(search) > 200):
+            raise ValueError("search must be text of at most 200 characters")
+        clauses: list[str] = []
+        parameters: list[Any] = []
+        if record_type is not None:
+            clauses.append("i.record_type=?")
+            parameters.append(record_type)
+        if search:
+            escaped = search.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+            clauses.append("(i.record_id LIKE ? ESCAPE '!' OR v.payload_json LIKE ? ESCAPE '!')")
+            parameters.extend((f"%{escaped}%", f"%{escaped}%"))
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        query = (
+            "SELECT i.record_type,v.* FROM record_ids i JOIN record_versions v USING(record_id) "
+            "JOIN (SELECT record_id,MAX(version) AS latest_version FROM record_versions GROUP BY record_id) latest "
+            "ON latest.record_id=v.record_id AND latest.latest_version=v.version"
+            + where + " ORDER BY v.created_at_utc DESC,i.record_id LIMIT ?"
+        )
+        parameters.append(limit)
+        with self._lock:
+            self._ensure_open()
+            rows = self._connection.execute(query, parameters).fetchall()
+            return [self._latest_record_cursor_for_row(row) for row in rows]
+
     @staticmethod
     def _latest_record_cursor_for_row(row: sqlite3.Row) -> dict[str, Any]:
         return {

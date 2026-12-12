@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('bootstrap', 'doctor', 'rom', 'rom-inspect', 'test')]
+    [ValidateSet('bootstrap', 'doctor', 'rom', 'rom-inspect', 'atlas', 'test')]
     [string]$Command = 'doctor',
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$CommandArgs
