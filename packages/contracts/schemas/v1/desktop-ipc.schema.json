@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/contracts/desktop-ipc/v1",
+  "title": "PokéGenesis desktop IPC v1",
+  "oneOf": [
+    {"$ref": "#/$defs/request"},
+    {"$ref": "#/$defs/response"},
+    {"$ref": "#/$defs/notification"}
+  ],
+  "$defs": {
+    "request": {
+      "type": "object",
+      "required": ["jsonrpc", "protocol_version", "id", "method", "params"],
+      "properties": {
+        "jsonrpc": {"const": "2.0"},
+        "protocol_version": {"const": "1.0.0"},
+        "id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "method": {"enum": ["system.health", "system.heartbeat", "session.start", "session.action", "session.pause", "session.resume", "session.stop", "system.cancel", "system.shutdown"]},
+        "params": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "response": {
+      "type": "object",
+      "required": ["jsonrpc", "protocol_version", "id"],
+      "properties": {
+        "jsonrpc": {"const": "2.0"},
+        "protocol_version": {"const": "1.0.0"},
+        "id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "result": {"type": "object"},
+        "error": {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": {"code": {"type": "integer"}, "message": {"type": "string"}, "data": {"type": "object"}},
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [{"required": ["result"]}, {"required": ["error"]}],
+      "additionalProperties": false
+    },
+    "notification": {
+      "type": "object",
+      "required": ["jsonrpc", "protocol_version", "method", "params"],
+      "properties": {
+        "jsonrpc": {"const": "2.0"},
+        "protocol_version": {"const": "1.0.0"},
+        "method": {"enum": ["backend.ready", "backend.state_changed", "backend.log"]},
+        "params": {"type": "object"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

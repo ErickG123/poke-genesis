@@ -1,0 +1,80 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">{{ i18n.t('app.subtitle') }}</p>
+    <h1>{{ i18n.t('overview.title') }}</h1>
+    <p class="muted">{{ i18n.t('overview.description') }}</p>
+  </div>
+  <span class="live-pill"><span class="live-dot"></span>{{ i18n.t('status.backend') }}</span>
+</section>
+
+<section class="status-grid" aria-label="Estado local">
+  <article class="status-card">
+    <span class="card-icon"><pg-icon name="overview" /></span>
+    <div class="status-copy">
+      <span class="label">{{ i18n.t('overview.backend') }}</span>
+      <strong>{{
+        backend.health()?.backend_status === 'healthy'
+          ? i18n.t('overview.ready')
+          : backend.inTauri
+            ? i18n.t('overview.unavailable')
+            : i18n.t('status.browser')
+      }}</strong>
+      <small>{{ backend.health()?.backend ?? i18n.t('overview.unknown') }}</small>
+    </div>
+    <span
+      class="status-mark"
+      [class.online]="backend.health()?.backend_status === 'healthy'"
+    ></span>
+  </article>
+  <article class="status-card">
+    <span class="card-icon"><pg-icon name="gameplay" /></span>
+    <div class="status-copy">
+      <span class="label">{{ i18n.t('overview.emulator') }}</span>
+      <strong>{{
+        backend.health()?.emulator_state === 'CONNECTED'
+          ? i18n.t('overview.connected')
+          : backend.health()?.emulator_state === 'CONNECTING'
+            ? i18n.t('overview.connecting')
+            : i18n.t('overview.disconnected')
+      }}</strong>
+      <small>{{
+        backend.health()?.simulated === false ? 'mGBA Lua TCP' : i18n.t('overview.unknown')
+      }}</small>
+    </div>
+    <span
+      class="status-mark"
+      [class.online]="backend.health()?.emulator_state === 'CONNECTED'"
+    ></span>
+  </article>
+  <article class="status-card">
+    <span class="card-icon"><pg-icon name="replays" /></span>
+    <div class="status-copy">
+      <span class="label">{{ i18n.t('overview.session') }}</span>
+      <strong>{{ backend.health()?.session_state ?? i18n.t('overview.unknown') }}</strong>
+      <small>{{ backend.health()?.session_id ?? i18n.t('overview.unknown') }}</small>
+    </div>
+  </article>
+</section>
+
+@if (backend.operationError()) {
+  <div class="inline-alert" role="alert">
+    <span>{{ i18n.t('status.error') }}: {{ backend.operationError() }}</span>
+    <button
+      type="button"
+      class="quiet-button"
+      (click)="backend.operationError.set(null)"
+      [attr.aria-label]="i18n.t('common.dismiss')"
+    >
+      ×
+    </button>
+  </div>
+}
+
+<section class="empty-state">
+  <div class="empty-icon"><pg-icon name="overview" /></div>
+  <h2>{{ i18n.t('overview.noDataTitle') }}</h2>
+  <p>{{ i18n.t('overview.noDataBody') }}</p>
+  <a class="text-link" routerLink="/gameplay"
+    >{{ i18n.t('gameplay.title') }} <span aria-hidden="true">→</span></a
+  >
+</section>

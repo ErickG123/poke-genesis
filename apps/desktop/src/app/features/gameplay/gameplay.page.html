@@ -1,0 +1,170 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">{{ i18n.t('nav.gameplay') }}</p>
+    <h1>{{ i18n.t('gameplay.title') }}</h1>
+    <p class="muted">{{ i18n.t('gameplay.description') }}</p>
+  </div>
+  <span class="state-pill" [class.connected]="state === 'RUNNING' || state === 'PAUSED'">{{
+    state
+  }}</span>
+</section>
+
+@if (backend.operationError()) {
+  <div class="alert" role="alert">
+    <strong>{{ i18n.t('status.error') }}</strong>
+    <span>{{ backend.operationError() }}</span>
+  </div>
+}
+
+<section class="session-panel">
+  <div class="session-summary">
+    <div class="summary-mark"><span class="pulse" [class.active]="state === 'RUNNING'"></span></div>
+    <div>
+      <p class="eyebrow">{{ i18n.t('overview.session') }}</p>
+      <h2>{{ state }}</h2>
+      <p class="muted">{{ backend.health()?.session_id ?? i18n.t('gameplay.noSession') }}</p>
+    </div>
+  </div>
+  <div class="session-actions">
+    <button
+      class="primary-button"
+      type="button"
+      (click)="start()"
+      [disabled]="
+        !backend.inTauri ||
+        state === 'WAITING_FOR_SCRIPT' ||
+        state === 'RUNNING' ||
+        state === 'PAUSED'
+      "
+    >
+      {{ i18n.t('gameplay.start') }}
+    </button>
+    <button
+      class="secondary-button"
+      type="button"
+      (click)="pause()"
+      [disabled]="state !== 'RUNNING'"
+    >
+      {{ i18n.t('gameplay.pause') }}
+    </button>
+    <button
+      class="secondary-button"
+      type="button"
+      (click)="resume()"
+      [disabled]="state !== 'PAUSED'"
+    >
+      {{ i18n.t('gameplay.resume') }}
+    </button>
+    <button class="danger-button" type="button" (click)="stop()" [disabled]="state === 'STOPPED'">
+      {{ i18n.t('gameplay.stop') }}
+    </button>
+  </div>
+</section>
+
+@if (backend.lastStart(); as start) {
+  @if (start.status === 'WAITING_FOR_SCRIPT') {
+    <section class="bridge-notice" role="status">
+      <div class="notice-icon" aria-hidden="true">!</div>
+      <div class="notice-copy">
+        <h2>{{ i18n.t('gameplay.waiting') }}</h2>
+        <p>{{ i18n.t('gameplay.instructions') }}</p>
+        <span class="path-label">{{ i18n.t('gameplay.script') }}</span>
+        <code>{{ start.script_path }}</code>
+      </div>
+    </section>
+  }
+}
+
+<section class="control-layout">
+  <article class="control-panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">{{ i18n.t('gameplay.controls') }}</p>
+        <h2>{{ i18n.t('nav.gameplay') }}</h2>
+      </div>
+      <label class="frame-select">
+        <span>{{ i18n.t('gameplay.hold') }}</span>
+        <input
+          type="number"
+          min="1"
+          max="3600"
+          [value]="holdFrames()"
+          (change)="updateHoldFrames($event)"
+          [disabled]="state !== 'RUNNING'"
+        />
+      </label>
+    </div>
+    <div class="dpad" role="group" [attr.aria-label]="i18n.t('gameplay.controls')">
+      <button
+        type="button"
+        class="pad-up"
+        (click)="send(64)"
+        [disabled]="state !== 'RUNNING' || actionPending()"
+        [attr.aria-label]="i18n.t('control.up')"
+      >
+        ↑
+      </button>
+      <button
+        type="button"
+        class="pad-left"
+        (click)="send(32)"
+        [disabled]="state !== 'RUNNING' || actionPending()"
+        [attr.aria-label]="i18n.t('control.left')"
+      >
+        ←
+      </button>
+      <button type="button" class="pad-center" disabled aria-hidden="true"></button>
+      <button
+        type="button"
+        class="pad-right"
+        (click)="send(16)"
+        [disabled]="state !== 'RUNNING' || actionPending()"
+        [attr.aria-label]="i18n.t('control.right')"
+      >
+        →
+      </button>
+      <button
+        type="button"
+        class="pad-down"
+        (click)="send(128)"
+        [disabled]="state !== 'RUNNING' || actionPending()"
+        [attr.aria-label]="i18n.t('control.down')"
+      >
+        ↓
+      </button>
+    </div>
+    <div class="face-buttons" role="group" [attr.aria-label]="i18n.t('gameplay.controls')">
+      <button
+        type="button"
+        class="button-b"
+        (click)="send(2)"
+        [disabled]="state !== 'RUNNING' || actionPending()"
+        [attr.aria-label]="i18n.t('control.b')"
+      >
+        B
+      </button>
+      <button
+        type="button"
+        class="button-a"
+        (click)="send(1)"
+        [disabled]="state !== 'RUNNING' || actionPending()"
+        [attr.aria-label]="i18n.t('control.a')"
+      >
+        A
+      </button>
+    </div>
+    @if (resultMessage()) {
+      <p class="muted" role="status">{{ resultMessage() }}</p>
+    }
+  </article>
+  <article class="frame-panel">
+    <div class="frame-placeholder">
+      <div class="frame-grid"></div>
+      <span>{{ i18n.t('gameplay.framePreview') }}</span>
+    </div>
+    <div class="frame-footer">
+      <span class="live-dot"></span
+      ><span>{{ backend.health()?.emulator_state ?? i18n.t('overview.unknown') }}</span>
+    </div>
+  </article>
+</section>

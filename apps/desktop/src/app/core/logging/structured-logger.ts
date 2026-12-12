@@ -1,6 +1,6 @@
 /** Framework-free logger adapter for Angular desktop code; emits EventEnvelope v1 JSONL. */
 
-export type LogSeverity = "debug" | "info" | "warning" | "error" | "critical";
+export type LogSeverity = 'debug' | 'info' | 'warning' | 'error' | 'critical';
 
 export interface LogContext {
   run_id?: string | null;
@@ -19,19 +19,28 @@ export interface LogEntryInput extends LogContext {
   error?: { type: string; message: string } | null;
 }
 
-const privateKeyParts = ["path", "rom_sha", "rom_id", "snapshot", "savestate", "pixels", "blob_ref"];
+const privateKeyParts = [
+  'path',
+  'rom_sha',
+  'rom_id',
+  'snapshot',
+  'savestate',
+  'pixels',
+  'blob_ref',
+];
 const windowsPath = /(?:[a-z]:[\\/]|\\\\[^\\]+\\)/i;
 const unixPrivatePath = /\/(?:users|home)\//i;
 
-function redact(value: unknown, key = ""): unknown {
-  if (privateKeyParts.some((part) => key.toLowerCase().includes(part))) return "[REDACTED]";
-  if (typeof value === "string") {
-    return windowsPath.test(value) || unixPrivatePath.test(value) ? "[REDACTED_PATH]" : value;
+function redact(value: unknown, key = ''): unknown {
+  if (privateKeyParts.some((part) => key.toLowerCase().includes(part))) return '[REDACTED]';
+  if (typeof value === 'string') {
+    return windowsPath.test(value) || unixPrivatePath.test(value) ? '[REDACTED_PATH]' : value;
   }
   if (Array.isArray(value)) return value.map((item) => redact(item));
-  if (value !== null && typeof value === "object") {
+  if (value !== null && typeof value === 'object') {
     return Object.fromEntries(
-      Object.entries(value).filter(([name]) => !privateKeyParts.some((part) => name.toLowerCase().includes(part)))
+      Object.entries(value)
+        .filter(([name]) => !privateKeyParts.some((part) => name.toLowerCase().includes(part)))
         .map(([name, item]) => [name, redact(item, name)]),
     );
   }
@@ -46,11 +55,11 @@ export function createLogEnvelope(
   const eventId = options.eventId ?? (() => globalThis.crypto.randomUUID());
   const { source, logger, severity, message, error, ...context } = input;
   const payload: Record<string, unknown> = { message };
-  if (error) payload.error = error;
+  if (error) payload['error'] = error;
   return redact({
     event_id: `event-log-${eventId()}`,
-    event_type: "application_log",
-    schema_version: "1.0.0",
+    event_type: 'application_log',
+    schema_version: '1.0.0',
     timestamp_utc: now(),
     monotonic_ns: null,
     run_id: context.run_id ?? null,
@@ -61,7 +70,7 @@ export function createLogEnvelope(
     correlation_id: context.correlation_id ?? null,
     source,
     severity,
-    provenance: { kind: "application_log", logger },
+    provenance: { kind: 'application_log', logger },
     payload,
   }) as Record<string, unknown>;
 }
@@ -71,11 +80,7 @@ export class StructuredLogger {
   private readonly logger: string;
   private readonly sink: (jsonLine: string) => void;
 
-  constructor(
-    source: string,
-    logger: string,
-    sink: (jsonLine: string) => void,
-  ) {
+  constructor(source: string, logger: string, sink: (jsonLine: string) => void) {
     this.source = source;
     this.logger = logger;
     this.sink = sink;

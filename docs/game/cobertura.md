@@ -39,4 +39,8 @@ Status desta matriz: PASS para infraestrutura PG-02. A cobertura de mapa/mecâni
 
 ## Infraestrutura PG-04 — event store e evidências
 
-Fase PASS. Event store e adaptadores de log Python/Rust/TypeScript validados; nenhum conhecimento novo do jogo. Contratos e infraestrutura não preenchem namespaces `reference`, `observed`, `agent_knowledge` ou `oracle_eval`. O adaptador TypeScript é framework-free e será integrado ao scaffold Angular em PG-05. Ver [relatório PG-04](../reports/PG-04-report.md).
+Fase PASS. Event store e adaptadores de log Python/Rust/TypeScript validados; nenhum conhecimento novo do jogo. Contratos e infraestrutura não preenchem namespaces `reference`, `observed`, `agent_knowledge` ou `oracle_eval`. O adaptador TypeScript framework-free foi preservado e integrado ao workspace Angular em PG-05. Ver [relatório PG-04](../reports/PG-04-report.md).
+
+## Infraestrutura PG-05 — desktop e IPC
+
+Fase PASS. Tauri/Angular inicializados; handshake real da ponte mGBA e sessão manual com captura RGB8 confirmados em `.local/runs/run-pg05-desktop-20261212T183844Z-0670bed9`. Nenhum botão direcional/A/B foi enviado. O game code do cabeçalho foi observado como `AGB-BPRE`; hash/revisão da ROM permanecem unknown e identidade/compatibilidade não foram reavaliadas. Os namespaces de conhecimento permanecem 0/unknown; smoke de UI/protocolo não mapeia jogo nem treina agente. Ver [relatório PG-05](../reports/PG-05-report.md).

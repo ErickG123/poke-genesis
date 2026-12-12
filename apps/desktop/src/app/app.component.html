@@ -1,0 +1,67 @@
+<a class="skip-link" href="#main-content">{{ i18n.t('access.skip') }}</a>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="{{ i18n.t('access.nav') }}">
+    <a class="brand" routerLink="/overview" aria-label="PokéGenesis — {{ i18n.t('nav.overview') }}">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span
+        ><strong>{{ i18n.t('app.name') }}</strong
+        ><small>{{ i18n.t('app.subtitle') }}</small></span
+      >
+    </a>
+    <nav class="primary-nav">
+      @for (item of navigation; track item.path) {
+        <a
+          class="nav-link"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <span class="nav-glyph" aria-hidden="true">{{ item.glyph }}</span><span>{{
+            i18n.t(item.label)
+          }}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-footer">
+      <span class="local-badge"><span></span>{{ i18n.t('app.localOnly') }}</span>
+      <small>PokéGenesis · {{ version }}</small>
+    </div>
+  </aside>
+  <div class="main-column">
+    <header class="topbar">
+      <span class="workspace-label">{{ i18n.t('app.workspace') }}</span>
+      <div class="topbar-actions">
+        <span
+          class="connection-label"
+          [class.connected]="backend.health()?.backend_status === 'healthy'"
+        >
+          <span class="status-dot"></span
+          >{{
+            backend.health()?.backend_status === 'healthy'
+              ? i18n.t('overview.ready')
+              : backend.inTauri
+                ? i18n.t('overview.unavailable')
+                : i18n.t('status.browser')
+          }}
+        </span>
+        <button
+          class="utility-button"
+          type="button"
+          (click)="i18n.setLanguage(i18n.language() === 'pt-BR' ? 'en' : 'pt-BR')"
+          [attr.aria-label]="i18n.t('access.language')"
+        >
+          {{ i18n.language() === 'pt-BR' ? 'PT' : 'EN' }}
+        </button>
+        <button
+          class="utility-button theme-button"
+          type="button"
+          (click)="preferences.toggleTheme()"
+          [attr.aria-label]="i18n.t('access.theme')"
+        >
+          {{ preferences.theme() === 'dark' ? '☼' : '☾' }}
+        </button>
+      </div>
+    </header>
+    <main id="main-content" class="page-content" tabindex="-1"><router-outlet /></main>
+  </div>
+</div>

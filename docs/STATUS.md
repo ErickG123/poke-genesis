@@ -4,6 +4,8 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
+PG-05 concluída em 2026-12-12. Próxima fase elegível: PG-06, sujeita ao prompt e aos gates próprios.
+
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
 | PG-00 Fundação | PASS | nenhuma | `docs/reports/PG-00-report.md`; cinco testes sintéticos passaram; hash da ROM preservado |
@@ -11,6 +13,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 | PG-02 Spike e adaptador do emulador | PASS | PG-01 | `docs/reports/PG-02-report.md`; smoke v1 e lifecycle reais aprovados, 28 testes passaram e 1 foi ignorado |
 | PG-03 Sessões, controle e replay | PASS | PG-02 | `docs/reports/PG-03-report.md`; replay mGBA real por hashes passou (2/2 ações), CLI play/stop/export verificada, 41 testes passaram e 1 foi ignorado |
 | PG-04 Event store, evidências e observabilidade | PASS | PG-00; integrar PG-02/03 | `docs/reports/PG-04-report.md`; store/ingestão íntegros; logs Python/Rust/TypeScript conformes ao EventEnvelope e validados |
+| PG-05 Fundação desktop e IPC | PASS | PG-00, PG-04 | `docs/reports/PG-05-report.md`; desktop Tauri e sessão mGBA real via IPC concluídos |
 
 ## Índice de fases
 
@@ -21,7 +24,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 | PG-02 Spike e adaptador do emulador | PASS | PG-01 |
 | PG-03 Sessões, controle e replay | PASS | PG-02 |
 | PG-04 Event store, evidências e observabilidade | PASS | PG-00; integrar PG-02/03 | `docs/reports/PG-04-report.md` |
-| PG-05 Fundação desktop e IPC | NOT_STARTED | PG-00, PG-04 |
+| PG-05 Fundação desktop e IPC | PASS | PG-00, PG-04 | `SPEC-0005`, `ADR-0004`, inventário de UI e relatório final |
 | PG-06 Isolamento científico e modos de acesso | NOT_STARTED | PG-02, PG-04 |
 | PG-07 Atlas de referência de FireRed | NOT_STARTED | PG-01, PG-04, PG-06 |
 | PG-08 Oráculo técnico de avaliação | NOT_STARTED | PG-01, PG-06, PG-07 |
@@ -52,7 +55,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 ## Riscos e dependências abertas
 
 - ROM está identificada por hash/header local; revisão, idioma e compatibilidade não validados. Detalhes em `docs/operations/inventario-ambiente.md`.
-- Rust instalado é nightly; Tauri CLI não foi encontrada, Angular CLI 21.2.6 difere do alvo 22 e `uv` não foi encontrado. Nenhum software foi instalado.
+- Desktop usa toolchain Rust stable 1.98.1 fixada por `rust-toolchain.toml` e dependências Angular/Tauri instaladas apenas no workspace. Angular CLI global continua em 21.2.6, sem impacto no lockfile local 22.3.1.
 - mGBA 0.10.5 (commit 26b7884bc25a5933960f3cdcd98bac1ae14d42e2) executou a cópia privada da ROM; smoke v1 e lifecycle reais aprovaram stepping interno, input/release, restore, pause/resume, encerramento sem processo residual e reconexão. GUI continua manualmente iniciada.
 - Identidade da ROM registrada, mas permanece unknown/unmatched às assinaturas conhecidas; região/idioma/revisão e compatibilidade não confirmados. Nenhum perfil de offsets/oráculo ativo.
 - Cobertura de jogo e do agente permanece não mapeada; ver `docs/game/cobertura.md`.
@@ -60,6 +63,6 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Evidências
 
-- Relatórios: `docs/reports/PG-00-report.md`, `docs/reports/PG-01-report.md`, `docs/reports/PG-02-report.md`, `docs/reports/PG-03-report.md` e `docs/reports/PG-04-report.md`.
+- Relatórios: `docs/reports/PG-00-report.md`, `docs/reports/PG-01-report.md`, `docs/reports/PG-02-report.md`, `docs/reports/PG-03-report.md`, `docs/reports/PG-04-report.md` e `docs/reports/PG-05-report.md`.
 - Inventário: `docs/operations/inventario-ambiente.md`.
 - Artefatos privados: `.local/` (ignorado pelo Git).
