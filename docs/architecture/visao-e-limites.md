@@ -30,3 +30,7 @@ flowchart LR
 ```
 
 O diagrama é arquitetura-alvo, não evidência de componentes implementados.
+
+## PG-02: decisão e limites
+
+O mGBA 0.10.5 executou a cópia privada da ROM FireRed BR. Captura RGB8 240×160, stepping interno, input/release, snapshot/restore, pause/resume, detach, encerramento sem processo residual e reconexão passaram em validações reais. A implementação usa Lua e bridge loopback, sem leitura de memória no contrato do agente. A GUI continua iniciada e supervisionada manualmente; headless/process management não foram aceitos. Histórico, fontes, evidências e aceite em [SPEC-0002](../specifications/SPEC-0002-emulador.md), [ADR-0002](../adr/ADR-0002-emulador.md) e [relatório PG-02](../reports/PG-02-report.md).

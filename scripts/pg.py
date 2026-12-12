@@ -460,9 +460,7 @@ def command_rom(parsed: argparse.Namespace) -> int:
 
 def command_test() -> int:
     sys.path.insert(0, str(ROOT / "tests"))
-    from test_pg import FoundationTests
-
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(FoundationTests)
+    suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"), pattern="test_*.py")
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     return 0 if result.wasSuccessful() else 1
 

@@ -8,6 +8,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 |---|---|---|---|
 | PG-00 Fundação | PASS | nenhuma | `docs/reports/PG-00-report.md`; cinco testes sintéticos passaram; hash da ROM preservado |
 | PG-01 Registro e identidade da ROM | PASS | PG-00 | `docs/reports/PG-01-report.md`; registry privado verificado e hash preservado |
+| PG-02 Spike e adaptador do emulador | PASS | PG-01 | `docs/reports/PG-02-report.md`; smoke v1 e lifecycle reais aprovados, 28 testes passaram e 1 foi ignorado |
 
 ## Índice de fases
 
@@ -15,7 +16,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 |---|---|---|
 | PG-00 Fundação e governança | PASS | nenhuma |
 | PG-01 Registro e identidade da ROM | PASS | PG-00 |
-| PG-02 Spike e adaptador do emulador | NOT_STARTED | PG-01 |
+| PG-02 Spike e adaptador do emulador | PASS | PG-01 |
 | PG-03 Sessões, controle e replay | NOT_STARTED | PG-02 |
 | PG-04 Event store, evidências e observabilidade | NOT_STARTED | PG-00; integrar PG-02/03 |
 | PG-05 Fundação desktop e IPC | NOT_STARTED | PG-00, PG-04 |
@@ -50,13 +51,13 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 - ROM está identificada por hash/header local; revisão, idioma e compatibilidade não validados. Detalhes em `docs/operations/inventario-ambiente.md`.
 - Rust instalado é nightly; Tauri CLI não foi encontrada, Angular CLI 21.2.6 difere do alvo 22 e `uv` não foi encontrado. Nenhum software foi instalado.
-- mGBA não foi localizado no PATH nem testado. Nenhum treinamento foi iniciado.
+- mGBA 0.10.5 (commit 26b7884bc25a5933960f3cdcd98bac1ae14d42e2) executou a cópia privada da ROM; smoke v1 e lifecycle reais aprovaram stepping interno, input/release, restore, pause/resume, encerramento sem processo residual e reconexão. GUI continua manualmente iniciada.
 - Identidade da ROM registrada, mas permanece unknown/unmatched às assinaturas conhecidas; região/idioma/revisão e compatibilidade não confirmados. Nenhum perfil de offsets/oráculo ativo.
 - Cobertura de jogo e do agente permanece não mapeada; ver `docs/game/cobertura.md`.
 - Hardware observado: Intel Core i5-12400 (6 cores/12 threads), 16 GiB RAM; disco livre variou entre consultas e permanece snapshot.
 
 ## Evidências
 
-- Relatórios: `docs/reports/PG-00-report.md` e `docs/reports/PG-01-report.md`.
+- Relatórios: `docs/reports/PG-00-report.md`, `docs/reports/PG-01-report.md` e `docs/reports/PG-02-report.md`.
 - Inventário: `docs/operations/inventario-ambiente.md`.
 - Artefatos privados: `.local/` (ignorado pelo Git).
