@@ -32,3 +32,7 @@ Esta seção mede apenas validação de infraestrutura do agente; não altera na
 | Adaptador fake isolado | Testes sintéticos identificados `simulated` |
 
 Status desta matriz: PASS para infraestrutura PG-02. A cobertura de mapa/mecânicas permanece nos zeros/unknown acima.
+
+## Infraestrutura PG-03 — sessões e replay
+
+`SessionManager` e CLI de gravação/replay foram adicionados em PG-03. Os testes automatizados nesta fase usam exclusivamente adaptador sintético e não adicionam observações de jogo à cobertura. Uma gravação e um replay real final foram executados (`simulated=false`) com os hashes inicial e pós-ação coincidentes (2/2); tentativas divergentes anteriores foram preservadas. Isso é evidência de controle/replay, não observação de mapa ou mecânica. Consulte [relatório PG-03](../reports/PG-03-report.md). Nenhuma contagem dos namespaces de conhecimento muda com os testes sintéticos ou essa validação de infraestrutura.

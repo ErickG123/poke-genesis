@@ -69,6 +69,11 @@ class MGBALuaAdapter:
     def bridge_script(self) -> Path:
         return self._script_path
 
+    @property
+    def last_step_range(self) -> tuple[int, int] | None:
+        """Exact frame interval reported by the last STEP request, if any."""
+        return self._last_step_range
+
     def prepare(self) -> Path:
         if self._listener is not None:
             return self._script_path
@@ -140,8 +145,32 @@ class MGBALuaAdapter:
     def step(self, input_mask: int | GbaButton, n_frames: int = 1) -> RGBFrame:
         mask = validate_input(input_mask)
         count = validate_frame_count(n_frames)
-        response = self._request(f"STEP {mask} {count}")
-        self._expect(response, "OK", "STEP")
+        return self._step_command(f"STEP {mask} {count}", count, "STEP")
+
+    def step_with_neutral(
+        self, input_mask: int | GbaButton, n_frames: int, neutral_frames: int
+    ) -> RGBFrame:
+        """Advance a neutral interval then an input hold in one Lua callback schedule."""
+        mask = validate_input(input_mask)
+        count = validate_frame_count(n_frames)
+        neutral = validate_frame_count(neutral_frames)
+        return self._step_command(
+            f"STEP_SEQUENCE {neutral} {mask} {count}", count, "STEP_SEQUENCE"
+        )
+
+    def step_at(self, input_mask: int | GbaButton, n_frames: int, target_frame: int) -> RGBFrame:
+        """Schedule an action at its recorded absolute emulator frame."""
+        mask = validate_input(input_mask)
+        count = validate_frame_count(n_frames)
+        if isinstance(target_frame, bool) or not isinstance(target_frame, int) or target_frame < 0:
+            raise ValueError("target_frame must be a non-negative integer")
+        return self._step_command(
+            f"STEP_AT {target_frame} {mask} {count}", count, "STEP_AT"
+        )
+
+    def _step_command(self, command: str, count: int, response_kind: str) -> RGBFrame:
+        response = self._request(command)
+        self._expect(response, "OK", response_kind)
         if len(response) != 4:
             raise RuntimeError("mGBA STEP response must include accepted and completed frames")
         start_frame, completed_frame = int(response[2]), int(response[3])
@@ -150,9 +179,14 @@ class MGBALuaAdapter:
                 f"mGBA advanced {completed_frame - start_frame} frames for a {count}-frame step"
             )
         self._last_step_range = (start_frame, completed_frame)
+        parts = command.split()
+        mask = int(parts[1] if parts[0] == "STEP" else parts[2])
+        neutral_frames = int(parts[1]) if parts[0] == "STEP_SEQUENCE" else 0
         self._event(
             "step_completed",
+            command=parts[0],
             input_mask=mask,
+            pre_action_neutral_frames=neutral_frames,
             requested_frames=count,
             start_frame=start_frame,
             completed_frame=completed_frame,

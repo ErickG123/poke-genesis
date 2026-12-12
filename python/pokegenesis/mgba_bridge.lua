@@ -34,7 +34,7 @@ client:add("received", function()
         if not newline then break end
         local command = input_buffer:sub(1, newline - 1)
         input_buffer = input_buffer:sub(newline + 1)
-        local verb, a, b = command:match("^(%S+)%s*(%S*)%s*(%S*)")
+        local verb, a, b, c = command:match("^(%S+)%s*(%S*)%s*(%S*)%s*(%S*)")
         if verb == "STEP" then
             local mask, count = tonumber(a), tonumber(b)
             if pending or not mask or not count or mask < 0 or mask > 1023 or count < 1 or count > 60000 then
@@ -43,6 +43,33 @@ client:add("received", function()
                 emu:setKeys(mask)
                 local start_frame = emu:currentFrame()
                 pending = { kind = "STEP", start_frame = start_frame, target = start_frame + count }
+            end
+        elseif verb == "STEP_SEQUENCE" then
+            local neutral, mask, count = tonumber(a), tonumber(b), tonumber(c)
+            if pending or not neutral or not mask or not count or neutral < 1 or neutral > 60000
+                or mask < 0 or mask > 1023 or count < 1 or count > 60000 then
+                send_line("ERROR\tBAD_STEP_SEQUENCE")
+            else
+                emu:setKeys(0)
+                local start_frame = emu:currentFrame()
+                pending = {
+                    kind = "STEP_SEQUENCE", neutral_target = start_frame + neutral,
+                    mask = mask, count = count, started = false,
+                }
+            end
+        elseif verb == "STEP_AT" then
+            local target, mask, count = tonumber(a), tonumber(b), tonumber(c)
+            if pending or not target or target < 0 or not mask or mask < 0 or mask > 1023
+                or not count or count < 1 or count > 60000 then
+                send_line("ERROR\tBAD_STEP_AT")
+            elseif emu:currentFrame() > target then
+                send_line(string.format("ERROR\tLATE_STEP_AT\t%d\t%d", target, emu:currentFrame()))
+            else
+                emu:setKeys(0)
+                pending = {
+                    kind = "STEP_AT", start_target = target,
+                    mask = mask, count = count, started = false,
+                }
             end
         elseif verb == "CAPTURE" then
             if pending then send_line("ERROR\tBUSY")
@@ -89,7 +116,21 @@ callbacks:add("frame", function()
         return
     end
     client:poll()
-    if pending and emu:currentFrame() >= pending.target then
+    if pending and pending.kind == "STEP_SEQUENCE" and not pending.started
+        and emu:currentFrame() >= pending.neutral_target then
+        pending.started = true
+        pending.start_frame = emu:currentFrame()
+        pending.target = pending.start_frame + pending.count
+        emu:setKeys(pending.mask)
+    end
+    if pending and pending.kind == "STEP_AT" and not pending.started
+        and emu:currentFrame() >= pending.start_target then
+        pending.started = true
+        pending.start_frame = emu:currentFrame()
+        pending.target = pending.start_frame + pending.count
+        emu:setKeys(pending.mask)
+    end
+    if pending and pending.target and emu:currentFrame() >= pending.target then
         local operation = pending.kind
         local start_frame = pending.start_frame or emu:currentFrame()
         pending = nil
@@ -98,8 +139,8 @@ callbacks:add("frame", function()
         if not ok then
             send_line("ERROR\tCAPTURE")
         else
-            if operation == "STEP" then
-                send_line(string.format("OK\tSTEP\t%d\t%d", start_frame, emu:currentFrame()))
+            if operation == "STEP" or operation == "STEP_SEQUENCE" or operation == "STEP_AT" then
+                send_line(string.format("OK\t%s\t%d\t%d", operation, start_frame, emu:currentFrame()))
             else
                 send_line(string.format("OK\t%s\t%d", operation, emu:currentFrame()))
             end

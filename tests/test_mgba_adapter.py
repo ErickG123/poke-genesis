@@ -4,10 +4,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
+from pokegenesis.emulator import RGBFrame  # noqa: E402
 from pokegenesis.mgba_adapter import MGBALuaAdapter  # noqa: E402
 
 
@@ -71,6 +73,32 @@ class MGBABridgeHandshakeTests(unittest.TestCase):
 
             self.assertFalse(adapter._opened)
             self.assertTrue(connection.closed)
+
+    def test_step_with_neutral_sends_atomic_sequence_and_keeps_action_range(self):
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = MGBALuaAdapter(Path(temp))
+            adapter._request = Mock(return_value=["OK", "STEP_SEQUENCE", "14546", "14554"])
+            frame = RGBFrame(14554, 240, 160, bytes(240 * 160 * 3))
+            adapter._capture = Mock(return_value=frame)
+
+            result = adapter.step_with_neutral(8, 8, 1657)
+
+            adapter._request.assert_called_once_with("STEP_SEQUENCE 1657 8 8")
+            self.assertIs(result, frame)
+            self.assertEqual(adapter.last_step_range, (14546, 14554))
+
+    def test_step_at_schedules_recorded_absolute_frame(self):
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = MGBALuaAdapter(Path(temp))
+            adapter._request = Mock(return_value=["OK", "STEP_AT", "14847", "14849"])
+            frame = RGBFrame(14849, 240, 160, bytes(240 * 160 * 3))
+            adapter._capture = Mock(return_value=frame)
+
+            result = adapter.step_at(0, 2, 14847)
+
+            adapter._request.assert_called_once_with("STEP_AT 14847 0 2")
+            self.assertIs(result, frame)
+            self.assertEqual(adapter.last_step_range, (14847, 14849))
 
 
 if __name__ == "__main__":
