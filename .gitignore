@@ -22,6 +22,8 @@
 **/models/
 **/checkpoints/
 **/oracle/
+!docs/oracle/
+!docs/oracle/**
 **/benchmarks/private/
 
 # Local secrets and Python/JS/Rust build artifacts.
