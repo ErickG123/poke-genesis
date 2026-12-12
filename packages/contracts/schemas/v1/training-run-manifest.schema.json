@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/training-run-manifest.schema.json",
+  "title": "PokéGenesis training run manifest",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "registry_version", "version", "run_id", "status", "mode", "preflight", "created_at_utc", "record_sha256"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "registry_version": {"const": "pg15-model-registry-v1"},
+    "version": {"type": "integer", "minimum": 1},
+    "run_id": {"$ref": "#/$defs/id"},
+    "status": {"enum": ["PLANNED", "BLOCKED", "RUNNING", "COMPLETED", "FAILED", "CANCELLED"]},
+    "mode": {"enum": ["VISION_ONLY", "VISION_ORACLE_REWARD", "HYBRID", "ORACLE_ANALYSIS"]},
+    "created_at_utc": {"type": "string", "format": "date-time"},
+    "record_sha256": {"$ref": "#/$defs/sha256"},
+    "preflight": {
+      "type": "object",
+      "required": ["status", "eligible", "blockers", "training_started"],
+      "properties": {
+        "status": {"enum": ["BLOCKED", "ELIGIBLE_FOR_EXPLICIT_START"]},
+        "eligible": {"type": "boolean"},
+        "blockers": {"type": "array", "items": {"type": "string"}},
+        "training_started": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

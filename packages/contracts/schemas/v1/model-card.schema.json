@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/model-card.schema.json",
+  "title": "PokéGenesis model card",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "registry_version", "model_id", "version", "algorithm", "framework", "training_run_ids", "dataset_id", "environment_id", "mode", "status", "metrics", "limitations", "created_at_utc", "artifact_sha256", "artifact_size_bytes", "artifact_format", "artifact_relpath", "record_sha256"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "registry_version": {"const": "pg15-model-registry-v1"},
+    "model_id": {"$ref": "#/$defs/id"},
+    "version": {"$ref": "#/$defs/id"},
+    "algorithm": {"type": "string", "minLength": 1},
+    "framework": {"type": "object"},
+    "training_run_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "dataset_id": {"$ref": "#/$defs/id"},
+    "environment_id": {"$ref": "#/$defs/id"},
+    "mode": {"const": "VISION_ONLY"},
+    "status": {"enum": ["untrained", "blocked"]},
+    "metrics": {"type": ["object", "null"]},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "created_at_utc": {"type": "string", "format": "date-time"},
+    "artifact_sha256": {"$ref": "#/$defs/sha256"},
+    "artifact_size_bytes": {"type": "integer", "minimum": 0},
+    "artifact_format": {"enum": ["safetensors", "onnx"]},
+    "artifact_relpath": {"type": "string", "minLength": 1},
+    "record_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}
