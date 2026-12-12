@@ -74,3 +74,7 @@ O atlas observado, grafo direcional e frontier foram testados somente com fixtur
 ## PG-13 — batalha e enciclopédia observadas
 
 PG-13 está PARTIAL. Não há traces, captures ou labels reais de batalha; nenhuma espécie/golpe/status/resultado foi adicionado a `observed`. Fixtures sintéticas de teste não contam como cobertura. Consulte [SPEC-0013](../specifications/SPEC-0013-batalhas-observadas.md), [trace](../battles/PG-13-battle-trace.md), [enciclopédia](../battles/PG-13-observed-encyclopedia.md) e [ADR-0012](../adr/ADR-0012-batalha-observada-evidence-first.md).
+
+## PG-14 — tarefas e baselines
+
+PG-14 foi finalizada como PARTIAL: o checker e o rollout random usam apenas `SyntheticEmulatorAdapter`; não houve episódio real. Sem tarefa/checkpoint ou critério visual FireRed revisado, nenhum passo/episódio entra em cobertura. Nenhum valor de suíte/baseline sintético aumenta coverage. Não foi iniciado treino. Consulte [SPEC-0014](../specifications/SPEC-0014-ambientes-gym-baselines.md), [environment card](../environments/PG-14-environment-card.md), [reward spec](../rewards/PG-14-reward-spec.md), [baselines](../baselines/PG-14-baseline-runs.md) e [relatório PG-14](../reports/PG-14-report.md).
