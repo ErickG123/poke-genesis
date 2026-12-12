@@ -36,3 +36,7 @@ Status desta matriz: PASS para infraestrutura PG-02. A cobertura de mapa/mecâni
 ## Infraestrutura PG-03 — sessões e replay
 
 `SessionManager` e CLI de gravação/replay foram adicionados em PG-03. Os testes automatizados nesta fase usam exclusivamente adaptador sintético e não adicionam observações de jogo à cobertura. Uma gravação e um replay real final foram executados (`simulated=false`) com os hashes inicial e pós-ação coincidentes (2/2); tentativas divergentes anteriores foram preservadas. Isso é evidência de controle/replay, não observação de mapa ou mecânica. Consulte [relatório PG-03](../reports/PG-03-report.md). Nenhuma contagem dos namespaces de conhecimento muda com os testes sintéticos ou essa validação de infraestrutura.
+
+## Infraestrutura PG-04 — event store e evidências
+
+Fase PASS. Event store e adaptadores de log Python/Rust/TypeScript validados; nenhum conhecimento novo do jogo. Contratos e infraestrutura não preenchem namespaces `reference`, `observed`, `agent_knowledge` ou `oracle_eval`. O adaptador TypeScript é framework-free e será integrado ao scaffold Angular em PG-05. Ver [relatório PG-04](../reports/PG-04-report.md).

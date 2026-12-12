@@ -1,0 +1,9 @@
+[package]
+name = "pg-logging"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "PokéGenesis structured JSONL logging adapter for EventEnvelope v1"
+
+[lib]
+path = "src/lib.rs"

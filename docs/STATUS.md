@@ -10,6 +10,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 | PG-01 Registro e identidade da ROM | PASS | PG-00 | `docs/reports/PG-01-report.md`; registry privado verificado e hash preservado |
 | PG-02 Spike e adaptador do emulador | PASS | PG-01 | `docs/reports/PG-02-report.md`; smoke v1 e lifecycle reais aprovados, 28 testes passaram e 1 foi ignorado |
 | PG-03 Sessões, controle e replay | PASS | PG-02 | `docs/reports/PG-03-report.md`; replay mGBA real por hashes passou (2/2 ações), CLI play/stop/export verificada, 41 testes passaram e 1 foi ignorado |
+| PG-04 Event store, evidências e observabilidade | PASS | PG-00; integrar PG-02/03 | `docs/reports/PG-04-report.md`; store/ingestão íntegros; logs Python/Rust/TypeScript conformes ao EventEnvelope e validados |
 
 ## Índice de fases
 
@@ -19,7 +20,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 | PG-01 Registro e identidade da ROM | PASS | PG-00 |
 | PG-02 Spike e adaptador do emulador | PASS | PG-01 |
 | PG-03 Sessões, controle e replay | PASS | PG-02 |
-| PG-04 Event store, evidências e observabilidade | NOT_STARTED | PG-00; integrar PG-02/03 |
+| PG-04 Event store, evidências e observabilidade | PASS | PG-00; integrar PG-02/03 | `docs/reports/PG-04-report.md` |
 | PG-05 Fundação desktop e IPC | NOT_STARTED | PG-00, PG-04 |
 | PG-06 Isolamento científico e modos de acesso | NOT_STARTED | PG-02, PG-04 |
 | PG-07 Atlas de referência de FireRed | NOT_STARTED | PG-01, PG-04, PG-06 |
@@ -59,6 +60,6 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Evidências
 
-- Relatórios: `docs/reports/PG-00-report.md`, `docs/reports/PG-01-report.md` e `docs/reports/PG-02-report.md`.
+- Relatórios: `docs/reports/PG-00-report.md`, `docs/reports/PG-01-report.md`, `docs/reports/PG-02-report.md`, `docs/reports/PG-03-report.md` e `docs/reports/PG-04-report.md`.
 - Inventário: `docs/operations/inventario-ambiente.md`.
 - Artefatos privados: `.local/` (ignorado pelo Git).

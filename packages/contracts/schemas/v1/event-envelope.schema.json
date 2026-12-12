@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/contracts/event-envelope/v1",
+  "title": "PokéGenesis EventEnvelope v1",
+  "type": "object",
+  "required": ["event_id", "event_type", "schema_version", "timestamp_utc", "source", "provenance", "payload"],
+  "properties": {
+    "event_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "sequence": {"type": "integer", "minimum": 1},
+    "event_type": {"type": "string", "minLength": 1, "maxLength": 120},
+    "schema_version": {"const": "1.0.0"},
+    "timestamp_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "monotonic_ns": {"type": ["integer", "null"], "minimum": 0},
+    "run_id": {"type": ["string", "null"]},
+    "episode_id": {"type": ["string", "null"]},
+    "step_id": {"type": ["string", "null"]},
+    "frame_id": {"type": ["string", "null"]},
+    "branch_id": {"type": ["string", "null"]},
+    "correlation_id": {"type": ["string", "null"]},
+    "source": {"type": "string", "minLength": 1},
+    "severity": {"enum": ["debug", "info", "warning", "error", "critical"]},
+    "provenance": {"type": "object"},
+    "payload": {"type": "object"}
+  },
+  "additionalProperties": false
+}

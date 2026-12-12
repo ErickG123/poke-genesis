@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/contracts/scientific-record/v1",
+  "title": "PokéGenesis scientific records v1",
+  "oneOf": [
+    {"$ref": "#/$defs/run"}, {"$ref": "#/$defs/episode"}, {"$ref": "#/$defs/step"},
+    {"$ref": "#/$defs/frame"}, {"$ref": "#/$defs/observation"}, {"$ref": "#/$defs/hypothesis"},
+    {"$ref": "#/$defs/experiment"}, {"$ref": "#/$defs/artifact"}, {"$ref": "#/$defs/knowledge"},
+    {"$ref": "#/$defs/model"}
+  ],
+  "$defs": {
+    "base": {
+      "type": "object",
+      "required": ["record_type", "record_id", "version", "schema_version", "created_at_utc", "source", "provenance", "payload"],
+      "properties": {
+        "record_type": {"type": "string"}, "record_id": {"type": "string", "minLength": 1},
+        "version": {"type": "integer", "minimum": 1}, "schema_version": {"const": "1.0.0"},
+        "created_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+        "source": {"type": "string", "minLength": 1}, "run_id": {"type": ["string", "null"]},
+        "parent_id": {"type": ["string", "null"]}, "provenance": {"type": "object"}, "payload": {"type": "object"}
+      }
+    },
+    "run": {"allOf": [{"$ref": "#/$defs/base"}, {"properties": {"record_type": {"const": "run"}, "payload": {"type": "object", "required": ["kind", "status", "mode"]}}}]},
+    "episode": {"allOf": [{"$ref": "#/$defs/base"}, {"properties": {"record_type": {"const": "episode"}, "payload": {"type": "object", "required": ["reset_origin", "reason"]}}, "required": ["run_id"]}]},
+    "step": {"allOf": [{"$ref": "#/$defs/base"}, {"properties": {"record_type": {"const": "step"}, "payload": {"type": "object", "required": ["step_index", "action_id", "button_mask", "hold_frames"]}}, "required": ["run_id", "parent_id"]}]},
+    "frame": {"allOf": [{"$ref": "#/$defs/base"}, {"properties": {"record_type": {"const": "frame"}, "payload": {"type": "object", "required": ["emulator_frame", "sha256", "shape", "pixel_format", "capture_policy", "dropped", "blob_ref"]}}, "required": ["run_id"]}]},
+    "observation": {"allOf": [{"$ref": "#/$defs/base"}, {"properties": {"record_type": {"const": "observation"}, "payload": {"type": "object", "required": ["observation_type", "source", "confidence", "evidence_refs"]}}, "required": ["run_id"]}]},
+    "hypothesis": {"allOf": [{"$ref": "#/$defs/base"}, {"properties": {"record_type": {"const": "hypothesis"}, "payload": {"type": "object", "required": ["statement", "status", "provenance", "evidence_refs"]}}}]},
+    "experiment": {"allOf": [{"$ref": "#/$defs/base"}, {"properties": {"record_type": {"const": "experiment"}, "payload": {"type": "object", "required": ["protocol_hash", "budget", "stopping_rule", "result", "deviations"]}}}]},
+    "artifact": {"allOf": [{"$ref": "#/$defs/base"}, {"properties": {"record_type": {"const": "artifact"}, "payload": {"type": "object", "required": ["kind", "sha256", "size_bytes", "retention_class", "access_namespace"]}}, "required": ["run_id"]}]},
+    "knowledge": {"allOf": [{"$ref": "#/$defs/base"}, {"properties": {"record_type": {"const": "knowledge"}, "payload": {"type": "object", "required": ["namespace", "statement", "status", "evidence_refs"]}}}]},
+    "model": {"allOf": [{"$ref": "#/$defs/base"}, {"properties": {"record_type": {"const": "model"}, "payload": {"type": "object", "required": ["algorithm", "version", "training_run_ids", "checkpoint_hashes", "limits"]}}}]}
+  }
+}
