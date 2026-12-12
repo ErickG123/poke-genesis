@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/observed-atlas.schema.json",
+  "title": "PokéGenesis observed atlas snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "pipeline_version", "created_at_utc", "run_id", "episode_id", "variant_id", "mode", "namespace", "reference_query_enabled", "submaps", "cells", "cell_history", "landmarks", "edges", "loop_closures", "warps", "events", "snapshots"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "pipeline_version": {"const": "pg12-observed-atlas-v1"},
+    "created_at_utc": {"type": "string", "format": "date-time"},
+    "run_id": {"$ref": "#/$defs/id"},
+    "episode_id": {"type": ["string", "null"]},
+    "variant_id": {"$ref": "#/$defs/id"},
+    "mode": {"const": "VISION_ONLY"},
+    "namespace": {"const": "observed"},
+    "reference_query_enabled": {"const": false},
+    "submaps": {"type": "array", "items": {"$ref": "#/$defs/submap"}},
+    "cells": {"type": "array", "items": {"$ref": "#/$defs/cell"}},
+    "cell_history": {"type": "array", "items": {"type": "object"}},
+    "landmarks": {"type": "array", "items": {"type": "object"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+    "loop_closures": {"type": "array", "items": {"type": "object"}},
+    "warps": {"type": "array", "items": {"type": "object"}},
+    "events": {"type": "array", "items": {"type": "object"}},
+    "snapshots": {"type": "array", "items": {"type": "object"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+    "submap": {
+      "type": "object",
+      "required": ["submap_id", "parent_submap_id", "entrance_frame_id", "pose", "pose_status", "pose_history", "simulated"],
+      "properties": {
+        "submap_id": {"$ref": "#/$defs/id"},
+        "parent_submap_id": {"type": ["string", "null"]},
+        "entrance_frame_id": {"type": ["string", "null"]},
+        "pose": {"type": ["object", "null"]},
+        "pose_status": {"enum": ["unknown", "uncertain", "candidate"]},
+        "pose_history": {"type": "array", "items": {"type": "object"}},
+        "simulated": {"type": "boolean"}
+      }
+    },
+    "cell": {
+      "type": "object",
+      "required": ["submap_id", "x", "y", "frame_id", "action_id", "appearance_id", "confidence", "source", "simulated"],
+      "properties": {
+        "submap_id": {"$ref": "#/$defs/id"},
+        "x": {"type": "integer"},
+        "y": {"type": "integer"},
+        "frame_id": {"$ref": "#/$defs/id"},
+        "action_id": {"type": ["string", "null"]},
+        "appearance_id": {"$ref": "#/$defs/id"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "source": {"enum": ["visual", "manual", "synthetic_fixture"]},
+        "simulated": {"type": "boolean"}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["edge_id", "submap_id", "start", "end", "action_id", "evidence_refs", "confidence", "risk_cost", "simulated", "status"],
+      "properties": {
+        "edge_id": {"$ref": "#/$defs/id"},
+        "submap_id": {"$ref": "#/$defs/id"},
+        "start": {"type": "array", "prefixItems": [{"type": "integer"}, {"type": "integer"}], "items": false, "minItems": 2, "maxItems": 2},
+        "end": {"type": "array", "prefixItems": [{"type": "integer"}, {"type": "integer"}], "items": false, "minItems": 2, "maxItems": 2},
+        "action_id": {"$ref": "#/$defs/id"},
+        "evidence_refs": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/id"}},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "risk_cost": {"type": "number", "minimum": 0},
+        "simulated": {"type": "boolean"},
+        "status": {"const": "observed"}
+      }
+    }
+  }
+}

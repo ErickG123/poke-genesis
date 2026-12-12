@@ -66,3 +66,7 @@ Nenhuma screenshot real nem anotação de tela foi selecionada para PG-10. As co
 ## PG-11 — mapas, tiles e tracking observado
 
 Nenhuma captura FireRed nem bbox/track humano foi importado. `observed=0/unknown`; as fixtures de grid e translação são synthetic e não incrementam coverage. Occupancy guarda appearance desconhecida; não há terreno walkable/blocked, NPC, porta, item, warp ou colisão confirmada. Consulte [SPEC-0011](../specifications/SPEC-0011-percepcao-espacial.md), [tiles](../spatial/PG-11-tiles-observed.md) e [relatório](../reports/PG-11-report.md).
+
+## PG-12 — atlas observado e navegação
+
+O atlas observado, grafo direcional e frontier foram testados somente com fixtures sintéticas. Nenhuma área real foi explorada e nenhum retorno por edge observado em FireRed foi verificado; portanto `observed=0/unknown`, sem denominador. A implementação mantém propostas e rotas separadas da verdade de referência. Consulte [SPEC-0012](../specifications/SPEC-0012-atlas-observado.md), [dataset card](../datasets/PG-12-dataset-card.md), [relatório de exploração](../spatial/PG-12-exploration-report.md) e [relatório PG-12](../reports/PG-12-report.md).

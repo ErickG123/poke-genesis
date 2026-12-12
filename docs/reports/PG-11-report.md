@@ -39,7 +39,7 @@ Artefatos/logs e run card ficam em `.local/runs/run-pg11-validation-20261212/`. 
 | EVD-01 — provenance/eventos | PASS de EventEnvelope e modos em testes |
 | GAME-01 — tracking em área inicial FireRed e erro real | BLOCKED: nenhum frame real, anotação humana, scroll, warp ou input bloqueado validado |
 
-Validações finais previstas: suíte Python completa, 127 testes (1 skip); 8 testes PG-11; Ruff focado e `py_compile`; CLI grid/camera e parse do schema; `git diff --check`. Nenhum treinamento ocorreu.
+Validações finais executadas: suíte Python completa, 127 testes (1 skip); 8 testes PG-11; Ruff focado e `py_compile`; CLI grid/camera e parse do schema; `git diff --check` passaram. Nenhum treinamento ocorreu.
 
 Durante desenvolvimento, a fixture periódica empatou candidatos subtiles, corretamente gerando unknown; o teste positivo foi limitado a faixa de tamanho explicitamente fornecida e continua reportando candidate. Nenhuma hipótese foi ajustada a partir de dado real.
 

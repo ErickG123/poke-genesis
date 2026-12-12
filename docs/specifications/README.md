@@ -14,3 +14,4 @@
 | SPEC-0009 | PG-09 Pipeline visual e dataset studio | [SPEC-0009-pipeline-visual-datasets.md](SPEC-0009-pipeline-visual-datasets.md) | PARTIAL |
 | SPEC-0010 | PG-10 OCR e menus | [SPEC-0010-ocr-menus.md](SPEC-0010-ocr-menus.md) | PARTIAL |
 | SPEC-0011 | PG-11 Percepção espacial | [SPEC-0011-percepcao-espacial.md](SPEC-0011-percepcao-espacial.md) | PARTIAL |
+| SPEC-0012 | PG-12 Atlas observado e navegação | [SPEC-0012-atlas-observado.md](SPEC-0012-atlas-observado.md) | PARTIAL |
