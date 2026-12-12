@@ -1,3 +1,3 @@
 # Contratos compartilhados
 
-Os contratos versionados de dados incluem EventEnvelope v1 e registros científicos v1 em `schemas/v1/`, com migration SQLite inicial em `migrations/`. O contrato de logging é compartilhado pelos adapters Python, Rust e TypeScript. IPC será implementado conforme PG-05/06. Fonte normativa inicial: [referencias/CONTRATOS-E-REGISTROS.md](../../referencias/CONTRATOS-E-REGISTROS.md).
+Os contratos versionados incluem EventEnvelope/registros científicos v1, IPC desktop e modos de acesso v1 em `schemas/v1/`, com migration SQLite inicial em `migrations/`. `agent-input` e `oracle-evaluation` são schemas independentes e não aceitam extensões desconhecidas. O contrato de logging é compartilhado pelos adapters Python, Rust e TypeScript. Fonte normativa: [referencias/CONTRATOS-E-REGISTROS.md](../../referencias/CONTRATOS-E-REGISTROS.md) e [SPEC-0006](../../docs/specifications/SPEC-0006-isolamento.md).

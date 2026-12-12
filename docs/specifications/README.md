@@ -8,3 +8,4 @@
 | SPEC-0003 | PG-03 Sessões, controle e replay | [SPEC-0003-sessoes-replay.md](SPEC-0003-sessoes-replay.md) | PASS |
 | SPEC-0004 | PG-04 Event store, evidências e observabilidade | [SPEC-0004-event-store.md](SPEC-0004-event-store.md) | PASS |
 | SPEC-0005 | PG-05 Fundação desktop e IPC | [SPEC-0005-desktop-ipc.md](SPEC-0005-desktop-ipc.md) | PASS |
+| SPEC-0006 | PG-06 Isolamento científico e modos de acesso | [SPEC-0006-isolamento.md](SPEC-0006-isolamento.md) | PASS |

@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0.0",
+  "policy_version": "hybrid-default-v1",
+  "allowed_fields": [],
+  "default": "deny"
+}

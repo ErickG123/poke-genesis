@@ -9,15 +9,25 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 import uuid
+from collections.abc import Iterable
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, ClassVar
 
 from .emulator import EmulatorAdapter, validate_frame_count, validate_input
+from .isolation import (
+    AccessDenied,
+    AccessMode,
+    RewardProvenance,
+    build_agent_payload,
+    load_default_hybrid_policy,
+    project_reward,
+)
 
 
 class SessionState(str, Enum):
@@ -66,7 +76,7 @@ class SessionManager:
     """Own one control authority and append a frame-indexed event trace."""
 
     SCHEMA_VERSION = "1.0.0"
-    TRANSITIONS = {
+    TRANSITIONS: ClassVar[dict[SessionState, set[SessionState]]] = {
         SessionState.CREATED: {SessionState.RUNNING, SessionState.FAILED},
         SessionState.RUNNING: {SessionState.PAUSED, SessionState.STOPPING, SessionState.COMPLETED, SessionState.FAILED},
         SessionState.PAUSED: {SessionState.RUNNING, SessionState.STOPPING, SessionState.FAILED},
@@ -83,20 +93,66 @@ class SessionManager:
         mode: SessionMode | str = SessionMode.MANUAL,
         authority: str | None = None,
         metadata: dict[str, Any] | None = None,
+        access_mode: AccessMode | str | None = None,
+        reward_provenance: RewardProvenance | str = RewardProvenance.NONE,
+        hybrid_field_allowlist: Iterable[str] = (),
+        hybrid_policy_version: str | None = None,
+        hybrid_policy_sha256: str | None = None,
     ) -> None:
         self.adapter = adapter
         self.session_dir = Path(session_dir).resolve()
         self.mode = SessionMode(mode)
+        if access_mode is None and self.mode == SessionMode.AGENT:
+            access_mode = AccessMode.VISION_ONLY
+        try:
+            self.access_mode = AccessMode(access_mode) if access_mode is not None else None
+            self.reward_provenance = RewardProvenance(reward_provenance)
+        except ValueError as error:
+            raise ValueError("unsupported access mode or reward provenance") from error
+        if self.mode == SessionMode.AGENT:
+            if self.access_mode not in {AccessMode.VISION_ONLY, AccessMode.VISION_ORACLE_REWARD, AccessMode.HYBRID}:
+                raise AccessDenied("agent sessions require a competitive access mode")
+            if self.access_mode == AccessMode.VISION_ORACLE_REWARD and self.reward_provenance != RewardProvenance.PRIVILEGED_ORACLE_REWARD:
+                raise AccessDenied("VISION_ORACLE_REWARD sessions must declare privileged reward provenance")
+            if self.access_mode in {AccessMode.VISION_ONLY, AccessMode.HYBRID} and self.reward_provenance == RewardProvenance.PRIVILEGED_ORACLE_REWARD:
+                raise AccessDenied("this access mode does not permit privileged reward")
+        elif self.access_mode is not None:
+            raise AccessDenied("access modes can only be attached to a competitive agent session")
+        elif self.reward_provenance != RewardProvenance.NONE:
+            raise AccessDenied("reward provenance can only be attached to a competitive agent session")
+        requested_hybrid_fields = tuple(sorted(set(hybrid_field_allowlist)))
+        if self.access_mode == AccessMode.HYBRID and not requested_hybrid_fields and not hybrid_policy_version:
+            policy = load_default_hybrid_policy()
+            requested_hybrid_fields = policy["allowed_fields"]
+            hybrid_policy_version = policy["policy_version"]
+            hybrid_policy_sha256 = policy["policy_sha256"]
+        self.hybrid_field_allowlist = requested_hybrid_fields
+        self.hybrid_policy_version = hybrid_policy_version
+        self.hybrid_policy_sha256 = hybrid_policy_sha256
+        if self.access_mode == AccessMode.HYBRID:
+            if (not isinstance(hybrid_policy_version, str)
+                    or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,199}", hybrid_policy_version)
+                    or not isinstance(hybrid_policy_sha256, str)
+                    or not re.fullmatch(r"[a-f0-9]{64}", hybrid_policy_sha256)):
+                raise AccessDenied("HYBRID sessions require a hashed, versioned field allowlist")
+        elif self.hybrid_field_allowlist or hybrid_policy_version is not None or hybrid_policy_sha256 is not None:
+            raise AccessDenied("HYBRID policy metadata is not accepted in another access mode")
+        if self.hybrid_field_allowlist and (
+            self.access_mode != AccessMode.HYBRID or not hybrid_policy_version or not hybrid_policy_sha256
+        ):
+            raise AccessDenied("hybrid fields require HYBRID mode and a hashed versioned allowlist")
         self.authority = authority or self.mode.value
         if not self.authority.strip():
             raise ValueError("authority must be a non-empty identifier")
         self.metadata = dict(metadata or {})
+        self.run_id = "run-" + uuid.uuid4().hex
         self.session_id = "session-" + uuid.uuid4().hex
         self.state = SessionState.CREATED
         self._lock = threading.RLock()
         self._last_frame_index: int | None = None
         self._last_action_id: str | None = None
         self._action_sequence = 0
+        self._agent_action_history: list[dict[str, Any]] = []
         self._started_utc: str | None = None
         self._started_monotonic_ns: int | None = None
         self._initial_frame: int | None = None
@@ -143,6 +199,7 @@ class SessionManager:
         expected_frame_sha256: str | None = None,
         pre_action_neutral_frames: int = 0,
         target_frame: int | None = None,
+        reward: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         with self._lock:
             self._require_state(SessionState.RUNNING)
@@ -157,6 +214,13 @@ class SessionManager:
                 action_id = f"{self.session_id}-action-{self._action_sequence:06d}"
             if action_id == self._last_action_id:
                 raise SessionError(f"duplicate action_id: {action_id}")
+            projected_reward = None
+            if reward is not None:
+                if self.mode != SessionMode.AGENT or self.access_mode is None:
+                    raise AccessDenied("reward is only accepted for an explicitly-modeled agent run")
+                projected_reward = project_reward(self.access_mode, reward)
+                if projected_reward["provenance"] != self.reward_provenance.value:
+                    raise AccessDenied("step reward provenance does not match the run card")
             previous_observed = self._last_frame_index
             started_ns = time.perf_counter_ns()
             started_utc = utc_now()
@@ -184,8 +248,15 @@ class SessionManager:
                     "event_id": "event-" + uuid.uuid4().hex,
                     "event_type": "action_completed",
                     "schema_version": self.SCHEMA_VERSION,
+                    "run_id": self.run_id,
                     "session_id": self.session_id,
                     "mode": self.mode.value,
+                    "access_mode": self.access_mode.value if self.access_mode else None,
+                    "hybrid_policy_version": self.hybrid_policy_version,
+                    "hybrid_policy_sha256": self.hybrid_policy_sha256,
+                    "reward_provenance": projected_reward["provenance"] if projected_reward else self.reward_provenance.value,
+                    "reward": projected_reward["value"] if projected_reward else None,
+                    "reward_method_id": projected_reward["method_id"] if projected_reward else None,
                     "controller": self.authority,
                     "source": "session_manager",
                     "created_at": started_utc,
@@ -217,6 +288,11 @@ class SessionManager:
                 self._append_event(row)
                 self._last_frame_index = result.frame_index
                 self._last_action_id = action_id
+                self._agent_action_history.append({
+                    "action_id": action_id,
+                    "button_mask": mask,
+                    "hold_frames": frames,
+                })
                 return row
             except BaseException as error:
                 self._release_after_error(error)
@@ -247,6 +323,7 @@ class SessionManager:
                     "event_id": "event-" + uuid.uuid4().hex,
                     "event_type": "focus_lost_input_released",
                     "schema_version": self.SCHEMA_VERSION,
+                    "run_id": self.run_id,
                     "session_id": self.session_id,
                     "mode": self.mode.value,
                     "controller": self.authority,
@@ -289,6 +366,7 @@ class SessionManager:
                         "event_id": "event-" + uuid.uuid4().hex,
                         "event_type": "emergency_input_released",
                         "schema_version": self.SCHEMA_VERSION,
+                        "run_id": self.run_id,
                         "session_id": self.session_id,
                         "mode": self.mode.value,
                         "controller": "local_emergency_stop",
@@ -314,23 +392,55 @@ class SessionManager:
     def stop(self, reason: str = "completed") -> None:
         self.emergency_stop(reason)
 
+    def agent_observation(
+        self,
+        *,
+        reward: dict[str, Any] | None = None,
+        hybrid_fields: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Return the narrow agent contract; never serialize session metadata or logs."""
+        with self._lock:
+            if self.mode != SessionMode.AGENT or self.access_mode is None:
+                raise AccessDenied("only an agent session has an agent observation channel")
+            if self.state not in {SessionState.RUNNING, SessionState.PAUSED}:
+                raise SessionError("agent observations require an active session")
+            projected_reward = project_reward(self.access_mode, reward)
+            if projected_reward and projected_reward["provenance"] != self.reward_provenance.value:
+                raise AccessDenied("observation reward provenance does not match the run card")
+            frame = self.adapter.get_frame()
+            return build_agent_payload(
+                self.access_mode,
+                run_id=self.run_id,
+                episode_id=self.session_id,
+                pixels_rgb8=frame.pixels,
+                action_history=tuple(self._agent_action_history),
+                reward=projected_reward,
+                hybrid_fields=hybrid_fields,
+                hybrid_allowlist=self.hybrid_field_allowlist,
+                hybrid_policy_version=self.hybrid_policy_version,
+                hybrid_policy_sha256=self.hybrid_policy_sha256,
+            )
+
     def fail(self, error: BaseException) -> None:
         with self._lock:
             if self.state in {SessionState.COMPLETED, SessionState.FAILED}:
                 return
             if self.state != SessionState.STOPPING:
                 self._transition(SessionState.STOPPING, "session_stop_requested", {"reason": type(error).__name__})
+            release_error_type = None
             try:
                 self.adapter.step(0, 1)
-            except BaseException:
-                pass
-            self._transition(SessionState.FAILED, "session_failed", {"reason": type(error).__name__})
+            except BaseException as release_error:  # noqa: BLE001 - preserve failure state during emergency release
+                release_error_type = type(release_error).__name__
+            self._transition(SessionState.FAILED, "session_failed", {
+                "reason": type(error).__name__, "release_error": release_error_type,
+            })
             self._write_manifest(status="FAILED", reason=type(error).__name__)
 
     def _release_after_error(self, error: BaseException) -> None:
         try:
             self.adapter.step(0, 1)
-        except BaseException as release_error:
+        except BaseException as release_error:  # noqa: BLE001 - cleanup must also handle cancellation/interrupt
             self.fail(release_error)
             return
         self.fail(error)
@@ -352,8 +462,14 @@ class SessionManager:
             "event_id": "event-" + uuid.uuid4().hex,
             "event_type": event_type,
             "schema_version": self.SCHEMA_VERSION,
+            "run_id": self.run_id,
             "session_id": self.session_id,
             "mode": self.mode.value,
+            "access_mode": self.access_mode.value if self.access_mode else None,
+            "hybrid_policy_version": self.hybrid_policy_version,
+            "hybrid_policy_sha256": self.hybrid_policy_sha256,
+            "reward_provenance": self.reward_provenance.value,
+            "valid_for_benchmark": True,
             "controller": self.authority,
             "source": "session_manager",
             "timestamp_utc": utc_now(),
@@ -373,9 +489,20 @@ class SessionManager:
     def _write_manifest(self, **fields: Any) -> None:
         manifest = {
             "schema_version": self.SCHEMA_VERSION,
+            "run_id": self.run_id,
             "session_id": self.session_id,
             "kind": "replay" if self.mode == SessionMode.REPLAY else "manual_session",
             "mode": self.mode.value,
+            "session_mode": self.mode.value,
+            "access_control": {
+                "session_mode": self.mode.value,
+                "access_mode": self.access_mode.value if self.access_mode else None,
+                "reward_provenance": self.reward_provenance.value,
+                "valid_for_benchmark": True,
+                "hybrid_policy_version": self.hybrid_policy_version,
+                "hybrid_policy_sha256": self.hybrid_policy_sha256,
+                "hybrid_field_allowlist": list(self.hybrid_field_allowlist),
+            },
             "authority": self.authority,
             "status": self.state.value,
             "created_at": self._started_utc or utc_now(),

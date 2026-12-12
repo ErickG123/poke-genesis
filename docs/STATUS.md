@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-05 concluída em 2026-12-12. Próxima fase elegível: PG-06, sujeita ao prompt e aos gates próprios.
+PG-06 concluída em 2026-12-12 após PG-05 PASS e commit/push. Próxima fase elegível: PG-07.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -14,6 +14,7 @@ PG-05 concluída em 2026-12-12. Próxima fase elegível: PG-06, sujeita ao promp
 | PG-03 Sessões, controle e replay | PASS | PG-02 | `docs/reports/PG-03-report.md`; replay mGBA real por hashes passou (2/2 ações), CLI play/stop/export verificada, 41 testes passaram e 1 foi ignorado |
 | PG-04 Event store, evidências e observabilidade | PASS | PG-00; integrar PG-02/03 | `docs/reports/PG-04-report.md`; store/ingestão íntegros; logs Python/Rust/TypeScript conformes ao EventEnvelope e validados |
 | PG-05 Fundação desktop e IPC | PASS | PG-00, PG-04 | `docs/reports/PG-05-report.md`; desktop Tauri e sessão mGBA real via IPC concluídos |
+| PG-06 Isolamento científico e modos de acesso | PASS | PG-02, PG-04 | 84 testes (1 skip); relatório `docs/reports/PG-06-report.md`; workers são somente receptores sintéticos de protocolo |
 
 ## Índice de fases
 
@@ -25,7 +26,7 @@ PG-05 concluída em 2026-12-12. Próxima fase elegível: PG-06, sujeita ao promp
 | PG-03 Sessões, controle e replay | PASS | PG-02 |
 | PG-04 Event store, evidências e observabilidade | PASS | PG-00; integrar PG-02/03 | `docs/reports/PG-04-report.md` |
 | PG-05 Fundação desktop e IPC | PASS | PG-00, PG-04 | `SPEC-0005`, `ADR-0004`, inventário de UI e relatório final |
-| PG-06 Isolamento científico e modos de acesso | NOT_STARTED | PG-02, PG-04 |
+| PG-06 Isolamento científico e modos de acesso | PASS | PG-02, PG-04 | `SPEC-0006`, `ADR-0005`, threat model, matriz e relatório PG-06 |
 | PG-07 Atlas de referência de FireRed | NOT_STARTED | PG-01, PG-04, PG-06 |
 | PG-08 Oráculo técnico de avaliação | NOT_STARTED | PG-01, PG-06, PG-07 |
 | PG-09 Pipeline visual e dataset studio | NOT_STARTED | PG-02, PG-04, PG-06 |
@@ -63,6 +64,6 @@ PG-05 concluída em 2026-12-12. Próxima fase elegível: PG-06, sujeita ao promp
 
 ## Evidências
 
-- Relatórios: `docs/reports/PG-00-report.md`, `docs/reports/PG-01-report.md`, `docs/reports/PG-02-report.md`, `docs/reports/PG-03-report.md`, `docs/reports/PG-04-report.md` e `docs/reports/PG-05-report.md`.
+- Relatórios: `docs/reports/PG-00-report.md`, `docs/reports/PG-01-report.md`, `docs/reports/PG-02-report.md`, `docs/reports/PG-03-report.md`, `docs/reports/PG-04-report.md`, `docs/reports/PG-05-report.md` e `docs/reports/PG-06-report.md`.
 - Inventário: `docs/operations/inventario-ambiente.md`.
 - Artefatos privados: `.local/` (ignorado pelo Git).

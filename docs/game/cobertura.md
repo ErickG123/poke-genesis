@@ -44,3 +44,7 @@ Fase PASS. Event store e adaptadores de log Python/Rust/TypeScript validados; ne
 ## Infraestrutura PG-05 — desktop e IPC
 
 Fase PASS. Tauri/Angular inicializados; handshake real da ponte mGBA e sessão manual com captura RGB8 confirmados em `.local/runs/run-pg05-desktop-20261212T183844Z-0670bed9`. Nenhum botão direcional/A/B foi enviado. O game code do cabeçalho foi observado como `AGB-BPRE`; hash/revisão da ROM permanecem unknown e identidade/compatibilidade não foram reavaliadas. Os namespaces de conhecimento permanecem 0/unknown; smoke de UI/protocolo não mapeia jogo nem treina agente. Ver [relatório PG-05](../reports/PG-05-report.md).
+
+## Infraestrutura PG-06 — isolamento científico
+
+Fase PASS para contratos e boundaries locais: projectors por modo, provenance de recompensa, schemas disjuntos, subprocessos de protocolo, namespace stores separados, ACL da aplicação e invalidação de runs contaminadas foram exercitados com frames/IDs/canários sintéticos. Os workers retornam apenas `INPUT_ACCEPTED`; não executam política, OCR, inferência, scoring, avaliação do jogo ou treinamento. Nenhum item foi adicionado aos namespaces de jogo, que permanecem 0/unknown. Ver [relatório PG-06](../reports/PG-06-report.md) e os limites do [threat model](../security/PG-06-threat-model.md).

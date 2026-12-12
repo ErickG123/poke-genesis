@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/contracts/agent-input/v1",
+  "title": "PokéGenesis agent input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "message_id", "run_id", "episode_id", "access_mode", "observation", "reward", "hybrid_fields", "hybrid_policy"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "message_id": {"$ref": "#/$defs/opaque_id"},
+    "run_id": {"$ref": "#/$defs/opaque_id"},
+    "episode_id": {"$ref": "#/$defs/opaque_id"},
+    "access_mode": {"enum": ["VISION_ONLY", "VISION_ORACLE_REWARD", "HYBRID"]},
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pixel_format", "shape", "pixels_rgb8_base64", "action_history"],
+      "properties": {
+        "pixel_format": {"const": "RGB8"},
+        "shape": {"const": [160, 240, 3]},
+        "pixels_rgb8_base64": {"type": "string", "contentEncoding": "base64", "maxLength": 200000},
+        "action_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["action_id", "button_mask", "hold_frames"],
+            "properties": {
+              "action_id": {"$ref": "#/$defs/opaque_id"},
+              "button_mask": {"type": "integer", "minimum": 0, "maximum": 1023},
+              "hold_frames": {"type": "integer", "minimum": 1, "maximum": 60000}
+            }
+          }
+        }
+      }
+    },
+    "reward": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["value", "provenance", "method_id"],
+      "properties": {
+        "value": {"type": "number"},
+        "provenance": {"enum": ["intrinsic_visual", "privileged_oracle_reward"]},
+        "method_id": {"$ref": "#/$defs/opaque_id"}
+      }
+    },
+    "hybrid_fields": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,63}$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "provenance", "policy_version"],
+        "properties": {
+          "value": {"type": ["boolean", "integer", "number"]},
+          "provenance": {"const": "privileged_allowlisted"},
+          "policy_version": {"$ref": "#/$defs/opaque_id"}
+        }
+      }
+    },
+    "hybrid_policy": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["policy_version", "policy_sha256", "allowed_fields"],
+          "properties": {
+            "policy_version": {"$ref": "#/$defs/opaque_id"},
+            "policy_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "allowed_fields": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"}
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "opaque_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"}
+  },
+  "allOf": [
+    {"if": {"properties": {"access_mode": {"const": "VISION_ONLY"}}, "required": ["access_mode"]},
+      "then": {"properties": {"reward": {"anyOf": [{"type": "null"}, {"properties": {"provenance": {"const": "intrinsic_visual"}}}]}, "hybrid_fields": {"maxProperties": 0}, "hybrid_policy": {"type": "null"}}}},
+    {"if": {"properties": {"access_mode": {"const": "VISION_ORACLE_REWARD"}}, "required": ["access_mode"]},
+      "then": {"properties": {"reward": {"anyOf": [{"type": "null"}, {"properties": {"provenance": {"const": "privileged_oracle_reward"}}}]}, "hybrid_fields": {"maxProperties": 0}, "hybrid_policy": {"type": "null"}}}},
+    {"if": {"properties": {"access_mode": {"const": "HYBRID"}}, "required": ["access_mode"]},
+      "then": {"properties": {"reward": {"anyOf": [{"type": "null"}, {"properties": {"provenance": {"const": "intrinsic_visual"}}}]}, "hybrid_policy": {"type": "object"}}}}
+  ]
+}

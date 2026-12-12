@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/contracts/oracle-evaluation/v1",
+  "title": "PokéGenesis post-episode oracle evaluation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "evaluation_id", "run_id", "episode_id", "evaluator_version", "contestant_artifact_sha256", "oracle_result"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "evaluation_id": {"$ref": "#/$defs/opaque_id"},
+    "run_id": {"$ref": "#/$defs/opaque_id"},
+    "episode_id": {"$ref": "#/$defs/opaque_id"},
+    "evaluator_version": {"$ref": "#/$defs/opaque_id"},
+    "contestant_artifact_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "oracle_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "provenance", "source_id"],
+      "properties": {
+        "value": {"type": ["boolean", "integer", "number"]},
+        "provenance": {"const": "oracle_eval"},
+        "source_id": {"$ref": "#/$defs/opaque_id"}
+      }
+    }
+  },
+  "$defs": {
+    "opaque_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"}
+  }
+}

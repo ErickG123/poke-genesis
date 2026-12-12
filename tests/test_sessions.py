@@ -2,16 +2,17 @@ from __future__ import annotations
 
 import json
 import sys
-import threading
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from pokegenesis.emulator import RGBFrame, SyntheticEmulatorAdapter  # noqa: E402
-from pokegenesis.sessions import (  # noqa: E402
+from pokegenesis.emulator import RGBFrame, SyntheticEmulatorAdapter
+from pokegenesis.isolation import AccessDenied
+from pokegenesis.sessions import (
     SessionError,
     SessionManager,
     SessionMode,
@@ -256,6 +257,63 @@ class SessionTests(unittest.TestCase):
         snapshot_path.write_bytes(snapshot_path.read_bytes() + b"tamper")
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             load_replay_source(source)
+
+    def test_agent_session_defaults_to_vision_only_and_projects_no_manifest_metadata(self):
+        self.adapter.close()
+        self.adapter = SyntheticEmulatorAdapter()
+        self.adapter.open()
+        manager = SessionManager(
+            self.adapter,
+            self.root / "agent-vision-only",
+            mode=SessionMode.AGENT,
+            metadata={"filename": "SYNTHETIC_CANARY_ROM.gba", "rom_id": "SYNTHETIC_CANARY_ID"},
+        )
+        manager.start()
+        manifest = json.loads((self.root / "agent-vision-only" / "manifest.json").read_text())
+        self.assertEqual(manifest["access_control"]["access_mode"], "VISION_ONLY")
+        self.assertEqual(manifest["access_control"]["reward_provenance"], "none")
+        self.assertTrue(manifest["simulated"])
+        first = manager.agent_observation()
+        self.assertEqual(first["observation"]["action_history"], [])
+        manager.act(16, 3)
+        second = manager.agent_observation()
+        self.assertEqual(len(second["observation"]["action_history"]), 1)
+        serialized = json.dumps(second)
+        self.assertNotIn("SYNTHETIC_CANARY", serialized)
+        self.assertNotIn("metadata", serialized)
+        manager.stop()
+
+    def test_agent_reward_provenance_is_required_and_recorded(self):
+        self.adapter.close()
+        self.adapter = SyntheticEmulatorAdapter()
+        self.adapter.open()
+        with self.assertRaises(AccessDenied):
+            SessionManager(
+                self.adapter, self.root / "wrong-reward-mode", mode=SessionMode.AGENT,
+                access_mode="VISION_ORACLE_REWARD",
+            )
+        manager = SessionManager(
+            self.adapter, self.root / "oracle-reward-mode", mode=SessionMode.AGENT,
+            access_mode="VISION_ORACLE_REWARD", reward_provenance="privileged_oracle_reward",
+        )
+        manager.start()
+        row = manager.act(0, 1, reward={
+            "value": 0.5, "provenance": "privileged_oracle_reward", "method_id": "synthetic-score-v1",
+        })
+        self.assertEqual(row["access_mode"], "VISION_ORACLE_REWARD")
+        self.assertEqual(row["reward_provenance"], "privileged_oracle_reward")
+        self.assertEqual(row["reward"], 0.5)
+        self.assertEqual(row["reward_method_id"], "synthetic-score-v1")
+        manager.stop()
+
+    def test_manual_session_cannot_create_agent_observation_or_attach_oracle_mode(self):
+        with self.assertRaises(AccessDenied):
+            self.manager.agent_observation()
+        with self.assertRaises(AccessDenied):
+            SessionManager(
+                self.adapter, self.root / "oracle-analysis-session", mode=SessionMode.MANUAL,
+                access_mode="ORACLE_ANALYSIS",
+            )
 
 
 if __name__ == "__main__":

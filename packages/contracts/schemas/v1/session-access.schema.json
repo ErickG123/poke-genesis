@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/contracts/session-access/v1",
+  "title": "PokéGenesis session access run metadata v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["session_mode", "access_mode", "reward_provenance", "valid_for_benchmark"],
+  "properties": {
+    "session_mode": {"enum": ["manual", "agent", "replay", "evaluation"]},
+    "access_mode": {"enum": ["VISION_ONLY", "VISION_ORACLE_REWARD", "HYBRID", "ORACLE_ANALYSIS", null]},
+    "reward_provenance": {"enum": ["none", "intrinsic_visual", "privileged_oracle_reward"]},
+    "valid_for_benchmark": {"type": "boolean"},
+    "hybrid_policy_version": {"type": ["string", "null"]},
+    "hybrid_policy_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "hybrid_field_allowlist": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"}, "uniqueItems": true}
+  },
+  "allOf": [
+    {"if": {"properties": {"session_mode": {"const": "agent"}}, "required": ["session_mode"]},
+      "then": {"properties": {"access_mode": {"enum": ["VISION_ONLY", "VISION_ORACLE_REWARD", "HYBRID"]}}}},
+    {"if": {"properties": {"access_mode": {"const": "VISION_ONLY"}}, "required": ["access_mode"]},
+      "then": {"properties": {"reward_provenance": {"enum": ["none", "intrinsic_visual"]}}}},
+    {"if": {"properties": {"access_mode": {"const": "VISION_ORACLE_REWARD"}}, "required": ["access_mode"]},
+      "then": {"properties": {"reward_provenance": {"const": "privileged_oracle_reward"}}}},
+    {"if": {"properties": {"access_mode": {"const": "ORACLE_ANALYSIS"}}, "required": ["access_mode"]},
+      "then": {"properties": {"session_mode": {"const": "evaluation"}, "valid_for_benchmark": {"const": false}}}}
+  ]
+}
