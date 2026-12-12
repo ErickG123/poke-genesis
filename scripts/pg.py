@@ -512,6 +512,63 @@ def command_oracle(parsed: argparse.Namespace) -> int:
     return 0
 
 
+def command_dataset(parsed: argparse.Namespace) -> int:
+    sys.path.insert(0, str(ROOT / "python"))
+    from pokegenesis.datasets import DatasetRegistry
+
+    registry = DatasetRegistry(parsed.dataset_id)
+    if parsed.dataset_command == "create":
+        result = registry.create(license_status=parsed.license_status, split_seed=parsed.split_seed,
+                                 dedup_hamming_threshold=parsed.dedup_threshold)
+        result = {key: result[key] for key in ("schema_version", "dataset_id", "version", "access", "storage")}
+    elif parsed.dataset_command == "inspect":
+        manifest = registry._load()
+        result = {"dataset_id": manifest["dataset_id"], "version": manifest["version"],
+                  "frames": len(manifest["frames"]), "split_audit": registry.audit_splits(),
+                  "license_status": manifest["license_status"], "access": manifest["access"]}
+    elif parsed.dataset_command == "import-png":
+        groups = {key: value for key, value in {
+            "session_id": parsed.session_id, "checkpoint_id": parsed.checkpoint_id,
+            "variant_id": parsed.variant_id,
+        }.items() if value is not None}
+        label = None
+        if parsed.class_name is not None:
+            if parsed.annotator is None:
+                raise ValueError("--annotator is required when --class-name is supplied")
+            label = {"origin": "manual", "annotator": parsed.annotator,
+                     "confidence": parsed.confidence, "review_state": "reviewed" if parsed.reviewed else "unreviewed",
+                     "class_name": parsed.class_name,
+                     "shapes": ([{"type": "bbox", "bbox": parsed.bbox}] if parsed.bbox else [])}
+        result = registry.ingest_png(parsed.path, group_ids=groups, frame_id=parsed.frame_id,
+                                     frame_index=parsed.frame_index, label=label)
+    elif parsed.dataset_command == "preview":
+        result = registry.preview_frame(parsed.frame_id)
+    elif parsed.dataset_command == "audit":
+        result = registry.audit_splits()
+    elif parsed.dataset_command == "verify":
+        result = registry.verify_integrity()
+    elif parsed.dataset_command == "export":
+        if parsed.format == "coco":
+            export_path = registry.export_coco()
+        else:
+            export_path = registry.export_yolo()
+        result = {"status": "EXPORTED", "dataset_id": parsed.dataset_id,
+                  "format": parsed.format, "output_relative": export_path.relative_to(registry.path).as_posix(),
+                  "local_only": True}
+    elif parsed.dataset_command == "annotate":
+        if parsed.annotator is None:
+            raise ValueError("--annotator is required")
+        label = {"origin": parsed.origin, "annotator": parsed.annotator,
+                 "confidence": parsed.confidence, "review_state": parsed.review_state,
+                 "class_name": parsed.class_name,
+                 "shapes": ([{"type": "bbox", "bbox": parsed.bbox}] if parsed.bbox else [])}
+        result = registry.annotate_frame(parsed.frame_id, label)
+    else:
+        return 2
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -542,6 +599,47 @@ def main() -> int:
     oracle_parser = subparsers.add_parser("oracle", help="inspect fail-closed oracle readiness")
     oracle_subparsers = oracle_parser.add_subparsers(dest="oracle_command", required=True)
     oracle_subparsers.add_parser("status", help="show approved exact profiles without reading private oracle data")
+    dataset_parser = subparsers.add_parser("dataset", help="manage private local image datasets")
+    dataset_subparsers = dataset_parser.add_subparsers(dest="dataset_command", required=True)
+    create_dataset = dataset_subparsers.add_parser("create", help="create a private dataset card and manifest")
+    create_dataset.add_argument("dataset_id")
+    create_dataset.add_argument("--license-status", choices=("unknown", "user_owned", "permitted", "restricted"), default="unknown")
+    create_dataset.add_argument("--split-seed", default="pg09-v1")
+    create_dataset.add_argument("--dedup-threshold", type=int, default=0)
+    inspect_dataset = dataset_subparsers.add_parser("inspect", help="show private dataset counts and split audit")
+    inspect_dataset.add_argument("dataset_id")
+    import_dataset = dataset_subparsers.add_parser("import-png", help="import one local PNG into a private dataset")
+    import_dataset.add_argument("dataset_id")
+    import_dataset.add_argument("path")
+    import_dataset.add_argument("--session-id")
+    import_dataset.add_argument("--checkpoint-id")
+    import_dataset.add_argument("--variant-id")
+    import_dataset.add_argument("--frame-id")
+    import_dataset.add_argument("--frame-index", type=int, default=0)
+    import_dataset.add_argument("--class-name")
+    import_dataset.add_argument("--annotator")
+    import_dataset.add_argument("--confidence", type=float, default=1.0)
+    import_dataset.add_argument("--bbox", nargs=4, type=int)
+    import_dataset.add_argument("--reviewed", action="store_true")
+    preview_dataset = dataset_subparsers.add_parser("preview", help="render a local private debug bundle")
+    preview_dataset.add_argument("dataset_id")
+    preview_dataset.add_argument("frame_id")
+    annotate_dataset = dataset_subparsers.add_parser("annotate", help="append a manual/visual/oracle label revision")
+    annotate_dataset.add_argument("dataset_id")
+    annotate_dataset.add_argument("frame_id")
+    annotate_dataset.add_argument("--class-name", required=True)
+    annotate_dataset.add_argument("--annotator", required=True)
+    annotate_dataset.add_argument("--origin", choices=("manual", "visual"), default="manual")
+    annotate_dataset.add_argument("--confidence", type=float, default=1.0)
+    annotate_dataset.add_argument("--review-state", choices=("unreviewed", "reviewed", "rejected"), default="unreviewed")
+    annotate_dataset.add_argument("--bbox", nargs=4, type=int)
+    audit_dataset = dataset_subparsers.add_parser("audit", help="check group split isolation")
+    audit_dataset.add_argument("dataset_id")
+    verify_dataset = dataset_subparsers.add_parser("verify", help="verify RGB/PNG blobs, hashes and split integrity")
+    verify_dataset.add_argument("dataset_id")
+    export_dataset = dataset_subparsers.add_parser("export", help="export local COCO or YOLO package")
+    export_dataset.add_argument("dataset_id")
+    export_dataset.add_argument("--format", choices=("coco", "yolo"), required=True)
     parsed = parser.parse_args()
     try:
         if parsed.command == "bootstrap":
@@ -558,6 +656,8 @@ def main() -> int:
             return command_atlas(parsed)
         if parsed.command == "oracle":
             return command_oracle(parsed)
+        if parsed.command == "dataset":
+            return command_dataset(parsed)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         if isinstance(error, OSError):
             print(f"error: local file operation failed ({type(error).__name__}); check the path and permissions", file=sys.stderr)

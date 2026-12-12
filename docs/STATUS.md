@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-07 concluída em 2026-12-12 após validação e commit/push. PG-08 implementada parcialmente em 2026-12-12; verificação real está bloqueada por ROM sem perfil exato aprovado.
+PG-08 foi commitada como PARTIAL; PG-09 finalizada como PARTIAL após validação em 2026-12-12. PG-08: identidade ROM impede leitura real; PG-09: falta captura local ativa e OpenCV.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -17,6 +17,7 @@ PG-07 concluída em 2026-12-12 após validação e commit/push. PG-08 implementa
 | PG-06 Isolamento científico e modos de acesso | PASS | PG-02, PG-04 | 84 testes (1 skip); relatório `docs/reports/PG-06-report.md`; workers são somente receptores sintéticos de protocolo |
 | PG-07 Atlas de referência de FireRed | PASS | PG-01, PG-04, PG-06 | `docs/reports/PG-07-report.md`; 7 fatos atribuídos, sync idempotente, 90 testes passaram (1 skip); ROM alvo sem revisão |
 | PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | `docs/reports/PG-08-report.md`; contrato sintético PASS; avaliação real BLOCKED, zero perfis de produção |
+| PG-09 Pipeline visual e dataset studio | PARTIAL | PG-02, PG-04, PG-06 | `docs/reports/PG-09-report.md`; 112 testes passam (1 skip); fixtures sintéticas; captura real/OpenCV BLOCKED |
 
 ## Índice de fases
 
@@ -31,7 +32,7 @@ PG-07 concluída em 2026-12-12 após validação e commit/push. PG-08 implementa
 | PG-06 Isolamento científico e modos de acesso | PASS | PG-02, PG-04 | `SPEC-0006`, `ADR-0005`, threat model, matriz e relatório PG-06 |
 | PG-07 Atlas de referência de FireRed | PASS | PG-01, PG-04, PG-06 | `SPEC-0007`, `ADR-0006`, atlas e relatório; compatibilidade com ROM continua não verificada |
 | PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | SPEC-0008/ADR-0007; passos para desbloqueio no relatório |
-| PG-09 Pipeline visual e dataset studio | NOT_STARTED | PG-02, PG-04, PG-06 |
+| PG-09 Pipeline visual e dataset studio | PARTIAL | PG-02, PG-04, PG-06 | SPEC-0009/ADR-0008; gates reais e próximos passos no relatório |
 | PG-10 Reconhecimento de telas, OCR e menus | NOT_STARTED | PG-09 |
 | PG-11 Percepção de mapa e objetos | NOT_STARTED | PG-09, PG-10 |
 | PG-12 Atlas observado e navegação | NOT_STARTED | PG-11, PG-06 |

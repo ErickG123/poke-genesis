@@ -21,6 +21,10 @@ PG-01 inspecionou e registrou uma ROM local (`rom-575ba876bc795f23`), mas sua as
 
 O índice oracle de produção possui zero perfis e todos os campos privilegiados seguem `unsupported`; a ROM `unknown/unmatched` não habilita offsets. Não houve coleta de estado real. A infraestrutura de contrato está pronta, mas a validação real permanece bloqueada. Veja o [catálogo de campos](../oracle/privileged-fields.md), o [status técnico](../STATUS.md) e o [relatório PG-08](../reports/PG-08-report.md).
 
+## PG-09 — pipeline visual e datasets
+
+Nenhuma captura real ou label de jogo foi acrescentada; `observed` e `agent_knowledge` continuam 0/unknown. Os testes e o microbenchmark usam pixels RGB8 sintéticos, não preenchem cobertura. Não há dataset real registrado; ver [lineage](../datasets/PG-09-data-lineage.md), [dataset card template](../datasets/PG-09-dataset-card-template.md) e [relatório PG-09](../reports/PG-09-report.md).
+
 ## Infraestrutura PG-02 — cobertura do contrato de emulador
 
 Esta seção mede apenas validação de infraestrutura do agente; não altera namespaces de conhecimento do jogo.

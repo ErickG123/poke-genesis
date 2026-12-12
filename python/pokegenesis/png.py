@@ -5,6 +5,8 @@ from __future__ import annotations
 import struct
 import zlib
 
+MAX_IMAGE_PIXELS = 16_777_216
+
 
 def decode_rgb8_png(data: bytes) -> tuple[int, int, bytes]:
     signature = b"\x89PNG\r\n\x1a\n"
@@ -41,10 +43,15 @@ def decode_rgb8_png(data: bytes) -> tuple[int, int, bytes]:
         raise ValueError("incomplete PNG image")
     if bit_depth != 8 or color_type not in (2, 6) or interlace != 0:
         raise ValueError("PNG must be non-interlaced 8-bit RGB or RGBA")
+    if width <= 0 or height <= 0 or width * height > MAX_IMAGE_PIXELS:
+        raise ValueError("PNG dimensions are empty or exceed the 16-megapixel safety limit")
     channels = 3 if color_type == 2 else 4
     stride = width * channels
-    raw = zlib.decompress(bytes(compressed))
-    if len(raw) != height * (stride + 1):
+    expected_raw_size = height * (stride + 1)
+    decompressor = zlib.decompressobj()
+    raw = decompressor.decompress(bytes(compressed), expected_raw_size + 1)
+    if (len(raw) != expected_raw_size or not decompressor.eof
+            or decompressor.unconsumed_tail or decompressor.unused_data):
         raise ValueError("PNG decompressed byte count does not match dimensions")
 
     decoded = bytearray(height * stride)
@@ -82,3 +89,28 @@ def decode_rgb8_png(data: bytes) -> tuple[int, int, bytes]:
     for pixel in range(width * height):
         rgb[pixel * 3 : pixel * 3 + 3] = decoded[pixel * 4 : pixel * 4 + 3]
     return width, height, bytes(rgb)
+
+
+def encode_rgb8_png(width: int, height: int, pixels: bytes) -> bytes:
+    """Encode a non-interlaced RGB8 PNG using filter type 0 and zlib stdlib."""
+    if (isinstance(width, bool) or not isinstance(width, int) or width <= 0
+            or isinstance(height, bool) or not isinstance(height, int) or height <= 0):
+        raise ValueError("PNG width and height must be positive integers")
+    if width * height > MAX_IMAGE_PIXELS:
+        raise ValueError("PNG dimensions exceed the 16-megapixel safety limit")
+    if not isinstance(pixels, bytes) or len(pixels) != width * height * 3:
+        raise ValueError("RGB8 byte length does not match PNG dimensions")
+
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        return (struct.pack(">I", len(payload)) + kind + payload
+                + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF))
+
+    rows = bytearray()
+    stride = width * 3
+    for row in range(height):
+        rows.append(0)
+        start = row * stride
+        rows.extend(pixels[start:start + stride])
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+            + chunk(b"IDAT", zlib.compress(bytes(rows), level=6)) + chunk(b"IEND", b""))

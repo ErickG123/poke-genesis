@@ -22,6 +22,8 @@
 **/models/
 **/checkpoints/
 **/oracle/
+!docs/datasets/
+!docs/datasets/**
 !docs/oracle/
 !docs/oracle/**
 **/benchmarks/private/
