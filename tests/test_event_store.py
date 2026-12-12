@@ -71,7 +71,7 @@ class EventStoreTests(unittest.TestCase):
         reopened = EventStore(self.root, minimum_free_bytes=0)
         self.addCleanup(reopened.close)
         self.assertEqual(reopened.get_record("run-test001")["payload"]["kind"], "unit_test")
-        self.assertEqual(reopened._connection.execute("PRAGMA user_version").fetchone()[0], 1)
+        self.assertEqual(reopened._connection.execute("PRAGMA user_version").fetchone()[0], 2)
         self.assertEqual(reopened._connection.execute("PRAGMA journal_mode").fetchone()[0], "delete")
         self.assertEqual(reopened.verify_integrity()["status"], "PASS")
 

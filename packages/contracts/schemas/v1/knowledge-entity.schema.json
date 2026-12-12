@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/knowledge-entity.schema.json",
+  "title": "PokéGenesis PG-18 agent knowledge entity v1",
+  "type": "object",
+  "required": ["record_type", "record_id", "version", "schema_version", "created_at_utc", "source", "run_id", "parent_id", "provenance", "payload"],
+  "properties": {
+    "record_type": {"const": "knowledge"},
+    "record_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "version": {"type": "integer", "minimum": 1},
+    "schema_version": {"const": "1.0.0"},
+    "created_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "source": {"const": "pg18_knowledge_graph"},
+    "run_id": {"type": ["string", "null"]},
+    "parent_id": {"type": ["string", "null"]},
+    "provenance": {
+      "type": "object",
+      "required": ["source_kind", "access_mode", "simulated", "evidence_refs", "method_id"],
+      "properties": {
+        "source_kind": {"enum": ["visual_observation", "human_annotation", "agent_inference", "experiment_record", "user_supplied_nonprivileged", "concept_cluster", "rule_review"]},
+        "access_mode": {"const": "VISION_ONLY"},
+        "simulated": {"type": "boolean"},
+        "evidence_refs": {"type": "array", "items": {"type": "string"}},
+        "method_id": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "payload": {
+      "type": "object",
+      "required": ["namespace", "statement", "status", "evidence_refs", "entity_type", "variant_id", "context_id", "source_kind", "access_mode", "confidence_basis", "memory_type", "attributes"],
+      "properties": {
+        "namespace": {"const": "agent_knowledge"},
+        "statement": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "status": {"type": "string"},
+        "evidence_refs": {"type": "array", "items": {"type": "string"}},
+        "entity_type": {"enum": ["observation", "claim", "hypothesis", "evidence_link", "experiment", "rule_revision", "prediction", "contradiction", "skill", "concept", "belief"]},
+        "variant_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+        "context_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+        "source_kind": {"enum": ["visual_observation", "human_annotation", "agent_inference", "experiment_record", "user_supplied_nonprivileged", "concept_cluster", "rule_review"]},
+        "access_mode": {"const": "VISION_ONLY"},
+        "confidence_basis": {"enum": ["not_calibrated", "qualitative_review", "empirical_calibration"]},
+        "memory_type": {"enum": ["episodic", "spatial", "semantic", "procedural", null]},
+        "attributes": {"type": "object"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"payload": {"properties": {"entity_type": {"const": "observation"}}}}}, "then": {"properties": {"run_id": {"type": "string"}, "payload": {"properties": {"evidence_refs": {"minItems": 1}}}}}},
+    {"if": {"properties": {"payload": {"properties": {"entity_type": {"const": "experiment"}, "status": {"const": "completed"}}}}}, "then": {"properties": {"payload": {"properties": {"evidence_refs": {"minItems": 1}}}}}},
+    {"if": {"properties": {"payload": {"properties": {"entity_type": {"const": "prediction"}}}}}, "then": {"properties": {"payload": {"properties": {"attributes": {"required": ["imagined"], "properties": {"imagined": {"type": "boolean"}}}}}}}}
+  ],
+  "additionalProperties": false
+}

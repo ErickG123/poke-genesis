@@ -6,7 +6,7 @@ Este é o índice inicial de cobertura, não um mapa do jogo. O catálogo comple
 |---|---:|---|---|
 | reference_atlas | 7 (3 mapas, 4 conexões) | unknown | PARTIAL; source profile only |
 | observed | 0 | unknown | NOT_MAPPED |
-| agent_knowledge | 0 | unknown | NOT_MAPPED |
+| agent_knowledge | 7 nós PG-18 (10 versões) | unknown | PARTIAL; apenas observação de tela título e cadeia de revisão inconclusiva |
 | oracle_eval | 0 | unknown | NOT_MAPPED |
 
 PG-07 adicionou sete fatos estruturais curados do perfil-fonte inglês `pret/pokefirered`, commit `ce6406d8c2eaf46d543c8a2606de0c3cb1951982`: três IDs/tipos de mapa e quatro conexões dirigidas. Eles são `VERIFIED` somente nas linhas citadas da fonte upstream; compatibilidade com a ROM local permanece não verificada. O catálogo não cobre o jogo completo e não é memória do agente. Consulte o [atlas de referência](reference-atlas.md) e o [relatório PG-07](../reports/PG-07-report.md).
@@ -90,3 +90,7 @@ Nenhuma demonstração real foi importada/revisada; nenhum split, treino BC, pro
 ## PG-17 — multiverso e contrafactuais
 
 Nenhuma observação de jogo foi acrescentada. Snapshots sintéticos e hashes de pixels nos testes validam somente os contratos; não são evidência de movimentação FireRed. REAL-01 (movimento bloqueado versus permitido) não foi executado porque o adapter disponível não comprova worker/runtime/save privados por branch. Os namespaces observados e de conhecimento permanecem inalterados. Consulte [SPEC-0017](../specifications/SPEC-0017-multiverso-contrafactual.md), [protocolo operacional](../multiverse/PG-17-operator-protocol.md) e [relatório PG-17](../reports/PG-17-report.md).
+
+## PG-18 — memória científica e experimento de tela título
+
+PG-18 adicionou sete nós versionados a `agent_knowledge` (`observation`, `claim`, `hypothesis`, `experiment`, dois `evidence_link` e `rule_revision`). A captura real privada do mGBA observa somente a tela título e o prompt PRESS START. A tentativa única com Return não comprovou entrada no menu/gameplay; a variação visual do prompt e ausência de telemetry deixam a hipótese inconclusiva. Os dados estão no namespace privado, `simulated=false`, com PNGs, hashes e cadeia de 7 arestas em `.local/runs/run-pg18-vision-observation-20261212/real-observation-manifest.json`. Nenhum fato de mapa/mecânica foi promovido ao namespace `observed`, que permanece 0/unknown. Testes e fixtures continuam synthetic. Veja [SPEC-0018](../specifications/SPEC-0018-memoria-cientifica.md), [timeline PG-18](../knowledge/PG-18-timeline.md), [rule card](../knowledge/PG-18-rule-card-title-start.md) e [relatório](../reports/PG-18-report.md).

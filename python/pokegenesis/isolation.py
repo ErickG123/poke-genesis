@@ -548,9 +548,52 @@ class NamespaceHandle:
 
     def store_record(self, record: Mapping[str, Any]) -> dict[str, Any]:
         self._check("write")
+        if (self.namespace == Namespace.AGENT_KNOWLEDGE and isinstance(record, Mapping)
+                and record.get("record_type") == "knowledge"):
+            raise AccessDenied("agent_knowledge records must be written through the normalized KnowledgeGraph API")
         if self.namespace in {Namespace.AGENT_KNOWLEDGE, Namespace.OBSERVED_ATLAS} and _contains_privileged_provenance(record):
             raise AccessDenied("privileged provenance cannot be written to an agent-accessible namespace")
         return self._store.store_record(record)
+
+    def store_knowledge_record(
+        self, record: Mapping[str, Any], *, entity_type: str, variant_id: str,
+        context_id: str, edges: Iterable[Mapping[str, Any]] = (),
+    ) -> dict[str, Any]:
+        self._check("write")
+        if self.namespace != Namespace.AGENT_KNOWLEDGE:
+            raise AccessDenied("knowledge graph writes are restricted to agent_knowledge")
+        if _contains_privileged_provenance(record) or _contains_privileged_provenance(edges):
+            raise AccessDenied("privileged provenance cannot enter agent_knowledge")
+        return self._store.store_knowledge_record(
+            record, entity_type=entity_type, variant_id=variant_id,
+            context_id=context_id, edges=edges,
+        )
+
+    def query_knowledge_nodes(self, *, entity_type: str | None = None,
+                              variant_id: str | None = None, context_id: str | None = None,
+                              search: str | None = None, limit: int = 100,
+                              include_history: bool = False) -> list[dict[str, Any]]:
+        self._check("read")
+        if self.namespace != Namespace.AGENT_KNOWLEDGE:
+            raise AccessDenied("knowledge graph queries are restricted to agent_knowledge")
+        return self._store.query_knowledge_nodes(entity_type=entity_type, variant_id=variant_id,
+                                                 context_id=context_id, search=search, limit=limit,
+                                                 include_history=include_history)
+
+    def query_knowledge_edges(self, *, source_id: str | None = None,
+                              relation: str | None = None, target_ref: str | None = None,
+                              limit: int = 1000) -> list[dict[str, Any]]:
+        self._check("read")
+        if self.namespace != Namespace.AGENT_KNOWLEDGE:
+            raise AccessDenied("knowledge graph queries are restricted to agent_knowledge")
+        return self._store.query_knowledge_edges(source_id=source_id, relation=relation,
+                                                 target_ref=target_ref, limit=limit)
+
+    def verify_knowledge_indexes(self) -> dict[str, Any]:
+        self._check("read")
+        if self.namespace != Namespace.AGENT_KNOWLEDGE:
+            raise AccessDenied("knowledge graph integrity is restricted to agent_knowledge")
+        return self._store.verify_knowledge_indexes()
 
     def append_event(self, event: Mapping[str, Any]) -> dict[str, Any]:
         self._check("write")

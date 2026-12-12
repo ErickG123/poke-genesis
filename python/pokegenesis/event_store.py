@@ -26,6 +26,7 @@ EVENT_COLUMNS = (
     "severity", "provenance_json", "payload_json", "payload_sha256", "previous_hash", "event_sha256",
 )
 _PRIVATE_KEYS = ("path", "directory", "_dir", "rom_sha", "rom_id", "snapshot", "savestate", "pixels", "blob_ref")
+_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$")
 
 
 class EventStoreError(RuntimeError):
@@ -81,7 +82,7 @@ class EventStore:
     """One-connection, serialized SQLite writer with a local SHA-256 blob tree."""
 
     DATABASE_NAME = "events.sqlite3"
-    STORE_SCHEMA_VERSION = 1
+    STORE_SCHEMA_VERSION = 2
 
     def __init__(
         self,
@@ -137,16 +138,19 @@ class EventStore:
         version = int(self._connection.execute("PRAGMA user_version").fetchone()[0])
         if version > self.STORE_SCHEMA_VERSION:
             raise EventStoreError(f"database schema {version} is newer than supported {self.STORE_SCHEMA_VERSION}")
-        if version == self.STORE_SCHEMA_VERSION:
-            return
-        if version != 0:
-            raise EventStoreError(f"no migration path from database schema {version}")
-        migration = Path(__file__).resolve().parents[2] / "packages" / "contracts" / "migrations" / "001_initial.sql"
-        sql = migration.read_text(encoding="utf-8")
+        migration_root = Path(__file__).resolve().parents[2] / "packages" / "contracts" / "migrations"
+        migrations = {1: "001_initial.sql", 2: "002_knowledge_graph.sql"}
         try:
-            self._connection.executescript(
-                "BEGIN IMMEDIATE;\n" + sql + f"\nPRAGMA user_version={self.STORE_SCHEMA_VERSION};\nCOMMIT;"
-            )
+            while version < self.STORE_SCHEMA_VERSION:
+                target_version = version + 1
+                if target_version not in migrations:
+                    raise EventStoreError(f"no migration path from database schema {version}")
+                sql = (migration_root / migrations[target_version]).read_text(encoding="utf-8")
+                self._connection.executescript(
+                    "BEGIN IMMEDIATE;\n" + sql
+                    + f"\nPRAGMA user_version={target_version};\nCOMMIT;"
+                )
+                version = target_version
         except sqlite3.DatabaseError:
             if self._connection.in_transaction:
                 self._connection.rollback()
@@ -185,10 +189,37 @@ class EventStore:
         return Transaction()
 
     def store_record(self, record: Mapping[str, Any]) -> dict[str, Any]:
+        return self._store_record(record)
+
+    def store_knowledge_record(
+        self, record: Mapping[str, Any], *, entity_type: str, variant_id: str,
+        context_id: str, edges: Iterable[Mapping[str, Any]] = (),
+    ) -> dict[str, Any]:
+        """Atomically append a knowledge record and its normalized node/edge indexes."""
+        if entity_type not in {
+            "observation", "claim", "hypothesis", "evidence_link", "experiment",
+            "rule_revision", "prediction", "contradiction", "skill", "concept", "belief",
+        }:
+            raise ContractError("unsupported knowledge entity type")
+        for field_name, value in (("variant_id", variant_id), ("context_id", context_id)):
+            if not isinstance(value, str) or not _ID.fullmatch(value):
+                raise ContractError(f"{field_name} must be an opaque ID")
+        return self._store_record(record, knowledge_index={
+            "entity_type": entity_type, "variant_id": variant_id,
+            "context_id": context_id, "edges": list(edges),
+        })
+
+    def _store_record(self, record: Mapping[str, Any], *,
+                      knowledge_index: Mapping[str, Any] | None = None) -> dict[str, Any]:
         normalized = validate_record(record)
+        if knowledge_index is not None and normalized["record_type"] != "knowledge":
+            raise ContractError("normalized knowledge entities must use record_type=knowledge")
         self._check_free_space(16_384)
         with self._transaction(self._connection.cursor()) as cursor:
             result = self._insert_record(cursor, normalized)
+            if knowledge_index is not None:
+                self._index_knowledge_record(cursor, normalized, knowledge_index,
+                                             append_edges=not result["idempotent"])
             parent_event = {
                 "event_id": "event-record-" + sha256_bytes(
                     f"{normalized['record_type']}:{normalized['record_id']}:{normalized['version']}".encode("utf-8")
@@ -207,6 +238,69 @@ class EventStore:
             event_result = self._insert_event(cursor, validate_event(parent_event))
             result["event_sequence"] = event_result["sequence"]
             return result
+
+    def _index_knowledge_record(self, cursor: sqlite3.Cursor, record: Mapping[str, Any],
+                                metadata: Mapping[str, Any], *, append_edges: bool) -> None:
+        record_id = record["record_id"]
+        entity_type = metadata["entity_type"]
+        variant_id = metadata["variant_id"]
+        context_id = metadata["context_id"]
+        payload = record["payload"]
+        if (payload.get("entity_type") != entity_type or payload.get("variant_id") != variant_id
+                or payload.get("context_id") != context_id
+                or payload.get("namespace") != "agent_knowledge"):
+            raise ContractError("knowledge record payload disagrees with its normalized index")
+        node = cursor.execute("SELECT entity_type,variant_id,context_id FROM knowledge_nodes WHERE node_id=?",
+                              (record_id,)).fetchone()
+        if node is None:
+            if record["version"] != 1:
+                raise ContractError("first indexed knowledge node version must be 1")
+            cursor.execute(
+                "INSERT INTO knowledge_nodes(node_id,entity_type,variant_id,context_id,created_at_utc) "
+                "VALUES(?,?,?,?,?)", (record_id, entity_type, variant_id, context_id,
+                                       record["created_at_utc"]),
+            )
+        elif (node["entity_type"], node["variant_id"], node["context_id"]) != (
+                entity_type, variant_id, context_id):
+            raise ContractError("knowledge node type, variant and context are immutable")
+        if self._connection.execute(
+                "SELECT 1 FROM record_versions WHERE record_id=? AND version=?",
+                (record_id, record["version"])).fetchone() is None:
+            raise ContractError("knowledge node version is missing from the record journal")
+        edges = metadata["edges"] if append_edges else ()
+        for ordinal, edge in enumerate(edges):
+            if not isinstance(edge, Mapping):
+                raise ContractError("knowledge edge must be an object")
+            required = {"source_id", "source_version", "target_ref", "relation"}
+            if not required.issubset(edge) or set(edge) - required - {"context_id"}:
+                raise ContractError("knowledge edge fields do not match the closed contract")
+            source_id = edge["source_id"]
+            source_version = edge["source_version"]
+            target_ref = edge["target_ref"]
+            relation = edge["relation"]
+            for field_name, value in (("source_id", source_id), ("target_ref", target_ref)):
+                if not isinstance(value, str) or not _ID.fullmatch(value):
+                    raise ContractError(f"knowledge edge {field_name} must be an opaque ID")
+            if isinstance(source_version, bool) or not isinstance(source_version, int) or source_version < 1:
+                raise ContractError("knowledge edge source_version must be positive")
+            if relation not in {"supports", "refutes", "inconclusive", "relates_to", "contradicts",
+                                "revises", "derived_from", "predicts", "observed_in", "alias_of",
+                                "split_from", "merged_from"}:
+                raise ContractError("knowledge edge relation is not allowlisted")
+            context = edge.get("context_id", context_id)
+            if not isinstance(context, str) or not _ID.fullmatch(context):
+                raise ContractError("knowledge edge context_id must be an opaque ID")
+            target_node = cursor.execute("SELECT node_id FROM knowledge_nodes WHERE node_id=?",
+                                         (target_ref,)).fetchone()
+            edge_id = f"edge-{record_id}-v{record['version']}-{ordinal}"
+            cursor.execute(
+                "INSERT INTO knowledge_edges(edge_id,link_record_id,link_version,ordinal,source_id,"
+                "source_version,target_ref,target_node_id,relation,context_id,created_at_utc) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (edge_id, record_id, record["version"], ordinal, source_id, source_version,
+                 target_ref, target_node["node_id"] if target_node else None, relation, context,
+                 record["created_at_utc"]),
+            )
 
     def _insert_record(self, cursor: sqlite3.Cursor, record: dict[str, Any]) -> dict[str, Any]:
         record_id = record["record_id"]
@@ -334,6 +428,119 @@ class EventStore:
             self._ensure_open()
             rows = self._connection.execute(query, parameters).fetchall()
             return [self._latest_record_cursor_for_row(row) for row in rows]
+
+    def query_knowledge_nodes(
+        self, *, entity_type: str | None = None, variant_id: str | None = None,
+        context_id: str | None = None, search: str | None = None, limit: int = 100,
+        include_history: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Bounded, parameterized query over the normalized allowlisted node index."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("knowledge query limit must be between 1 and 1000")
+        allowed_types = {"observation", "claim", "hypothesis", "evidence_link", "experiment",
+                         "rule_revision", "prediction", "contradiction", "skill", "concept", "belief"}
+        if entity_type is not None and entity_type not in allowed_types:
+            raise ValueError("knowledge entity_type is not allowlisted")
+        if not isinstance(include_history, bool):
+            raise ValueError("include_history must be an explicit boolean")
+        clauses: list[str] = []
+        parameters: list[Any] = []
+        for column, value in (("n.variant_id", variant_id), ("n.context_id", context_id)):
+            if value is not None:
+                if not isinstance(value, str) or not _ID.fullmatch(value):
+                    raise ValueError(f"{column.split('.')[1]} must be an opaque ID")
+                clauses.append(f"{column}=?")
+                parameters.append(value)
+        if entity_type is not None:
+            clauses.append("n.entity_type=?")
+            parameters.append(entity_type)
+        if search is not None:
+            if not isinstance(search, str) or len(search) > 200:
+                raise ValueError("knowledge search must be text of at most 200 characters")
+            escaped = search.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+            clauses.append("v.payload_json LIKE ? ESCAPE '!'")
+            parameters.append(f"%{escaped}%")
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        history_join = "" if include_history else (
+            "JOIN (SELECT record_id,MAX(version) AS latest_version FROM record_versions GROUP BY record_id) latest "
+            "ON latest.record_id=v.record_id AND latest.latest_version=v.version "
+        )
+        query = (
+            "SELECT i.record_type,v.* FROM knowledge_nodes n "
+            "JOIN record_ids i ON i.record_id=n.node_id "
+            "JOIN record_versions v ON v.record_id=n.node_id "
+            + history_join
+            + where + " ORDER BY v.created_at_utc,n.node_id LIMIT ?"
+        )
+        parameters.append(limit)
+        with self._lock:
+            self._ensure_open()
+            rows = self._connection.execute(query, parameters).fetchall()
+            return [self._latest_record_cursor_for_row(row) for row in rows]
+
+    def query_knowledge_edges(
+        self, *, source_id: str | None = None, relation: str | None = None,
+        target_ref: str | None = None, limit: int = 1000,
+    ) -> list[dict[str, Any]]:
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 10_000:
+            raise ValueError("knowledge edge limit must be between 1 and 10000")
+        allowed_relations = {"supports", "refutes", "inconclusive", "relates_to", "contradicts",
+                             "revises", "derived_from", "predicts", "observed_in", "alias_of",
+                             "split_from", "merged_from"}
+        if relation is not None and relation not in allowed_relations:
+            raise ValueError("knowledge edge relation is not allowlisted")
+        clauses: list[str] = []
+        parameters: list[Any] = []
+        for column, value in (("source_id", source_id), ("target_ref", target_ref)):
+            if value is not None:
+                if not isinstance(value, str) or not _ID.fullmatch(value):
+                    raise ValueError(f"{column} must be an opaque ID")
+                clauses.append(f"{column}=?")
+                parameters.append(value)
+        if relation is not None:
+            clauses.append("relation=?")
+            parameters.append(relation)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with self._lock:
+            self._ensure_open()
+            rows = self._connection.execute(
+                "SELECT edge_id,link_record_id,link_version,ordinal,source_id,source_version,target_ref,"
+                "target_node_id,relation,context_id,created_at_utc FROM knowledge_edges"
+                + where + " ORDER BY created_at_utc,edge_id LIMIT ?", (*parameters, limit)
+            ).fetchall()
+            return [dict(row) for row in rows]
+
+    def verify_knowledge_indexes(self) -> dict[str, Any]:
+        with self._lock:
+            self._ensure_open()
+            nodes = self._connection.execute(
+                "SELECT n.node_id,n.entity_type,n.variant_id,n.context_id,v.payload_json,i.record_type "
+                "FROM knowledge_nodes n LEFT JOIN record_ids i ON i.record_id=n.node_id "
+                "LEFT JOIN record_versions v ON v.record_id=n.node_id "
+                "AND v.version=(SELECT MAX(v2.version) FROM record_versions v2 WHERE v2.record_id=n.node_id)"
+            ).fetchall()
+            foreign_keys = [dict(row) for row in self._connection.execute("PRAGMA foreign_key_check")]
+        errors: list[str] = []
+        for row in nodes:
+            payload = json.loads(row["payload_json"]) if row["payload_json"] is not None else {}
+            if (row["record_type"] != "knowledge" or payload.get("entity_type") != row["entity_type"]
+                    or payload.get("variant_id") != row["variant_id"]
+                    or payload.get("context_id") != row["context_id"]
+                    or payload.get("namespace") != "agent_knowledge"):
+                errors.append(f"knowledge_node_record_mismatch:{row['node_id']}")
+        with self._lock:
+            edge_rows = self._connection.execute(
+                "SELECT e.edge_id,i.record_type FROM knowledge_edges e "
+                "LEFT JOIN record_ids i ON i.record_id=e.link_record_id"
+            ).fetchall()
+        for row in edge_rows:
+            if row["record_type"] != "knowledge":
+                errors.append(f"knowledge_edge_link_record_mismatch:{row['edge_id']}")
+        if foreign_keys:
+            errors.extend(f"foreign_key:{row['table']}:{row['rowid']}:{row['parent']}" for row in foreign_keys)
+        return {"status": "PASS" if not errors else "FAIL", "node_count": len(nodes),
+                "edge_count": len(edge_rows),
+                "errors": errors}
 
     @staticmethod
     def _latest_record_cursor_for_row(row: sqlite3.Row) -> dict[str, Any]:
@@ -722,9 +929,12 @@ class EventStore:
                 "SELECT i.record_id FROM record_ids i LEFT JOIN record_versions v USING(record_id) "
                 "WHERE v.record_id IS NULL"
             ).fetchall()
+            foreign_key_rows = self._connection.execute("PRAGMA foreign_key_check").fetchall()
         errors: list[str] = []
         if database_result != "ok":
             errors.append(f"sqlite_integrity:{database_result}")
+        errors.extend(f"foreign_key:{row['table']}:{row['rowid']}:{row['parent']}"
+                      for row in foreign_key_rows)
         prior_hash = ZERO_HASH
         expected_sequence = 1
         for row in event_rows:
@@ -767,10 +977,14 @@ class EventStore:
         physical = {path.relative_to(self.root).as_posix() for path in self.blob_root.rglob("*") if path.is_file() and not path.name.endswith(".tmp")}
         for path in sorted(physical - indexed_paths):
             errors.append(f"orphan_blob:{path}")
+        knowledge_indexes = self.verify_knowledge_indexes()
+        if knowledge_indexes["status"] != "PASS":
+            errors.extend(knowledge_indexes["errors"])
         return {
             "status": "PASS" if not errors else "FAIL", "database_integrity": database_result,
             "events_checked": len(event_rows), "record_versions_checked": len(record_rows),
-            "blobs_checked": len(blob_rows) if include_blobs else 0, "errors": errors,
+            "blobs_checked": len(blob_rows) if include_blobs else 0,
+            "knowledge_indexes": knowledge_indexes, "errors": errors,
         }
 
     def export_run(self, run_id: str, destination: str | Path, *, format: str = "jsonl") -> dict[str, Any]:

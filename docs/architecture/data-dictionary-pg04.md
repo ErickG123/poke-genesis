@@ -36,6 +36,14 @@ Todos têm `record_type`, `record_id`, `version` crescente, `schema_version`, `c
 | `knowledge` | `namespace`, `statement`, `status`, `evidence_refs` | Conhecimento separado por namespace |
 | `model` | `algorithm`, `version`, `training_run_ids`, `checkpoint_hashes`, `limits` | Proveniência de modelo; não implica treino executado |
 
+## PG-18 — Grafo de conhecimento
+
+Entidades científicas PG-18 ficam como registros `knowledge` no EventStore append-only com `payload.entity_type` allowlisted (`observation`, `claim`, `hypothesis`, `evidence_link`, `experiment`, `rule_revision`, `prediction`, `contradiction`, `skill`, `concept`, `belief`). Cada ID opaco é derivado de entity type + local key + `variant_id` + `context_id`; novas crenças/revisões adicionam record version. `confidence_basis` é qualitativo ou aponta artifact de calibração; não é valor probabilístico.
+
+Migration 002 adiciona `knowledge_nodes` (entity type/variante/contexto) e `knowledge_edges` (source/version, relation, evidence target, scope). As tabelas são índices relacionais/reconstruíveis; o record version mantém conteúdo, status e provenance. Edges que apontam para eventos/frames/artifacts externos guardam somente ID opaco e não abrem o store de origem. Relações de EvidenceLink são `supports`, `refutes` e `inconclusive`; outras relações allowlisted descrevem contradição, revisão, previsão e linhagem de conceito.
+
+`memory_type` declara episodic/spatial/semantic/procedural. Isso descreve a função do record; não coloca pesos de rede/checkpoints dentro do grafo. `VISION_ONLY`, `simulated`, run/frame/evidence refs e origem acompanham cada execução. Migration v1→v2 é aditiva; integrity report inclui `PRAGMA foreign_key_check`, consistência do índice e verificação da hash-chain já oferecida pelo EventStore.
+
 ## Tabelas SQLite e blobs
 
 `events` guarda envelope canônico, sequência, hash do payload, hash do input para idempotência e hash encadeado. `record_ids` guarda o tipo/ID; `record_versions` guarda cada revisão e seus hashes. `blobs` indexa SHA-256, caminho relativo, tamanho, MIME, classe de retenção e namespace de acesso. Bytes ficam em `blobs/sha256/<2 primeiros hex>/<hash>`, gravados atomicamente; órfãos/corrupção são reportados e nunca apagados automaticamente.
