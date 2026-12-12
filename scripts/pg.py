@@ -601,6 +601,59 @@ def command_vision(parsed: argparse.Namespace) -> int:
     return 0
 
 
+def command_spatial(parsed: argparse.Namespace) -> int:
+    sys.path.insert(0, str(ROOT / "python"))
+    from pokegenesis.png import decode_rgb8_png
+    from pokegenesis.spatial import (
+        estimate_camera_shift,
+        estimate_tile_grid,
+        evaluate_spatial,
+    )
+
+    if parsed.spatial_command == "estimate-grid":
+        frames = []
+        dimensions = None
+        for index, path in enumerate(parsed.paths, start=1):
+            image_path = Path(path).expanduser().resolve(strict=True)
+            if not image_path.is_file() or image_path.stat().st_size > 16 * 1024 * 1024:
+                raise ValueError("input must be a local PNG no larger than 16 MiB")
+            width, height, pixels = decode_rgb8_png(image_path.read_bytes())
+            if dimensions is not None and dimensions != (width, height):
+                raise ValueError("all frames in a grid estimate must have the same dimensions")
+            dimensions = (width, height)
+            frames.append((f"frame-input-{index}", pixels))
+        result = estimate_tile_grid(*dimensions, frames, candidates=parsed.candidates,
+                                    minimum_repeat_score=parsed.minimum_repeat_score,
+                                    minimum_margin=parsed.minimum_margin)
+        output = {key: value for key, value in result.__dict__.items()} if hasattr(result, "__dict__") else {
+            "tile_size": result.tile_size, "offset_x": result.offset_x, "offset_y": result.offset_y,
+            "repeat_score": result.repeat_score, "runner_up_score": result.runner_up_score,
+            "status": result.status, "reason": result.reason, "frame_ids": result.frame_ids, "method": result.method,
+        }
+    elif parsed.spatial_command == "estimate-camera":
+        previous_path = Path(parsed.previous).expanduser().resolve(strict=True)
+        current_path = Path(parsed.current).expanduser().resolve(strict=True)
+        previous = decode_rgb8_png(previous_path.read_bytes())
+        current = decode_rgb8_png(current_path.read_bytes())
+        if previous[:2] != current[:2]:
+            raise ValueError("camera alignment images must have identical dimensions")
+        result = estimate_camera_shift(*previous[:2], previous[2], current[2], previous_frame_id="frame-before",
+                                       current_frame_id="frame-after", max_dx=parsed.max_dx, max_dy=parsed.max_dy)
+        output = {"dx": result.dx, "dy": result.dy, "mae": result.mae, "margin": result.margin,
+                  "status": result.status, "reason": result.reason, "previous_frame_id": result.previous_frame_id,
+                  "current_frame_id": result.current_frame_id, "method": result.method}
+    else:
+        references = json.loads(Path(parsed.references).read_text(encoding="utf-8"))
+        predictions = json.loads(Path(parsed.predictions).read_text(encoding="utf-8"))
+        training_ids = json.loads(Path(parsed.training_frame_ids).read_text(encoding="utf-8")) if parsed.training_frame_ids else []
+        output = evaluate_spatial(references, predictions, split_name=parsed.split_name,
+                                  annotations_source=parsed.annotations_source, training_frame_ids=training_ids,
+                                  expected_cell_count=parsed.expected_cell_count,
+                                  observed_cell_count=parsed.observed_cell_count)
+    print(json.dumps(output, ensure_ascii=False, indent=2))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -689,6 +742,26 @@ def main() -> int:
     evaluate_parser.add_argument("predictions")
     evaluate_parser.add_argument("--annotations-source", choices=("human", "synthetic_fixture"), required=True)
     evaluate_parser.add_argument("--split-name", choices=("validation", "test"), required=True)
+    spatial_parser = subparsers.add_parser("spatial", help="run local RGB8 geometry and tracking baselines")
+    spatial_subparsers = spatial_parser.add_subparsers(dest="spatial_command", required=True)
+    grid_parser = spatial_subparsers.add_parser("estimate-grid", help="estimate candidate repeated-patch tile grid from local PNGs")
+    grid_parser.add_argument("paths", nargs="+", help="explicitly selected local frame PNG paths")
+    grid_parser.add_argument("--candidates", nargs="+", type=int, default=[4, 8, 12, 16, 24, 32])
+    grid_parser.add_argument("--minimum-repeat-score", type=float, default=0.25)
+    grid_parser.add_argument("--minimum-margin", type=float, default=0.05)
+    camera_parser = spatial_subparsers.add_parser("estimate-camera", help="estimate bounded RGB pixel translation between two local PNGs")
+    camera_parser.add_argument("previous")
+    camera_parser.add_argument("current")
+    camera_parser.add_argument("--max-dx", type=int, default=16)
+    camera_parser.add_argument("--max-dy", type=int, default=12)
+    spatial_eval = spatial_subparsers.add_parser("evaluate", help="evaluate spatial predictions against separate JSON annotations")
+    spatial_eval.add_argument("references")
+    spatial_eval.add_argument("predictions")
+    spatial_eval.add_argument("--annotations-source", choices=("human", "synthetic_fixture"), required=True)
+    spatial_eval.add_argument("--split-name", choices=("validation", "test"), required=True)
+    spatial_eval.add_argument("--training-frame-ids", help="JSON array of training/calibration frame IDs")
+    spatial_eval.add_argument("--expected-cell-count", type=int)
+    spatial_eval.add_argument("--observed-cell-count", type=int)
     review_import_parser = vision_subparsers.add_parser("review-import", help="append desktop corrections to a private queue history")
     review_import_parser.add_argument("queue")
     review_import_parser.add_argument("reviews")
@@ -712,6 +785,8 @@ def main() -> int:
             return command_dataset(parsed)
         if parsed.command == "vision":
             return command_vision(parsed)
+        if parsed.command == "spatial":
+            return command_spatial(parsed)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         if isinstance(error, OSError):
             print(f"error: local file operation failed ({type(error).__name__}); check the path and permissions", file=sys.stderr)

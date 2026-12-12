@@ -62,3 +62,7 @@ Fase PASS para contratos e boundaries locais: projectors por modo, provenance de
 ## PG-10 — telas, OCR e menus
 
 Nenhuma screenshot real nem anotação de tela foi selecionada para PG-10. As contagens de `observed` e `agent_knowledge` continuam 0/unknown; as duas palavras reconhecidas em imagem sintética não representam cobertura do jogo. O baseline de tela não possui template FireRed calibrado. Consulte [SPEC-0010](../specifications/SPEC-0010-ocr-menus.md), [benchmark sintético](../ocr/PG-10-benchmark.md) e [relatório](../reports/PG-10-report.md).
+
+## PG-11 — mapas, tiles e tracking observado
+
+Nenhuma captura FireRed nem bbox/track humano foi importado. `observed=0/unknown`; as fixtures de grid e translação são synthetic e não incrementam coverage. Occupancy guarda appearance desconhecida; não há terreno walkable/blocked, NPC, porta, item, warp ou colisão confirmada. Consulte [SPEC-0011](../specifications/SPEC-0011-percepcao-espacial.md), [tiles](../spatial/PG-11-tiles-observed.md) e [relatório](../reports/PG-11-report.md).

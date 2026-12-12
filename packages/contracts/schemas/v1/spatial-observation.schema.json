@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/spatial-observation.schema.json",
+  "title": "PokéGenesis spatial observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "pipeline_version", "frame_id", "frame_index", "source", "simulated", "mode", "label", "evidence_refs"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "pipeline_version": {"const": "pg11-spatial-v1"},
+    "frame_id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+    "frame_index": {"type": "integer", "minimum": 0},
+    "source": {"enum": ["manual", "visual", "synthetic_fixture"]},
+    "simulated": {"type": "boolean"},
+    "mode": {"const": "VISION_ONLY"},
+    "label": {"const": "unknown", "description": "Appearance is not a semantic or collision label."},
+    "appearance_id": {"type": ["string", "null"], "pattern": "^appearance-[a-f0-9]{20}$"},
+    "bbox": {"type": ["array", "null"], "prefixItems": [{"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 1}, {"type": "integer", "minimum": 1}], "items": false, "minItems": 4, "maxItems": 4},
+    "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "evidence_refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "semantic_label": {"const": "unknown"},
+    "obstacle_hypothesis_id": {"type": ["string", "null"]}
+  }
+}
