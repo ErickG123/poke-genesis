@@ -491,6 +491,27 @@ def command_atlas(parsed: argparse.Namespace) -> int:
     return 0
 
 
+def command_oracle(parsed: argparse.Namespace) -> int:
+    if parsed.oracle_command != "status":
+        return 2
+    sys.path.insert(0, str(ROOT / "python"))
+    from pokegenesis.oracle_adapter import load_profiles
+
+    profiles = load_profiles()
+    result = {
+        "status": "READY_FOR_EXACT_PROFILE" if profiles else "BLOCKED",
+        "production_profiles": len(profiles),
+        "oracle_backend": "not_configured",
+        "memory_writes": "unsupported",
+        "capture_gate": "ClosedEpisode",
+        "namespace": "oracle_eval",
+        "reason": ("No exact, source-backed and cross-validated ROM profile is approved."
+                   if not profiles else None),
+    }
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -518,6 +539,9 @@ def main() -> int:
     atlas_subparsers.add_parser("coverage", help="show coverage counts and unknown denominators by category")
     atlas_subparsers.add_parser("render", help="regenerate the attributed Markdown atlas")
     atlas_subparsers.add_parser("verify", help="verify catalog records and private SQLite integrity")
+    oracle_parser = subparsers.add_parser("oracle", help="inspect fail-closed oracle readiness")
+    oracle_subparsers = oracle_parser.add_subparsers(dest="oracle_command", required=True)
+    oracle_subparsers.add_parser("status", help="show approved exact profiles without reading private oracle data")
     parsed = parser.parse_args()
     try:
         if parsed.command == "bootstrap":
@@ -532,6 +556,8 @@ def main() -> int:
             return command_rom(parsed)
         if parsed.command == "atlas":
             return command_atlas(parsed)
+        if parsed.command == "oracle":
+            return command_oracle(parsed)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         if isinstance(error, OSError):
             print(f"error: local file operation failed ({type(error).__name__}); check the path and permissions", file=sys.stderr)

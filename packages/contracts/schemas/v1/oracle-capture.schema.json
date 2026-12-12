@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/oracle-capture.schema.json",
+  "title": "PokéGenesis privileged post-episode oracle capture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "capture_id", "created_at_utc", "run_id", "episode_id", "profile_id",
+    "rom_sha256", "access_mode", "namespace", "provenance", "consistency_policy", "fields", "evidence_refs"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "capture_id": {"type": "string", "minLength": 1},
+    "created_at_utc": {"type": "string", "format": "date-time"},
+    "run_id": {"type": "string", "minLength": 1},
+    "episode_id": {"type": "string", "minLength": 1},
+    "profile_id": {"type": "string", "minLength": 1},
+    "rom_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "access_mode": {"const": "ORACLE_ANALYSIS"},
+    "namespace": {"const": "oracle_eval"},
+    "provenance": {"const": "privileged_oracle"},
+    "consistency_policy": {"const": "double_read_equal"},
+    "fields": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"type": "integer"}
+    },
+    "evidence_refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "fields"],
+      "properties": {
+        "profile": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+        "fields": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "array", "minItems": 2, "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

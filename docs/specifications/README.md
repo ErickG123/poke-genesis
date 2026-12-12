@@ -9,4 +9,5 @@
 | SPEC-0004 | PG-04 Event store, evidências e observabilidade | [SPEC-0004-event-store.md](SPEC-0004-event-store.md) | PASS |
 | SPEC-0005 | PG-05 Fundação desktop e IPC | [SPEC-0005-desktop-ipc.md](SPEC-0005-desktop-ipc.md) | PASS |
 | SPEC-0006 | PG-06 Isolamento científico e modos de acesso | [SPEC-0006-isolamento.md](SPEC-0006-isolamento.md) | PASS |
-| SPEC-0007 | PG-07 Atlas de referência FireRed | [SPEC-0007-atlas-referencia.md](SPEC-0007-atlas-referencia.md) | IN_PROGRESS |
+| SPEC-0007 | PG-07 Atlas de referência FireRed | [SPEC-0007-atlas-referencia.md](SPEC-0007-atlas-referencia.md) | PASS |
+| SPEC-0008 | PG-08 Oráculo técnico de avaliação | [SPEC-0008-oraculo-tecnico.md](SPEC-0008-oraculo-tecnico.md) | PARTIAL |

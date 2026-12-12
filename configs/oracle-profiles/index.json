@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0.0",
+  "profiles": [],
+  "default_policy": "deny",
+  "reason": "No exact ROM revision has a source-backed, cross-validated memory profile."
+}

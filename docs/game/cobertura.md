@@ -17,6 +17,10 @@ Os denominadores permanecem `unknown`; portanto não há fração de cobertura. 
 
 PG-01 inspecionou e registrou uma ROM local (`rom-575ba876bc795f23`), mas sua assinatura não corresponde aos perfis FireRed Rev 0/1 consultados; status `unknown/unmatched`. Esse registro técnico não conta como entidade/mapa observado nem altera os contadores acima. Ver [rom-identity.md](rom-identity.md).
 
+## PG-08 — campos privilegiados do oráculo
+
+O índice oracle de produção possui zero perfis e todos os campos privilegiados seguem `unsupported`; a ROM `unknown/unmatched` não habilita offsets. Não houve coleta de estado real. A infraestrutura de contrato está pronta, mas a validação real permanece bloqueada. Veja o [catálogo de campos](../oracle/privileged-fields.md), o [status técnico](../STATUS.md) e o [relatório PG-08](../reports/PG-08-report.md).
+
 ## Infraestrutura PG-02 — cobertura do contrato de emulador
 
 Esta seção mede apenas validação de infraestrutura do agente; não altera namespaces de conhecimento do jogo.

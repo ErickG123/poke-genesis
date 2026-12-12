@@ -4,6 +4,8 @@
 - **Estado:** baseline de projeto; agentes/modelos e evaluator reais ainda não existem.
 - **Fonte da verdade:** contratos de modos e matriz [PG-06](PG-06-field-matrix.md), nunca este documento como canal de agente.
 
+PG-08 acrescenta o port read-only pós-episódio `OracleAdapter`, perfis fail-closed ligados ao SHA-256/revisão e evidência. Não existe perfil de produção aprovado. O catálogo de [campos privilegiados](../oracle/privileged-fields.md) segue inteiramente `unsupported`; nenhuma leitura de memória real ou dado privado oracle ocorreu nesta fase.
+
 ## Ativos e fronteiras
 
 Ativos privilegiados: `reference_atlas`, `oracle_eval`, labels de variante, offsets, identidade/arquivo/hash da ROM, seed de teste, saves/savestates, score/resultado-alvo, logs de debug e prompts/cache/embeddings derivados desses dados. Ativos competitivos: pixels capturados, histórico de ações autorizadas, conhecimento produzido pelo próprio agente, modelo/configuração e trilha de proveniência.

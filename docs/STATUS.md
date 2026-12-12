@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-07 concluída em 2026-12-12 após validação e commit/push. PG-08 é a próxima fase elegível.
+PG-07 concluída em 2026-12-12 após validação e commit/push. PG-08 implementada parcialmente em 2026-12-12; verificação real está bloqueada por ROM sem perfil exato aprovado.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -16,6 +16,7 @@ PG-07 concluída em 2026-12-12 após validação e commit/push. PG-08 é a próx
 | PG-05 Fundação desktop e IPC | PASS | PG-00, PG-04 | `docs/reports/PG-05-report.md`; desktop Tauri e sessão mGBA real via IPC concluídos |
 | PG-06 Isolamento científico e modos de acesso | PASS | PG-02, PG-04 | 84 testes (1 skip); relatório `docs/reports/PG-06-report.md`; workers são somente receptores sintéticos de protocolo |
 | PG-07 Atlas de referência de FireRed | PASS | PG-01, PG-04, PG-06 | `docs/reports/PG-07-report.md`; 7 fatos atribuídos, sync idempotente, 90 testes passaram (1 skip); ROM alvo sem revisão |
+| PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | `docs/reports/PG-08-report.md`; contrato sintético PASS; avaliação real BLOCKED, zero perfis de produção |
 
 ## Índice de fases
 
@@ -29,7 +30,7 @@ PG-07 concluída em 2026-12-12 após validação e commit/push. PG-08 é a próx
 | PG-05 Fundação desktop e IPC | PASS | PG-00, PG-04 | `SPEC-0005`, `ADR-0004`, inventário de UI e relatório final |
 | PG-06 Isolamento científico e modos de acesso | PASS | PG-02, PG-04 | `SPEC-0006`, `ADR-0005`, threat model, matriz e relatório PG-06 |
 | PG-07 Atlas de referência de FireRed | PASS | PG-01, PG-04, PG-06 | `SPEC-0007`, `ADR-0006`, atlas e relatório; compatibilidade com ROM continua não verificada |
-| PG-08 Oráculo técnico de avaliação | NOT_STARTED | PG-01, PG-06, PG-07 |
+| PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | SPEC-0008/ADR-0007; passos para desbloqueio no relatório |
 | PG-09 Pipeline visual e dataset studio | NOT_STARTED | PG-02, PG-04, PG-06 |
 | PG-10 Reconhecimento de telas, OCR e menus | NOT_STARTED | PG-09 |
 | PG-11 Percepção de mapa e objetos | NOT_STARTED | PG-09, PG-10 |

@@ -2,6 +2,8 @@
 
 `Allow` é a política do payload exposto ao processo agente, não uma alegação de conteúdo já produzido. `Deny` significa que o campo sequer é aceito pelo construtor; não apenas ocultado na UI. `Post-only` é para evaluator depois de episódio fechado e não é acessível durante a sessão competitiva.
 
+PG-08 implementa somente contratos read-only pós-episódio. O perfil de produção está vazio; todo campo listado no [catálogo de campos privilegiados](../oracle/privileged-fields.md) continua `unsupported`. A matriz não implica offsets nem leituras reais.
+
 | Campo/dado | Origem/provenance | VISION_ONLY | VISION_ORACLE_REWARD | HYBRID | ORACLE_ANALYSIS | Controle |
 |---|---|---|---|---|---|---|
 | Pixels RGB8 atuais | `observed/frame_capture` | Allow | Allow | Allow | Post-only | bytes/base64 e shape fixos; agente não recebe referência |
