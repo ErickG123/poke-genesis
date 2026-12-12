@@ -1,8 +1,10 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('bootstrap', 'doctor', 'rom-inspect', 'test')]
-    [string]$Command = 'doctor'
+    [ValidateSet('bootstrap', 'doctor', 'rom', 'rom-inspect', 'test')]
+    [string]$Command = 'doctor',
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$CommandArgs
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,9 +21,9 @@ if (-not $python) {
 Push-Location $repoRoot
 try {
     if ($python.Name -eq 'py.exe' -or $python.Name -eq 'py') {
-        & $python.Source -3 scripts/pg.py $Command
+        & $python.Source -3 scripts/pg.py $Command @CommandArgs
     } else {
-        & $python.Source scripts/pg.py $Command
+        & $python.Source scripts/pg.py $Command @CommandArgs
     }
     exit $LASTEXITCODE
 }

@@ -7,13 +7,14 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
 | PG-00 Fundação | PASS | nenhuma | `docs/reports/PG-00-report.md`; cinco testes sintéticos passaram; hash da ROM preservado |
+| PG-01 Registro e identidade da ROM | PASS | PG-00 | `docs/reports/PG-01-report.md`; registry privado verificado e hash preservado |
 
 ## Índice de fases
 
 | Fase | Status | Dependências |
 |---|---|---|
 | PG-00 Fundação e governança | PASS | nenhuma |
-| PG-01 Registro e identidade da ROM | NOT_STARTED | PG-00 |
+| PG-01 Registro e identidade da ROM | PASS | PG-00 |
 | PG-02 Spike e adaptador do emulador | NOT_STARTED | PG-01 |
 | PG-03 Sessões, controle e replay | NOT_STARTED | PG-02 |
 | PG-04 Event store, evidências e observabilidade | NOT_STARTED | PG-00; integrar PG-02/03 |
@@ -48,13 +49,14 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 ## Riscos e dependências abertas
 
 - ROM está identificada por hash/header local; revisão, idioma e compatibilidade não validados. Detalhes em `docs/operations/inventario-ambiente.md`.
-- Rust instalado é nightly; Tauri CLI, Angular CLI e `uv` não foram encontrados. Nenhum software foi instalado.
-- mGBA não foi localizado nem testado. Nenhum treinamento foi iniciado.
+- Rust instalado é nightly; Tauri CLI não foi encontrada, Angular CLI 21.2.6 difere do alvo 22 e `uv` não foi encontrado. Nenhum software foi instalado.
+- mGBA não foi localizado no PATH nem testado. Nenhum treinamento foi iniciado.
+- Identidade da ROM registrada, mas permanece unknown/unmatched às assinaturas conhecidas; região/idioma/revisão e compatibilidade não confirmados. Nenhum perfil de offsets/oráculo ativo.
 - Cobertura de jogo e do agente permanece não mapeada; ver `docs/game/cobertura.md`.
 - Hardware observado: Intel Core i5-12400 (6 cores/12 threads), 16 GiB RAM; disco livre variou entre consultas e permanece snapshot.
 
 ## Evidências
 
-- Relatório da fase atual: `docs/reports/PG-00-report.md`.
+- Relatórios: `docs/reports/PG-00-report.md` e `docs/reports/PG-01-report.md`.
 - Inventário: `docs/operations/inventario-ambiente.md`.
 - Artefatos privados: `.local/` (ignorado pelo Git).

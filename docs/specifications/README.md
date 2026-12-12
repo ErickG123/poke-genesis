@@ -3,3 +3,4 @@
 | ID | Fase | Documento | Status |
 |---|---|---|---|
 | SPEC-0000 | PG-00 Fundação e governança | [SPEC-0000-fundacao.md](SPEC-0000-fundacao.md) | PASS |
+| SPEC-0001 | PG-01 Registro e identidade da ROM | [SPEC-0001-identidade-rom.md](SPEC-0001-identidade-rom.md) | PASS |

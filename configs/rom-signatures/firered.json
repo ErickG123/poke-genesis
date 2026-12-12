@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "name": "HexManiacAdvance-CE supported ROM reference",
+    "url": "https://github.com/jmynes/HexManiacAdvance-CE/blob/54b2a2cd4f6a6820bffb9be4048ae5add1eb6453/docs/SUPPORTED-ROMS.md",
+    "commit": "54b2a2cd4f6a6820bffb9be4048ae5add1eb6453",
+    "retrieved_at": "2026-12-12",
+    "license": "MIT",
+    "dataset_note": "Reference labels the hashes as clean No-Intro dumps; this is a community signature list, not a publisher authority."
+  },
+  "profiles": [
+    {
+      "profile_id": "firered-bpre-rev0",
+      "game": "Pokémon FireRed",
+      "revision_label": "Rev 0 (v1.0)",
+      "region_label": "USA",
+      "language_label": "English",
+      "game_code": "BPRE",
+      "header_title": "POKEMON FIRE",
+      "maker_code_hex": "3031",
+      "fixed_value": 150,
+      "software_version": 0,
+      "size_bytes": 16777216,
+      "sha1": "41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc",
+      "crc32": "dd88761c"
+    },
+    {
+      "profile_id": "firered-bpre-rev1",
+      "game": "Pokémon FireRed",
+      "revision_label": "Rev 1 (v1.1)",
+      "region_label": "USA/Europe",
+      "language_label": "English",
+      "game_code": "BPRE",
+      "header_title": "POKEMON FIRE",
+      "maker_code_hex": "3031",
+      "fixed_value": 150,
+      "software_version": 1,
+      "size_bytes": 16777216,
+      "sha1": "dd5945db9b930750cb39d00c84da8571feebf417",
+      "crc32": "84ee4776"
+    }
+  ]
+}

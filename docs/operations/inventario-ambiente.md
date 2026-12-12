@@ -1,4 +1,4 @@
-# Inventário de ambiente — PG-00
+# Inventário de ambiente — PG-00/PG-01
 
 - **Capturado:** 2026-12-12 (horário UTC será registrado no evento privado).
 - **SO:** Microsoft Windows 11 Pro.
@@ -21,11 +21,13 @@ Um `.gba` na raiz: `firered.gba`, 16.777.216 bytes.
 |---|---|
 | SHA-256 | `575ba876bc795f233febadc8e1fb2f95a732ef232812a233016d4dfc75256b5d` |
 | SHA-1 | `23ef7b828ac850c248d35bedda3904c65b7bb6e2` |
+| CRC-32 | `fff9f5ee` |
 | Título do header | `POKEMON FIRE` |
 | Game code | `BPRE` |
 | Maker bytes (hex) | `3031` |
 | Software version do header | `0` |
-| Idioma/revisão | desconhecidos; não inferidos |
+| Complement do header | `0x68`, confere com o checksum calculado |
+| Idioma/região/revisão | desconhecidos; fingerprint não coincide com os perfis de referência consultados |
 | Compatibilidade com emulador | não testada |
 
-O manifesto completo, incluindo caminho local, está somente em `.local/rom-registry/rom-manifest.json`. Não mover, modificar ou commitar o arquivo original.
+O manifesto completo, incluindo caminho local e origem declarada, está somente em `.local/rom-registry/registry.json`; o inventário PG-00 anterior permanece como registro legado privado. Não mover, modificar ou commitar o arquivo original.

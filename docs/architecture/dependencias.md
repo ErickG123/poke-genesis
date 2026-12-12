@@ -13,7 +13,7 @@
 | mGBA | candidato, não aprovado | executável `mgba` não localizado no PATH | spike real, instalação local e licença na PG-02 |
 | OpenCV/PyTorch/Gymnasium/SB3 | candidatos por fase | não instalados | selecionar versões suportadas e lockfile no escopo |
 | `uv` | opcional para Python | não localizado | avaliar sem instalação global |
-| Disco | orçamento por artefato | 28.044.869.632 bytes livres | registrar consumo real em execuções futuras |
-| CPU/RAM | inventariar para budgets | consulta WMI não retornou valores | reinspecionar antes de treino |
+| Disco | orçamento por artefato | leituras divergentes; última ~37.248.671.744 bytes livres | apenas snapshots; medir por execução |
+| CPU/RAM | inventariar para budgets | Intel Core i5-12400, 6 cores/12 threads, 16 GiB | reinspecionar antes de treino |
 
 Fontes oficiais consultadas em 2026-12-12: Angular [releases](https://angular.dev/reference/releases), [compatibilidade](https://angular.dev/reference/versions), [licença MIT](https://github.com/angular/angular/blob/main/LICENSE); Tauri [releases](https://github.com/tauri-apps/tauri/releases), [licença MIT OR Apache-2.0](https://github.com/tauri-apps/tauri/blob/dev/Cargo.toml). Versões e licenças devem ser revalidadas antes do uso.

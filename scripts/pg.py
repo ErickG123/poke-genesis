@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / ".local"
 ROM_REGISTRY = LOCAL / "rom-registry" / "rom-manifest.json"
+ROM_REGISTRY_INDEX = LOCAL / "rom-registry" / "registry.json"
+ROM_REGISTRY_DIR = LOCAL / "rom-registry"
+ROM_SIGNATURES = ROOT / "configs" / "rom-signatures" / "firered.json"
+MIN_GBA_IMAGE_SIZE = 0xC0
+MAX_GBA_IMAGE_SIZE = 32 * 1024 * 1024
 LOCAL_DIRS = (
     "rom-registry",
     "runs",
@@ -52,6 +58,7 @@ def parse_gba_header(data: bytes) -> dict[str, Any]:
     if len(data) < 0xC0:
         raise ValueError("GBA image is shorter than the 0xC0-byte header region")
     header = data[0xA0:0xC0]
+    calculated_complement = (-(sum(data[0xA0:0xBD]) + 0x19)) & 0xFF
     return {
         "title": header[0:12].split(b"\0", 1)[0].decode("ascii", "replace").strip(),
         "game_code": header[12:16].decode("ascii", "replace"),
@@ -61,26 +68,138 @@ def parse_gba_header(data: bytes) -> dict[str, Any]:
         "device_type": header[20],
         "software_version": header[28],
         "header_complement": header[29],
+        "computed_header_complement": calculated_complement,
+        "header_checksum_valid": header[29] == calculated_complement,
     }
 
 
-def inspect_rom(path: Path) -> dict[str, Any]:
-    resolved = path.resolve(strict=True)
-    if resolved.suffix.lower() != ".gba" or not resolved.is_file():
-        raise ValueError("ROM candidate must be a regular .gba file")
+def _is_link_or_junction(path: Path) -> bool:
+    if path.is_symlink():
+        return True
+    is_junction = getattr(path, "is_junction", None)
+    return bool(is_junction and is_junction())
+
+
+def validate_rom_path(path: str | Path) -> Path:
+    candidate = Path(path).expanduser()
+    absolute = Path(os.path.abspath(candidate))
+    for ancestor in (absolute, *absolute.parents):
+        if _is_link_or_junction(ancestor):
+            raise ValueError(f"symlink or junction path is not accepted: {ancestor.name or ancestor.anchor}")
+    resolved = absolute.resolve(strict=True)
+    if not resolved.is_file():
+        raise ValueError("ROM path must point to a regular file")
+    if resolved.suffix.lower() in {".zip", ".7z", ".rar", ".gz", ".xz"}:
+        raise ValueError("compressed archives are not extracted or inspected automatically; provide an inspected .gba file")
+    if resolved.suffix.lower() != ".gba":
+        raise ValueError("ROM input must be an uncompressed .gba file")
+    size = resolved.stat().st_size
+    if size < MIN_GBA_IMAGE_SIZE:
+        raise ValueError(f"GBA image is too short ({size} bytes; minimum header length is {MIN_GBA_IMAGE_SIZE})")
+    if size > MAX_GBA_IMAGE_SIZE:
+        raise ValueError(f"GBA image exceeds the defensive 32 MiB limit ({size} bytes)")
+    return resolved
+
+
+def load_rom_signatures(path: Path = ROM_SIGNATURES) -> dict[str, Any]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema_version") != "1.0.0" or not isinstance(data.get("profiles"), list):
+        raise ValueError("ROM signature database has an unsupported schema")
+    return data
+
+
+def classify_rom(fingerprint: dict[str, Any], signatures: dict[str, Any] | None = None) -> dict[str, Any]:
+    signature_data = signatures or load_rom_signatures()
+    header = fingerprint["header"]
+    matches = [
+        profile
+        for profile in signature_data["profiles"]
+        if fingerprint["size_bytes"] == profile["size_bytes"]
+        and fingerprint["sha1"] == profile["sha1"]
+        and fingerprint["crc32"] == profile["crc32"]
+        and header["game_code"] == profile["game_code"]
+        and header["title"] == profile["header_title"]
+        and header["maker_code_hex"] == profile["maker_code_hex"]
+        and header["fixed_value"] == profile["fixed_value"]
+        and header["software_version"] == profile["software_version"]
+        and header["header_checksum_valid"]
+    ]
+    if len(matches) == 1:
+        profile = matches[0]
+        return {
+            "classification": "known",
+            "identity_status": "matched_reference_signature",
+            "header_candidate": f"{header['game_code']}{header['software_version']}",
+            "known_profile": {key: profile[key] for key in ("profile_id", "game", "revision_label", "region_label", "language_label")},
+            "revision": profile["revision_label"],
+            "region": profile["region_label"],
+            "language": profile["language_label"],
+        }
+    candidate = f"{header['game_code']}{header['software_version']}"
+    return {
+        "classification": "unknown",
+        "identity_status": "unmatched_reference_signature" if not matches else "ambiguous_reference_signature",
+        "header_candidate": candidate if header["game_code"].strip("\0 ") else None,
+        "known_profile": None,
+        "revision": None,
+        "region": None,
+        "language": None,
+    }
+
+
+def inspect_rom(path: str | Path, origin_declared_by_user: str = "not_declared") -> dict[str, Any]:
+    resolved = validate_rom_path(path)
+    before = resolved.stat()
+    sha256 = hashlib.sha256()
+    sha1 = hashlib.sha1()
+    crc32 = 0
+    size_bytes = 0
     with resolved.open("rb") as stream:
         header_bytes = stream.read(0xC0)
+        if len(header_bytes) != 0xC0:
+            raise ValueError("GBA header could not be read completely")
+        sha256.update(header_bytes)
+        sha1.update(header_bytes)
+        crc32 = zlib.crc32(header_bytes, crc32)
+        size_bytes += len(header_bytes)
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            sha256.update(chunk)
+            sha1.update(chunk)
+            crc32 = zlib.crc32(chunk, crc32)
+            size_bytes += len(chunk)
+    after = resolved.stat()
+    if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns) or size_bytes != after.st_size:
+        raise ValueError("ROM changed while it was being inspected; no manifest was written")
+    header = parse_gba_header(header_bytes)
+    fingerprint = {
+        "size_bytes": size_bytes,
+        "sha256": sha256.hexdigest(),
+        "sha1": sha1.hexdigest(),
+        "crc32": f"{crc32 & 0xFFFFFFFF:08x}",
+        "header": header,
+    }
+    signature_data = load_rom_signatures()
+    identity = classify_rom(fingerprint, signature_data)
+    rom_id = "rom-" + fingerprint["sha256"][:16]
     return {
-        "schema_version": "1.0.0",
-        "rom_id": "rom-" + hash_file(resolved, "sha256")[:16],
-        "sha256": hash_file(resolved, "sha256"),
-        "sha1": hash_file(resolved, "sha1"),
-        "size_bytes": resolved.stat().st_size,
-        "header": parse_gba_header(header_bytes),
-        "revision": None,
-        "language": None,
-        "compatibility": {"status": "unknown", "reason": "not validated in PG-00"},
-        "source": "user-provided local file",
+        "schema_version": "1.1.0",
+        "rom_id": rom_id,
+        "variant_id": identity["known_profile"]["profile_id"] if identity["known_profile"] else f"variant-unverified-{fingerprint['sha256'][:16]}",
+        **fingerprint,
+        **identity,
+        "validation_state": identity["identity_status"],
+        "identity_reference": {
+            "source": signature_data["source"],
+            "schema_version": signature_data["schema_version"],
+            "profiles_checked": [profile["profile_id"] for profile in signature_data["profiles"]],
+        },
+        "compatibility": {
+            "status": "not_tested",
+            "reason": "emulator compatibility is outside PG-01 and has not been executed",
+        },
+        "oracle_enabled": False,
+        "offset_profile": None,
+        "origin_declared_by_user": origin_declared_by_user.strip() or "not_declared",
         "created_at": utc_now(),
         "local_path": str(resolved),
     }
@@ -92,9 +211,130 @@ def root_roms() -> list[Path]:
 
 def atomic_write_json(path: Path, value: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(temporary, path)
+    temporary_name: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\n", dir=path.parent,
+            prefix=f".{path.name}.", suffix=".tmp", delete=False,
+        ) as temporary:
+            temporary_name = temporary.name
+            temporary.write(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
+            temporary.flush()
+            os.fsync(temporary.fileno())
+        os.replace(temporary_name, path)
+    finally:
+        if temporary_name and os.path.exists(temporary_name):
+            os.unlink(temporary_name)
+
+
+def ensure_registry_directory(registry_dir: Path) -> None:
+    absolute = Path(os.path.abspath(registry_dir))
+    for ancestor in (absolute, *absolute.parents):
+        if _is_link_or_junction(ancestor):
+            raise ValueError("registry path contains a symlink or junction")
+    absolute.mkdir(parents=True, exist_ok=True)
+
+
+def load_registered_roms(registry_dir: Path = ROM_REGISTRY_DIR) -> list[dict[str, Any]]:
+    index_path = registry_dir / "registry.json"
+    if index_path.exists():
+        data = json.loads(index_path.read_text(encoding="utf-8"))
+        if data.get("schema_version") != "1.0.0" or not isinstance(data.get("entries"), list):
+            raise ValueError("ROM registry index has an unsupported schema")
+        return data["entries"]
+    legacy_path = registry_dir / "rom-manifest.json"
+    if legacy_path.exists():
+        return [json.loads(legacy_path.read_text(encoding="utf-8"))]
+    return []
+
+
+def register_rom(path: str | Path, origin_declared_by_user: str, registry_dir: Path = ROM_REGISTRY_DIR) -> dict[str, Any]:
+    origin = origin_declared_by_user.strip()
+    if not origin:
+        raise ValueError("--origin-declared must contain the user's stated origin; legal status is not inferred")
+    ensure_registry_directory(registry_dir)
+    manifest = inspect_rom(path, origin_declared_by_user=origin)
+    entries = load_registered_roms(registry_dir)
+    existing = next((entry for entry in entries if entry.get("rom_id") == manifest["rom_id"]), None)
+    if existing:
+        if existing.get("sha256") != manifest["sha256"]:
+            raise ValueError("rom_id collision: registered full SHA-256 differs; existing record preserved")
+        paths = existing.get("local_paths", [])
+        if not paths and existing.get("local_path"):
+            paths.append(existing["local_path"])
+        if manifest["local_path"] not in paths:
+            paths.append(manifest["local_path"])
+        origins = existing.get("origin_declarations", [])
+        previous_origin = existing.get("origin_declared_by_user")
+        if previous_origin and previous_origin != "user-provided local file" and previous_origin not in origins:
+            origins.append(previous_origin)
+        if origin not in origins:
+            origins.append(origin)
+        manifest["created_at"] = existing.get("created_at", manifest["created_at"])
+        manifest["registered_at"] = existing.get("registered_at", utc_now())
+        manifest["updated_at"] = utc_now()
+        manifest["local_paths"] = paths
+        manifest["origin_declarations"] = origins
+        entries[entries.index(existing)] = manifest
+    else:
+        manifest["registered_at"] = utc_now()
+        manifest["updated_at"] = manifest["registered_at"]
+        manifest["local_paths"] = [manifest["local_path"]]
+        manifest["origin_declarations"] = [origin]
+        entries.append(manifest)
+    index = {"schema_version": "1.0.0", "updated_at": utc_now(), "entries": entries}
+    atomic_write_json(registry_dir / "registry.json", index)
+    return manifest
+
+
+def public_rom_view(manifest: dict[str, Any]) -> dict[str, Any]:
+    private_keys = {"local_path", "local_paths", "origin_declared_by_user", "origin_declarations", "source"}
+    return {key: value for key, value in manifest.items() if key not in private_keys}
+
+
+def verify_registered_rom(target: str | None = None, registry_dir: Path = ROM_REGISTRY_DIR) -> tuple[dict[str, Any], int]:
+    entries = load_registered_roms(registry_dir)
+    if target and re.fullmatch(r"rom-[0-9a-f]{16}", target):
+        selected = [entry for entry in entries if entry.get("rom_id") == target]
+        if not selected:
+            raise ValueError(f"ROM id is not registered: {target}")
+        entry = selected[0]
+        candidates = entry.get("local_paths", []) or ([entry["local_path"]] if entry.get("local_path") else [])
+    elif target:
+        inspected = inspect_rom(target)
+        selected = [entry for entry in entries if entry.get("rom_id") == inspected["rom_id"]]
+        if not selected:
+            raise ValueError("ROM content is not registered; run `rom register` first")
+        entry = selected[0]
+        candidates = [target]
+    else:
+        if len(entries) != 1:
+            raise ValueError(f"verification requires a rom_id when registry contains {len(entries)} entries")
+        entry = entries[0]
+        candidates = entry.get("local_paths", []) or ([entry["local_path"]] if entry.get("local_path") else [])
+    if not candidates:
+        raise ValueError("registry entry has no private local path to verify")
+    failures: list[str] = []
+    for candidate in candidates:
+        try:
+            current = inspect_rom(candidate)
+        except (OSError, ValueError) as error:
+            failures.append(type(error).__name__)
+            continue
+        hash_matches = current["sha256"] == entry.get("sha256")
+        header_matches = current["header"] == entry.get("header")
+        report = {
+            "rom_id": entry["rom_id"],
+            "integrity": "verified" if hash_matches else "mismatch",
+            "sha256_matches_registry": hash_matches,
+            "header_matches_registry": header_matches,
+            "classification": current["classification"],
+            "identity_status": current["identity_status"],
+            "oracle_enabled": False,
+            "offset_profile": None,
+        }
+        return report, 0 if hash_matches and header_matches else 4
+    raise ValueError("no registered ROM path could be inspected (" + ", ".join(failures) + ")")
 
 
 def bootstrap() -> int:
@@ -188,6 +428,36 @@ def command_rom_inspect() -> int:
     return 0
 
 
+def command_rom(parsed: argparse.Namespace) -> int:
+    if parsed.rom_command == "inspect":
+        manifest = inspect_rom(parsed.path)
+        print(json.dumps(public_rom_view(manifest), indent=2, ensure_ascii=False))
+        return 0
+    if parsed.rom_command == "register":
+        manifest = register_rom(parsed.path, parsed.origin_declared)
+        print(json.dumps(public_rom_view(manifest), indent=2, ensure_ascii=False))
+        print("Registered privately in .local/rom-registry/; no ROM copy was created.")
+        return 0
+    if parsed.rom_command == "list":
+        entries = load_registered_roms()
+        summary = [
+            {
+                "rom_id": item.get("rom_id"),
+                "variant_id": item.get("variant_id"),
+                "classification": item.get("classification", "unknown"),
+                "identity_status": item.get("identity_status", "legacy_unverified"),
+                "size_bytes": item.get("size_bytes"),
+                "sha256": item.get("sha256"),
+            }
+            for item in entries
+        ]
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return 0
+    report, code = verify_registered_rom(parsed.target)
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return code
+
+
 def command_test() -> int:
     sys.path.insert(0, str(ROOT / "tests"))
     from test_pg import FoundationTests
@@ -199,14 +469,40 @@ def command_test() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("bootstrap", "doctor", "rom-inspect", "test"))
-    command = parser.parse_args().command
-    return {
-        "bootstrap": bootstrap,
-        "doctor": command_doctor,
-        "rom-inspect": command_rom_inspect,
-        "test": command_test,
-    }[command]()
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers.add_parser("bootstrap", help="prepare local private data directories")
+    subparsers.add_parser("doctor", help="check local tools and ROM candidates")
+    subparsers.add_parser("rom-inspect", help="legacy PG-00 root ROM inspection")
+    subparsers.add_parser("test", help="run the repository's synthetic unit tests")
+    rom_parser = subparsers.add_parser("rom", help="ROM inspection and registry commands")
+    rom_subparsers = rom_parser.add_subparsers(dest="rom_command", required=True)
+    inspect_parser = rom_subparsers.add_parser("inspect", help="inspect one .gba file without registering it")
+    inspect_parser.add_argument("path", help="local path; quote paths containing spaces")
+    register_parser = rom_subparsers.add_parser("register", help="register a ROM privately")
+    register_parser.add_argument("path", help="local .gba path")
+    register_parser.add_argument("--origin-declared", required=True, help="user-declared source; legal status is not inferred")
+    rom_subparsers.add_parser("list", help="list registry entries without exposing local paths")
+    verify_parser = rom_subparsers.add_parser("verify", help="verify a registered ROM hash and header")
+    verify_parser.add_argument("target", nargs="?", help="rom_id or path to a registered .gba")
+    parsed = parser.parse_args()
+    try:
+        if parsed.command == "bootstrap":
+            return bootstrap()
+        if parsed.command == "doctor":
+            return command_doctor()
+        if parsed.command == "rom-inspect":
+            return command_rom_inspect()
+        if parsed.command == "test":
+            return command_test()
+        if parsed.command == "rom":
+            return command_rom(parsed)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        if isinstance(error, OSError):
+            print(f"error: local file operation failed ({type(error).__name__}); check the path and permissions", file=sys.stderr)
+        else:
+            print(f"error: {error}", file=sys.stderr)
+        return 2
+    return 2
 
 
 if __name__ == "__main__":

@@ -13,11 +13,14 @@ Na raiz do repositório:
 ```powershell
 pwsh -File scripts/pg.ps1 doctor
 pwsh -File scripts/pg.ps1 bootstrap
-pwsh -File scripts/pg.ps1 rom-inspect
+pwsh -File scripts/pg.ps1 rom inspect "C:\caminho com espaços\firered.gba"
+pwsh -File scripts/pg.ps1 rom register "C:\caminho com espaços\firered.gba" --origin-declared "fornecida localmente pelo usuário"
+pwsh -File scripts/pg.ps1 rom list
+pwsh -File scripts/pg.ps1 rom verify
 pwsh -File scripts/pg.ps1 test
 ```
 
-`doctor` mostra ferramentas detectadas e status opcional. `bootstrap` cria a estrutura privada `.local/` e, se houver exatamente um `.gba` na raiz, registra um manifesto privado de inventário. Com múltiplos arquivos, não seleciona nenhum. `rom-inspect` requer exatamente um candidato na raiz e grava/regrava atomicamente apenas o manifesto; o original não é escrito. `test` usa exclusivamente fixtures sintéticas.
+`doctor` mostra ferramentas detectadas e status opcional. `bootstrap` cria `.local/` e, se houver exatamente um `.gba` na raiz, grava inventário PG-00 sem substituir manifesto de mesmo hash. Com múltiplos arquivos, não seleciona nenhum. `rom inspect PATH` lê o arquivo sem registrá-lo; `rom register PATH --origin-declared TEXTO` grava somente no registry privado; `rom list` omite paths; `rom verify [ROM_ID|PATH]` compara hash/header com o registro. Registro exige origem declarada pelo usuário e não infere legalidade. Apenas `.gba` descompactado é aceito; archives não são autoextraídos. A ROM é aberta para leitura e não é copiada. `test` usa fixtures sintéticas.
 
 ## Segurança de dados
 
