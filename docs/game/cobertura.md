@@ -70,3 +70,7 @@ Nenhuma captura FireRed nem bbox/track humano foi importado. `observed=0/unknown
 ## PG-12 — atlas observado e navegação
 
 O atlas observado, grafo direcional e frontier foram testados somente com fixtures sintéticas. Nenhuma área real foi explorada e nenhum retorno por edge observado em FireRed foi verificado; portanto `observed=0/unknown`, sem denominador. A implementação mantém propostas e rotas separadas da verdade de referência. Consulte [SPEC-0012](../specifications/SPEC-0012-atlas-observado.md), [dataset card](../datasets/PG-12-dataset-card.md), [relatório de exploração](../spatial/PG-12-exploration-report.md) e [relatório PG-12](../reports/PG-12-report.md).
+
+## PG-13 — batalha e enciclopédia observadas
+
+PG-13 está PARTIAL. Não há traces, captures ou labels reais de batalha; nenhuma espécie/golpe/status/resultado foi adicionado a `observed`. Fixtures sintéticas de teste não contam como cobertura. Consulte [SPEC-0013](../specifications/SPEC-0013-batalhas-observadas.md), [trace](../battles/PG-13-battle-trace.md), [enciclopédia](../battles/PG-13-observed-encyclopedia.md) e [ADR-0012](../adr/ADR-0012-batalha-observada-evidence-first.md).

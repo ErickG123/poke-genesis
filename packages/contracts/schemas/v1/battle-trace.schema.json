@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/battle-trace.schema.json",
+  "title": "PokéGenesis observed battle trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "pipeline_version", "run_id", "episode_id", "variant_id", "mode", "namespace", "events"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "pipeline_version": {"const": "pg13-observed-battle-v1"},
+    "run_id": {"$ref": "#/$defs/id"},
+    "episode_id": {"$ref": "#/$defs/id"},
+    "variant_id": {"$ref": "#/$defs/id"},
+    "mode": {"const": "VISION_ONLY"},
+    "namespace": {"const": "observed"},
+    "events": {"type": "array", "items": {"$ref": "./event-envelope.schema.json"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"}
+  }
+}

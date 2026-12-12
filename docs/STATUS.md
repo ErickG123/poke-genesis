@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-08 a PG-12 foram finalizadas como PARTIAL em 2026-12-12. PG-09 a PG-12 requerem capturas/anotações reais; PG-12 fornece armazenamento e planejamento conservador sobre observações verificadas.
+PG-08 a PG-13 foram finalizadas como PARTIAL em 2026-12-12. PG-09 a PG-13 requerem capturas/anotações reais; PG-12/13 fornecem registros e planejamento conservador sobre observações rastreáveis.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -21,6 +21,7 @@ PG-08 a PG-12 foram finalizadas como PARTIAL em 2026-12-12. PG-09 a PG-12 requer
 | PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 | `docs/reports/PG-10-report.md`; OCR sintético; telas reais BLOCKED |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09, PG-10 | `docs/reports/PG-11-report.md`; grid/tracking sintéticos; GAME-01 BLOCKED |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11, PG-06 | `docs/reports/PG-12-report.md`; contratos sintéticos; exploração real BLOCKED |
+| PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | `docs/reports/PG-13-report.md`; sete testes sintéticos; batalha real BLOCKED |
 
 ## Índice de fases
 
@@ -39,7 +40,7 @@ PG-08 a PG-12 foram finalizadas como PARTIAL em 2026-12-12. PG-09 a PG-12 requer
 | PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 (PARTIAL) | `docs/reports/PG-10-report.md`; OCR Tesseract sintético, suíte Python (1 skip), 4 testes UI; telas reais BLOCKED |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09, PG-10 | `SPEC-0011`, `ADR-0010`, dataset/tiles/tracking reports; validação real bloqueada |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 (PARTIAL), PG-06 | `docs/reports/PG-12-report.md`; contratos sintéticos, sem mapa observado real |
-| PG-13 Percepção de batalhas e enciclopédia observada | NOT_STARTED | PG-10, PG-11 |
+| PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | SPEC-0013/ADR-0012; sem trace/entidades reais |
 | PG-14 Ambientes Gymnasium e agentes baseline | NOT_STARTED | PG-02, PG-04, PG-06, PG-10 |
 | PG-15 Treinamento RL e registro de modelos | NOT_STARTED | PG-14 |
 | PG-16 Demonstração humana e curriculum | NOT_STARTED | PG-03, PG-14, PG-15 |
@@ -70,6 +71,6 @@ PG-08 a PG-12 foram finalizadas como PARTIAL em 2026-12-12. PG-09 a PG-12 requer
 
 ## Evidências
 
-- Relatórios: `docs/reports/PG-00-report.md` a `docs/reports/PG-12-report.md`.
+- Relatórios: `docs/reports/PG-00-report.md` a `docs/reports/PG-13-report.md`.
 - Inventário: `docs/operations/inventario-ambiente.md`.
 - Artefatos privados: `.local/` (ignorado pelo Git).
