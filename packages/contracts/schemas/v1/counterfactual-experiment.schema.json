@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/counterfactual-experiment.schema.json",
+  "title": "PokéGenesis PG-17 paired counterfactual experiment",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "run_id", "started_at_utc", "ended_at_utc", "lifecycle_mode", "access_mode", "conditions", "control", "action_randomization_seed", "protocol_sha256", "artifact_id", "emulator_rng_seed", "rtc_controlled", "paired_run_count", "distinct_base_snapshot_count", "independent_snapshot_pair_count", "independence_claim", "simulated", "scientific_result", "results", "limitations", "experiment_manifest_sha256"],
+  "properties": {
+    "schema_version": {"const": "pg17-v1"},
+    "experiment_id": {"type": "string"},
+    "run_id": {"type": "string"},
+    "started_at_utc": {"type": "string", "format": "date-time"},
+    "ended_at_utc": {"type": "string", "format": "date-time"},
+    "lifecycle_mode": {"const": "LAB"},
+    "access_mode": {"enum": ["VISION_ONLY", "VISION_ORACLE_REWARD", "HYBRID", "ORACLE_ANALYSIS"]},
+    "conditions": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+    "control": {"const": "no-op"},
+    "action_randomization_seed": {"type": "integer"},
+    "protocol_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "artifact_id": {"type": "string"},
+    "emulator_rng_seed": {"type": ["integer", "null"]},
+    "rtc_controlled": {"type": ["boolean", "null"]},
+    "paired_run_count": {"type": "integer", "minimum": 1},
+    "distinct_base_snapshot_count": {"type": "integer", "minimum": 1},
+    "independent_snapshot_pair_count": {"type": "integer", "minimum": 1},
+    "independence_claim": {"type": "string"},
+    "simulated": {"type": "boolean"},
+    "scientific_result": {"type": ["object", "null"]},
+    "results": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "experiment_manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": true
+}

@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-08 a PG-16 foram finalizadas como PARTIAL em 2026-12-12. PG-09 a PG-16 requerem capturas/anotações reais; PG-12/13 fornecem registros observados, PG-14/15/16 fornecem infraestrutura sem tarefa, observações RGB emparelhadas ou treino FireRed validado.
+PG-08 a PG-17 foram finalizadas como PARTIAL em 2026-12-12. PG-09 a PG-17 requerem capturas/anotações reais; PG-12/13 fornecem registros observados, PG-14/15/16 fornecem infraestrutura sem tarefa, observações RGB emparelhadas ou treino FireRed validado; PG-17 não executou experimento de movimento real devido à falta de worker com runtime/save isolados.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -25,6 +25,7 @@ PG-08 a PG-16 foram finalizadas como PARTIAL em 2026-12-12. PG-09 a PG-16 requer
 | PG-14 Ambientes Gymnasium e agentes baseline | PARTIAL | PG-02, PG-04, PG-06, PG-10 | `docs/reports/PG-14-report.md`; Gym checker sintético e baseline simulado; GAME-01 BLOCKED |
 | PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 | `docs/reports/PG-15-report.md`; registry/preflight sintéticos; treino real BLOCKED |
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | `docs/reports/PG-16-report.md`; contratos e gates sintéticos; BC real BLOCKED |
+| PG-17 Multiverso e experimentação contrafactual | PARTIAL | PG-03, PG-04, PG-06 PASS | 14 testes focados e suíte workspace 178 passaram/1 skip; REAL-01 BLOCKED; `docs/reports/PG-17-report.md` |
 
 ## Índice de fases
 
@@ -47,7 +48,7 @@ PG-08 a PG-16 foram finalizadas como PARTIAL em 2026-12-12. PG-09 a PG-16 requer
 | PG-14 Ambientes Gymnasium e agentes baseline | PARTIAL | PG-02, PG-04, PG-06, PG-10 | SPEC-0014/ADR-0013; env checker sintético; tarefas reais pendentes |
 | PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 (PARTIAL) | SPEC-0015/ADR-0014; contratos registry implementados, treino/eval real BLOCKED |
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | SPEC-0016/ADR-0015; importer/splits/curriculum/skills contracts; sem RGB demos ou treino BC |
-| PG-17 Multiverso e experimentação contrafactual | NOT_STARTED | PG-03, PG-04, PG-06 |
+| PG-17 Multiverso e experimentação contrafactual | PARTIAL | PG-03, PG-04, PG-06 PASS | SPEC-0017/ADR-0016; snapshot store, branches LAB, A/B/no-op sintéticos; movimento real BLOCKED |
 | PG-18 Memória científica e grafo de conhecimento | NOT_STARTED | PG-04, PG-06, PG-09, PG-13 |
 | PG-19 Hipóteses e descoberta causal | NOT_STARTED | PG-17, PG-18 |
 | PG-20 Agente cientista autônomo | NOT_STARTED | PG-12, PG-17, PG-18, PG-19 |
@@ -74,6 +75,6 @@ PG-08 a PG-16 foram finalizadas como PARTIAL em 2026-12-12. PG-09 a PG-16 requer
 
 ## Evidências
 
-- Relatórios: `docs/reports/PG-00-report.md` a `docs/reports/PG-16-report.md`.
+- Relatórios: `docs/reports/PG-00-report.md` a `docs/reports/PG-17-report.md`.
 - Inventário: `docs/operations/inventario-ambiente.md`.
 - Artefatos privados: `.local/` (ignorado pelo Git).

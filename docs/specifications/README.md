@@ -19,3 +19,4 @@
 | SPEC-0014 | PG-14 Ambientes Gymnasium e agentes baseline | [SPEC-0014-ambientes-gym-baselines.md](SPEC-0014-ambientes-gym-baselines.md) | PARTIAL |
 | SPEC-0015 | PG-15 Treinamento RL e registro de modelos | [SPEC-0015-registro-modelos-treinamento.md](SPEC-0015-registro-modelos-treinamento.md) | PARTIAL |
 | SPEC-0016 | PG-16 Demonstrações humanas e curriculum | [SPEC-0016-demonstracoes-curriculum.md](SPEC-0016-demonstracoes-curriculum.md) | PARTIAL |
+| SPEC-0017 | PG-17 Multiverso e experimentação contrafactual | [SPEC-0017-multiverso-contrafactual.md](SPEC-0017-multiverso-contrafactual.md) | PARTIAL |

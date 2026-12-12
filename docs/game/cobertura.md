@@ -86,3 +86,7 @@ PG-15 está PARTIAL. Não existem datasets/episódios reais aprovados, modelos o
 ## PG-16 — demonstrações e curriculum
 
 Nenhuma demonstração real foi importada/revisada; nenhum split, treino BC, promoção ou skill FireRed foi executado. As sessões de teste são sintéticas e mantêm training_eligible=false; PG-03 contém hashes de frames, sem dataset de observações RGB emparelhadas. Estágios de curriculum são propostas, sem tarefa verificada, budget ou resultados. Fixtures não alteram coverage. Consulte [SPEC-0016](../specifications/SPEC-0016-demonstracoes-curriculum.md), [demonstrações](../training/PG-16-demonstrations.md), [curriculum](../curriculum/PG-16-curriculum.md), [skills](../skills/PG-16-skill-card.md), [comparação](../training/PG-16-comparison.md) e [relatório](../reports/PG-16-report.md).
+
+## PG-17 — multiverso e contrafactuais
+
+Nenhuma observação de jogo foi acrescentada. Snapshots sintéticos e hashes de pixels nos testes validam somente os contratos; não são evidência de movimentação FireRed. REAL-01 (movimento bloqueado versus permitido) não foi executado porque o adapter disponível não comprova worker/runtime/save privados por branch. Os namespaces observados e de conhecimento permanecem inalterados. Consulte [SPEC-0017](../specifications/SPEC-0017-multiverso-contrafactual.md), [protocolo operacional](../multiverse/PG-17-operator-protocol.md) e [relatório PG-17](../reports/PG-17-report.md).
