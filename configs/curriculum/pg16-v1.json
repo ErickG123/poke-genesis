@@ -1,0 +1,33 @@
+{
+  "schema_version": "pg16-v1",
+  "curriculum_id": "firered-proposed",
+  "version": 1,
+  "status": "proposed",
+  "mode": "VISION_ONLY",
+  "stages": [
+    {"sequence": 1, "stage_id": "movement", "task_id": "movement", "status": "proposed"},
+    {"sequence": 2, "stage_id": "exit-room", "task_id": "exit-room", "status": "proposed"},
+    {"sequence": 3, "stage_id": "exploration", "task_id": "exploration", "status": "proposed"},
+    {"sequence": 4, "stage_id": "npc-interaction", "task_id": "npc-interaction", "status": "proposed"},
+    {"sequence": 5, "stage_id": "menu", "task_id": "menu", "status": "proposed"},
+    {"sequence": 6, "stage_id": "starter", "task_id": "starter", "status": "proposed"},
+    {"sequence": 7, "stage_id": "battle", "task_id": "battle", "status": "proposed"},
+    {"sequence": 8, "stage_id": "capture", "task_id": "capture", "status": "proposed"},
+    {"sequence": 9, "stage_id": "healing", "task_id": "healing", "status": "proposed"},
+    {"sequence": 10, "stage_id": "travel", "task_id": "travel", "status": "proposed"},
+    {"sequence": 11, "stage_id": "gym", "task_id": "gym", "status": "proposed"}
+  ],
+  "promotion_policy": {
+    "minimum_success_rate": null,
+    "budget_steps": null,
+    "independent_checks": [],
+    "status": "not_configured",
+    "blockers": [
+      "no_approved_visual_task_templates",
+      "no_real_human_demonstrations",
+      "no_independent_success_evaluator",
+      "no_approved_resource_budget"
+    ]
+  },
+  "note": "Proposed task order from PG-16 prompt only. No task is verified, active, evaluated or promoted."
+}

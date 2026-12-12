@@ -82,3 +82,7 @@ PG-14 foi finalizada como PARTIAL: o checker e o rollout random usam apenas `Syn
 ## PG-15 — treinamento e modelos
 
 PG-15 está PARTIAL. Não existem datasets/episódios reais aprovados, modelos ou checkpoints. O preflight executado retornou BLOCKED; nenhum treino foi iniciado e não há métricas de modelo. Fixtures de registro não aumentam cobertura de jogo. Consulte [SPEC-0015](../specifications/SPEC-0015-registro-modelos-treinamento.md), [ADR-0014](../adr/ADR-0014-registro-treino-fail-closed.md), [model card template](../models/PG-15-model-card-template.md) e [manifest/metrics](../training/PG-15-manifest-and-metrics.md).
+
+## PG-16 — demonstrações e curriculum
+
+Nenhuma demonstração real foi importada/revisada; nenhum split, treino BC, promoção ou skill FireRed foi executado. As sessões de teste são sintéticas e mantêm training_eligible=false; PG-03 contém hashes de frames, sem dataset de observações RGB emparelhadas. Estágios de curriculum são propostas, sem tarefa verificada, budget ou resultados. Fixtures não alteram coverage. Consulte [SPEC-0016](../specifications/SPEC-0016-demonstracoes-curriculum.md), [demonstrações](../training/PG-16-demonstrations.md), [curriculum](../curriculum/PG-16-curriculum.md), [skills](../skills/PG-16-skill-card.md), [comparação](../training/PG-16-comparison.md) e [relatório](../reports/PG-16-report.md).

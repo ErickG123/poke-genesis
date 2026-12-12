@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/curriculum-definition.schema.json",
+  "title": "PokéGenesis curriculum definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "curriculum_id", "version", "status", "mode", "stages", "promotion_policy", "note"],
+  "properties": {
+    "schema_version": {"const": "pg16-v1"},
+    "curriculum_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "version": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["proposed", "active", "blocked"]},
+    "mode": {"const": "VISION_ONLY"},
+    "stages": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/stage"}},
+    "promotion_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimum_success_rate", "budget_steps", "independent_checks", "status", "blockers"],
+      "properties": {
+        "minimum_success_rate": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"type": "null"}]},
+        "budget_steps": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+        "independent_checks": {"type": "array", "items": {"type": "string"}},
+        "status": {"enum": ["not_configured", "configured"]},
+        "blockers": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "note": {"type": "string"}
+  },
+  "$defs": {
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "stage_id", "task_id", "status"],
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 1},
+        "stage_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+        "task_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+        "status": {"enum": ["proposed", "ready", "blocked", "promoted"]}
+      }
+    }
+  }
+}

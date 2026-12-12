@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/skill-card.schema.json",
+  "title": "PokéGenesis reusable skill card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skill_id", "version", "origin", "preconditions", "postconditions", "timeout_frames", "fallback", "failure_modes", "validation_refs"],
+  "properties": {
+    "schema_version": {"const": "pg16-v1"},
+    "skill_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "version": {"type": "integer", "minimum": 1},
+    "origin": {"enum": ["scripted", "learned", "human"]},
+    "model_id": {"type": "string"},
+    "preconditions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "postconditions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "timeout_frames": {"type": "integer", "minimum": 1},
+    "fallback": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "failure_modes": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "validation_refs": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  }
+}
