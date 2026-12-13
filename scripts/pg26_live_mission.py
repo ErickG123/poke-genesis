@@ -1,6 +1,7 @@
 """Run a single, review-gated PG-26 mission step through mGBA Lua.
 
-Modes are `title-start`, `tutorial-next`, `tutorial-back`, and `tutorial-menu`.
+Modes are `title-start`, `tutorial-next`, `tutorial-back`, `tutorial-menu`, and
+`dialogue-next`.
 None selects a save/menu item.
 The operator reviews the private preflight frame and authorizes its exact hash.
 """
@@ -21,6 +22,7 @@ sys.path.insert(0, str(ROOT / "python"))
 from pokegenesis.emulator import GbaButton
 from pokegenesis.hybrid import Planner, SkillExecutor, create_action_request
 from pokegenesis.mgba_adapter import MGBALuaAdapter
+from pokegenesis.mission_authorization import validate_authorization
 from pokegenesis.png import encode_rgb8_png
 
 DEFAULT_RUN_ID = "run-pg26-live-title-menu-20261212"
@@ -35,8 +37,8 @@ def write_new(path: Path, value: object) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", default=DEFAULT_RUN_ID)
-    parser.add_argument("--mode", choices=("title-start", "tutorial-next", "tutorial-back", "tutorial-menu"),
-                        default="title-start")
+    parser.add_argument("--mode", choices=("title-start", "tutorial-next", "tutorial-back", "tutorial-menu",
+                                             "dialogue-next"), default="title-start")
     parser.add_argument("--wait-timeout", type=float, default=300.0)
     args = parser.parse_args()
     if not args.run_id.startswith("run-pg26-live-title-menu-") or any(
@@ -63,6 +65,10 @@ def main() -> int:
                           "skill_id": "open_start_menu_experimental_v1", "button": GbaButton.START,
                           "hold_frames": 1, "decision": "tutorial_start_menu_confirmed",
                           "goal": "start_menu_visible", "precondition": "tutorial_start_opens_menu_visible"},
+        "dialogue-next": {"mission": "advance_one_dialogue_line_without_selecting_any_option",
+                          "skill_id": "advance_dialogue_experimental_v1", "button": GbaButton.A,
+                          "hold_frames": 1, "decision": "dialogue_continue_arrow_confirmed",
+                          "goal": "next_dialogue_page_visible", "precondition": "dialogue_continue_arrow_visible"},
     }[args.mode]
     run_dir = ROOT / ".local" / "runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
@@ -97,11 +103,13 @@ def main() -> int:
                             "backend": health.get("backend"), "simulated": health.get("simulated")}
         def capture_preflight(sequence: int) -> dict:
             frame = adapter.get_frame()
-            prefix = "title-before" if args.mode == "title-start" else "tutorial-before"
+            screen_context = ("title" if args.mode == "title-start" else
+                              "dialogue" if args.mode == "dialogue-next" else "tutorial")
+            prefix = f"{screen_context}-before"
             filename = f"{prefix}-{sequence:03d}.png"
             (preflight_dir / filename).write_bytes(encode_rgb8_png(frame.width, frame.height, frame.pixels))
             digest = hashlib.sha256(frame.pixels).hexdigest()
-            evidence_prefix = "pg26-title-before-" if args.mode == "title-start" else "pg26-tutorial-before-"
+            evidence_prefix = f"pg26-{screen_context}-before-"
             value = {"frame_index": frame.frame_index, "pixels_sha256": digest,
                      "file": f"preflight/{filename}", "evidence_ref": evidence_prefix + digest[:16],
                      "visual_review_required": True}
@@ -115,7 +123,12 @@ def main() -> int:
                           "instructions": ("Review this frame. Authorize only if the FireRed title is visible."
                                            if args.mode == "title-start" else
                                            "Review this frame and authorize only if the matching on-screen cue is visible: "
-                                           + mode_settings["decision"])}), flush=True)
+                                           + mode_settings["decision"]),
+                          "authorization_command": (
+                              "python scripts/pg26_authorize.py --run-id " + run_id
+                              + " --decision " + mode_settings["decision"]
+                              + " --evidence-ref " + latest["evidence_ref"]
+                          )}), flush=True)
         deadline = time.monotonic() + args.wait_timeout
         processed_refresh: set[str] = set()
         while time.monotonic() < deadline:
@@ -137,13 +150,18 @@ def main() -> int:
             if not execute_path.exists():
                 time.sleep(0.05)
                 continue
-            authorization = json.loads(execute_path.read_text(encoding="utf-8"))
             decision = mode_settings["decision"]
-            if authorization.get("decision") != decision or authorization.get("evidence_ref") != latest["evidence_ref"]:
-                report["authorization_rejected"] = {"reason": "decision or evidence_ref did not match latest preflight",
-                                                     "evidence_ref_requested": authorization.get("evidence_ref"),
-                                                     "latest_evidence_ref": latest["evidence_ref"]}
-                raise ValueError("execution authorization did not match latest reviewed frame")
+            try:
+                validate_authorization(
+                    json.loads(execute_path.read_text(encoding="utf-8")),
+                    decision=decision,
+                    evidence_ref=latest["evidence_ref"],
+                )
+            except (ValueError, TypeError) as exc:
+                report["authorization_rejected"] = {
+                    "reason": str(exc), "latest_evidence_ref": latest["evidence_ref"],
+                }
+                raise
             skill = {"skill_id": mode_settings["skill_id"],
                      "preconditions": [mode_settings["precondition"] + ":" + latest["pixels_sha256"][:16]],
                      "effects": [mode_settings["goal"]],
