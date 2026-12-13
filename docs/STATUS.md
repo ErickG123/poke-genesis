@@ -29,7 +29,7 @@ PG-08 e PG-10 a PG-29 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; quatro frames reais de diálogo em duas sessões processados por Tesseract `por`, erros observados; sem labels/métricas ou navegação de menu verificada |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09 PASS, PG-10 PARTIAL | `docs/reports/PG-11-report.md`; diagnóstico em 2 frames reais title: grid ambiguous/unknown e delta zero candidate; sem gameplay/labels; GAME-01 BLOCKED |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 PARTIAL, PG-06 PASS | `docs/reports/PG-12-report.md`; 7 testes PG-12 + suíte 336 testes/2 skips; nenhuma jornada, GAME-01 BLOCKED |
-| PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | `docs/reports/PG-13-report.md`; sete testes sintéticos e suíte atual de 190/1 skip; batalha real BLOCKED |
+| PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | `docs/reports/PG-13-report.md`; 7 testes sintéticos + schemas JSON; suíte workspace 336/2 skips; batalha real BLOCKED |
 | PG-14 Ambientes Gymnasium e agentes baseline | PARTIAL | PG-02, PG-04, PG-06 PASS, PG-10 PARTIAL | `docs/reports/PG-14-report.md`; 190 testes/1 skip, Gym checker e baseline sintéticos; GAME-01 BLOCKED |
 | PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 PARTIAL | `docs/reports/PG-15-report.md`; 190 testes/1 skip; preflight BLOCKED, treino real não executado |
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | `docs/reports/PG-16-report.md`; 190 testes/1 skip; sem demonstração elegível, BC real BLOCKED |
@@ -66,7 +66,7 @@ PG-08 e PG-10 a PG-29 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; título e diálogo reais processados; estudo de 8 OCRs mostrou 4 hipóteses/configurações por frame, sem labels/métrica ou menu confirmado |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09 PASS, PG-10 PARTIAL | `SPEC-0011`, `ADR-0010`, dataset/tiles/tracking reports; 190 testes/1 skip; validação real bloqueada |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 (PARTIAL), PG-06 PASS | `docs/reports/PG-12-report.md`; contratos sintéticos, 7 focados + 336/2 skips, sem mapa observado real |
-| PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | SPEC-0013/ADR-0012; 190 testes/1 skip; sem trace/entidades reais |
+| PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | SPEC-0013/ADR-0012; 7 focados + suíte 336/2 skips; sem trace/entidades reais |
 | PG-14 Ambientes Gymnasium e agentes baseline | PARTIAL | PG-02, PG-04, PG-06 PASS, PG-10 PARTIAL | SPEC-0014/ADR-0013; 190 testes/1 skip e env checker sintético; tarefas reais pendentes |
 | PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 (PARTIAL) | SPEC-0015/ADR-0014; 190 testes/1 skip, preflight BLOCKED, treino/eval real bloqueados |
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | SPEC-0016/ADR-0015; 190 testes/1 skip; sem RGB demos ou treino BC |

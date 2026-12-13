@@ -43,6 +43,7 @@ Sem glyphs/templates calibrados, as labels reais dependem de OCR/manual. Segment
 - 2026-12-12: diagnóstico PG-10/11; gates reais ausentes; implementação iniciada após PG-12 finalizada e enviada.
 - 2026-12-12: contratos de trace/enciclopédia, estimador genérico de proporção, avaliador pós-run e testes sintéticos finalizados como PARTIAL; GAME-01 bloqueado.
 - 2026-12-12: revalidação Python 3.12.3 no `.venv`: 7 testes PG-13 e suíte de 190 testes (1 skip) passaram; fase permanece PARTIAL por ausência de trace e labels reais de batalha.
+- 2026-12-13: sem captura de batalha disponível, não houve execução de gameplay/metric. Revalidação: 7 testes PG-13 passaram; schemas JSON corretos parseados. Uma tentativa inicial usou glob incorreto e encontrou zero schemas; preservada, não contada. GAME-01 permanece BLOCKED; evidência privada `run-pg13-followup-retry1-20261213`.
 
 ## Execução e aceite
 
