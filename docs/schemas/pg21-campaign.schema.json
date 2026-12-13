@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg21-campaign.schema.json",
+  "title": "PokéGenesis PG-21 preregistered campaign",
+  "type": "object",
+  "required": ["schema_version", "campaign_id", "status", "mode", "simulated", "agent_task", "strategies", "contexts", "replicates", "branches_per_strategy", "frames_per_branch", "assignments", "questions_private", "evaluation_blinding", "protocol_sha256"],
+  "properties": {
+    "schema_version": {"const": "pg21-v1"}, "campaign_id": {"type": "string"}, "status": {"const": "preregistered"},
+    "mode": {"const": "VISION_ONLY"}, "simulated": {"const": false}, "agent_task": {"type": "string"},
+    "strategies": {"type": "array", "items": {"enum": ["active", "passive", "random"]}, "uniqueItems": true},
+    "contexts": {"type": "array", "items": {"type": "string", "pattern": "^ctx-[A-Za-z0-9._-]+$"}},
+    "replicates": {"type": "integer", "minimum": 1}, "branches_per_strategy": {"type": "integer", "minimum": 1}, "frames_per_branch": {"type": "integer", "minimum": 1},
+    "assignments": {"type": "array", "items": {"type": "object"}}, "questions_private": {"type": "array", "items": {"type": "object"}},
+    "evaluation_blinding": {"type": "object"}, "protocol_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}
