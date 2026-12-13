@@ -7,3 +7,5 @@ PG-20 (`scientist.py`) implementa state machine, seleção determinística de pe
 PG-21 (`campaign.py`) gera protocolo balanceado active/passive/random, separa tarefa agent-facing das perguntas privadas e valida manifests de resultados reais sem inferir verdade de mecânica. A campanha FireRed e seu oracle estão bloqueados por ausência de worker isolado e dados observados; consulte `docs/campaigns/PG-21-campaign-manifest.md`.
 
 PG-22 (`battle_science.py`) planeja intervenções em opções visíveis com ID opaco, jornada sem rewind, captures de mensagens/turno/status e proporção visual de HP; proíbe campos privilegiados e sempre deixa efetividade/causalidade como null. Nenhuma batalha real foi executada.
+
+PG-23 (`progression.py`) agenda objetivos com preconditions explícitas e budget finito, calcula observed coverage sem inventar denominador e compara snapshots sem mesclar referência. Não executa journey nem altera mapas observados.

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg23-progression-plan.schema.json",
+  "title": "PG-23 opaque progression plan",
+  "type": "object",
+  "required": ["schema_version", "campaign_id", "status", "mode", "simulated", "budget", "tasks", "deferred", "coverage_denominator", "denominator_status", "reference_atlas_query_enabled", "plan_sha256"],
+  "properties": {
+    "schema_version": {"const": "pg23-v1"}, "campaign_id": {"type": "string"}, "status": {"const": "planned_not_executed"},
+    "mode": {"const": "VISION_ONLY"}, "simulated": {"const": false}, "budget": {"type": "object"},
+    "tasks": {"type": "array", "items": {"type": "object"}}, "deferred": {"type": "array", "items": {"type": "object"}},
+    "coverage_denominator": {"type": "null"}, "denominator_status": {"type": "string"}, "reference_atlas_query_enabled": {"const": false},
+    "plan_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}
