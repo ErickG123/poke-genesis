@@ -414,4 +414,3 @@ def evaluate_experiment(plan: Mapping[str, Any], results: Mapping[str, Any]) -> 
         "limitations": ["synthetic outcomes are software fixtures only" if simulated else "outcome is causal only under declared randomization, measurement, independent runs, evidence refs, and confounder controls",
                         "no p-value or posterior probability is computed"],
     }
-
