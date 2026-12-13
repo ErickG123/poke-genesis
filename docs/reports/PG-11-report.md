@@ -4,12 +4,12 @@
 - **ADR:** [ADR-0010](../adr/ADR-0010-espacial-unknown.md)
 - **Status:** PARTIAL. Baselines geométricos, mapa visual de semântica unknown, eventos, avaliação e CLI local foram implementados; aceite em área FireRed real permanece BLOCKED.
 - **Data:** 2026-12-12.
-- **Base:** `54ba5fb` PG-10, branch `main` sincronizada e limpa no início.
+- **Base da implementação:** `54ba5fb` PG-10. **Base da revisão documental:** `154b0bb` PG-10, branch `main` sincronizada e limpa no início da revisão.
 - **Run:** `run-pg11-validation-20261212`, execução sintética privada, ROM/save não acessados ou alterados.
 
 ## Dependências e diagnóstico
 
-PG-09 PARTIAL já fornece RGB8/crop/nearest/overlays. PG-10 PARTIAL tem `ScreenClassification`, mas não possui template FireRed calibrado, então `spatial_context_allowed` rejeita todas as classes exceto overworld validado. Nenhum frame real ou anotação humana foi fornecido/selecionado. `cv2` segue ausente conforme diagnóstico PG-09. Implementação usou Python stdlib sem downloads, dependências novas, atlas ou oráculo. Nenhuma verdade de referência foi consultada.
+PG-09 PASS fornece RGB8/crop/nearest/overlays, com evidência privada de duas capturas da tela de título. PG-10 PARTIAL tem `ScreenClassification`, mas não possui template FireRed calibrado; `spatial_context_allowed` continua fail-closed sem classe overworld validada. Nenhum frame consecutivo de área jogável ou anotação humana foi fornecido/selecionado para PG-11. `cv2` segue ausente conforme diagnóstico PG-09. Implementação usou Python stdlib sem downloads, dependências novas, atlas ou oráculo. Nenhuma verdade de referência foi consultada.
 
 ## Implementação
 
@@ -39,7 +39,7 @@ Artefatos/logs e run card ficam em `.local/runs/run-pg11-validation-20261212/`. 
 | EVD-01 — provenance/eventos | PASS de EventEnvelope e modos em testes |
 | GAME-01 — tracking em área inicial FireRed e erro real | BLOCKED: nenhum frame real, anotação humana, scroll, warp ou input bloqueado validado |
 
-Validações finais executadas: suíte Python completa, 127 testes (1 skip); 8 testes PG-11; Ruff focado e `py_compile`; CLI grid/camera e parse do schema; `git diff --check` passaram. Nenhum treinamento ocorreu.
+Validações finais da implementação (run original): suíte Python completa, 127 testes (1 skip); 8 testes PG-11; Ruff focado e `py_compile`; CLI grid/camera e parse do schema; `git diff --check` passaram. Revisão em 2026-12-12, após evolução das fases posteriores: `python -m pytest tests/test_pg11_spatial.py -q` passou com 8 testes; `python -m pytest -q` falhou na coleta do teste legado `tests/test_pg.py` porque o comando não define `PYTHONPATH=scripts`; repetido pelo procedimento do repositório, `$env:PYTHONPATH='scripts'; .venv\Scripts\python.exe -m unittest discover -s tests`, passou com 190 testes, 1 skip, exit 0. Ruff focado passou; `compileall` focado e `git diff --check` passaram. Versões, durações, exit codes e logs da revalidação estão no run privado `run-pg11-revalidation-20261212/validation-run.json`; as tentativas com ambiente incorreto estão preservadas em `development-attempts.md`. Nenhum treinamento ocorreu.
 
 Durante desenvolvimento, a fixture periódica empatou candidatos subtiles, corretamente gerando unknown; o teste positivo foi limitado a faixa de tamanho explicitamente fornecida e continua reportando candidate. Nenhuma hipótese foi ajustada a partir de dado real.
 

@@ -3,8 +3,8 @@
 - **Fase:** PG-11
 - **Status:** PARTIAL
 - **Data:** 2026-12-12
-- **Base:** PG-10 `54ba5fb`; `main` sincronizada e limpa.
-- **Dependências:** PG-09 PARTIAL, PG-10 PARTIAL. APIs RGB8 e screen-state existem; dataset de jogo/template OCR real não existe. Escopo aceito nesta execução é infraestrutura geométrica e contratos sintéticos; gates de FireRed permanecem fechados.
+- **Base:** PG-10 `154b0bb`; `main` sincronizada e limpa antes desta atualização documental.
+- **Dependências:** PG-09 PASS (pipeline validado em duas capturas privadas de tela de título) e PG-10 PARTIAL (OCR ruidoso; transição de menu não verificada). APIs RGB8 e screen-state existem; dataset de jogo/template OCR real e anotações espaciais independentes não existem. Escopo aceito nesta execução é infraestrutura geométrica e contratos sintéticos; gates de FireRed permanecem fechados.
 
 ## Diagnóstico anterior à implementação
 
@@ -45,6 +45,7 @@ Frames RGB precisam ficar privados. MAE/patch hash varia com câmera, animação
 
 - 2026-12-12: dependências parciais e ausência de frames reais anotados registrados antes de implementar; baseline stdlib local selecionado sem instalar OpenCV.
 - 2026-12-12: estimador de grid, camera shift, tracking, occupancy unknown, hipóteses, eventos, avaliador, schema e CLI implementados. Smoke é sintético; as ambiguidades permaneceram unknown e foram preservadas.
+- 2026-12-12: revisão de status alinhou as dependências a PG-09 PASS e PG-10 PARTIAL; suíte validada novamente com `PYTHONPATH=scripts`.
 
 ## Aceite observado
 
