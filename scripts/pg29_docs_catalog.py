@@ -17,6 +17,7 @@ INCLUDED_DIRS = (
     "reports",
     "specifications",
     "adr",
+    "benchmarks",
     "architecture",
     "game",
     "knowledge",

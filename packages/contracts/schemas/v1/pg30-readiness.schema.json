@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/pg30-readiness.schema.json",
+  "title": "PG-30 non-executing readiness preflight report",
+  "type": "object",
+  "required": ["schema_version", "run_id", "created_at_utc", "kind", "protocol_id", "protocol_sha256", "protocol_validation", "code_commit", "code_content_sha256", "dependency_status", "environment", "data_access", "benchmark_started", "training_started", "simulated", "gameplay_executed", "eligible", "status", "blockers", "source_report_paths", "missing_source_reports", "outputs", "notes"],
+  "properties": {
+    "schema_version": { "const": "pg30-readiness-v1" },
+    "run_id": { "type": "string", "pattern": "^run-pg30-readiness-[A-Za-z0-9-]+$" },
+    "created_at_utc": { "type": "string", "format": "date-time" },
+    "kind": { "const": "benchmark_readiness_preflight" },
+    "protocol_id": { "type": "string" },
+    "protocol_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "protocol_validation": { "type": "object", "required": ["valid", "question_count", "group_count", "metric_count", "seed_count"], "properties": { "valid": { "const": true }, "question_count": { "type": "integer", "minimum": 1 }, "group_count": { "type": "integer", "minimum": 2 }, "metric_count": { "type": "integer", "minimum": 1 }, "seed_count": { "type": "integer", "minimum": 3 } }, "additionalProperties": false },
+    "code_commit": { "type": ["string", "null"] },
+    "code_content_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "dependency_status": { "type": "object", "additionalProperties": { "type": "string" } },
+    "environment": { "type": "object", "required": ["python_version", "python_executable", "platform", "packages_importable"], "properties": { "python_version": { "type": "string" }, "python_executable": { "type": "string" }, "platform": { "type": "string" }, "packages_importable": { "type": "object", "additionalProperties": { "type": "boolean" } } }, "additionalProperties": false },
+    "data_access": { "type": "object", "required": ["rom", "save", "frames", "datasets", "models", "oracle"], "properties": { "rom": { "const": false }, "save": { "const": false }, "frames": { "const": false }, "datasets": { "const": false }, "models": { "const": false }, "oracle": { "const": false } }, "additionalProperties": false },
+    "benchmark_started": { "const": false },
+    "training_started": { "const": false },
+    "simulated": { "const": false },
+    "gameplay_executed": { "const": false },
+    "eligible": { "const": false },
+    "status": { "const": "BLOCKED" },
+    "blockers": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "source_report_paths": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "missing_source_reports": { "type": "array", "items": { "type": "string" } },
+    "outputs": { "type": "array", "maxItems": 0 },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

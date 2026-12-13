@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/pg30-benchmark-protocol.schema.json",
+  "title": "PG-30 blocked benchmark protocol",
+  "type": "object",
+  "required": ["schema_version", "protocol_id", "protocol_version", "status", "mode", "scientific_questions", "groups", "metrics", "budget", "seeds", "split", "statistics", "leakage_audit", "execution", "provenance"],
+  "properties": {
+    "schema_version": { "const": "pg30-benchmark-v1" },
+    "protocol_id": { "type": "string", "pattern": "^pg30-[a-z0-9-]+$" },
+    "protocol_version": { "type": "integer", "minimum": 1 },
+    "created_at_utc": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["draft_blocked", "preregistered", "completed", "invalidated"] },
+    "mode": { "const": "VISION_ONLY" },
+    "evaluation_design": { "type": "string" },
+    "scientific_questions": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["question_id", "question", "primary_outcome", "status"], "properties": { "question_id": { "type": "string" }, "question": { "type": "string", "minLength": 10 }, "primary_outcome": { "type": "string" }, "minimum_practical_effect": { "type": ["number", "null"] }, "minimum_practical_effect_status": { "type": "string" }, "status": { "type": "string" } } } },
+    "groups": { "type": "array", "minItems": 2, "items": { "type": "object", "required": ["group_id", "role", "components", "status", "reason_ref"], "properties": { "group_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]+$" }, "role": { "type": "string" }, "components": { "type": "array", "items": { "type": "string" } }, "status": { "enum": ["READY", "BLOCKED"] }, "reason_ref": { "type": "string" } } } },
+    "metrics": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["metric_id", "type", "unit", "numerator", "denominator", "unknown_policy", "primary"], "properties": { "metric_id": { "type": "string" }, "type": { "type": "string" }, "unit": { "type": "string" }, "numerator": { "type": "string" }, "denominator": { "type": "string" }, "unknown_policy": { "type": "string" }, "primary": { "type": "boolean" } } } },
+    "budget": { "type": "object", "required": ["matching_unit", "per_group_ceiling", "branch_cost_accounting", "paired_groups_required", "runtime_cost_recorded", "status"], "properties": { "matching_unit": { "type": "string" }, "per_group_ceiling": { "type": "object", "required": ["agent_actions", "environment_frames", "wall_time_seconds", "branches"], "properties": { "agent_actions": { "type": "integer", "minimum": 1 }, "environment_frames": { "type": "integer", "minimum": 1 }, "wall_time_seconds": { "type": "integer", "minimum": 1 }, "branches": { "type": "integer", "minimum": 0 } } }, "branch_cost_accounting": { "type": "string" }, "paired_groups_required": { "type": "boolean" }, "runtime_cost_recorded": { "type": "array", "items": { "type": "string" } }, "status": { "type": "string" } } },
+    "seeds": { "type": "array", "minItems": 3, "uniqueItems": true, "items": { "type": "integer", "minimum": 0 } },
+    "split": { "type": "object", "required": ["train_episode_ids", "dev_episode_ids", "holdout_episode_ids", "train_variant_ids", "dev_variant_ids", "holdout_variant_ids", "holdout_commitment", "evaluator_access", "status"], "properties": { "train_episode_ids": { "type": "array", "items": { "type": "string" } }, "dev_episode_ids": { "type": "array", "items": { "type": "string" } }, "holdout_episode_ids": { "type": "array", "items": { "type": "string" } }, "train_variant_ids": { "type": "array", "items": { "type": "string" } }, "dev_variant_ids": { "type": "array", "items": { "type": "string" } }, "holdout_variant_ids": { "type": "array", "items": { "type": "string" } }, "holdout_commitment": { "type": ["string", "null"] }, "evaluator_access": { "enum": ["post_run_only", "none"] }, "status": { "type": "string" } } },
+    "statistics": { "type": "object" },
+    "leakage_audit": { "type": "object", "required": ["agent_view_allowlist", "denylist", "audit_before_unseal", "evaluator_isolated", "status"], "properties": { "agent_view_allowlist": { "type": "array", "items": { "type": "string" } }, "denylist": { "type": "array", "items": { "type": "string" } }, "audit_before_unseal": { "type": "boolean" }, "evaluator_isolated": { "type": "boolean" }, "status": { "type": "string" } } },
+    "execution": { "type": "object", "required": ["benchmark_started", "results_status", "eligible", "blockers"], "properties": { "benchmark_started": { "const": false }, "results_status": { "const": "NOT_RUN" }, "eligible": { "const": false }, "blockers": { "type": "array", "minItems": 1, "items": { "type": "string" } } } },
+    "provenance": { "type": "object", "required": ["source_reports", "interpretation"], "properties": { "source_reports": { "type": "array", "items": { "type": "string" } }, "interpretation": { "type": "string" } } }
+  },
+  "additionalProperties": true
+}

@@ -126,3 +126,7 @@ O smoke PG-28 executou workers locais sintéticos em processos Windows `spawn`, 
 ## PG-29 — laboratório desktop e documentação
 
 Document Explorer apresenta documentos de protocolo e relatórios versionados a partir de um bundle allowlisted. E2E de browser testou busca documental, não sessão FireRed ou EventStore. O atlas de referência e os documentos de cobertura observada permanecem em grupos distintos. Nenhuma observação foi acrescentada; `observed=0/unknown`. Veja [auditoria UX](../desktop/PG-29-ux-audit.md) e [relatório PG-29](../reports/PG-29-report.md).
+
+## PG-30 — benchmark e ablações
+
+PG-30 executou somente um preflight documental do protocolo. Nenhum agente, grupo, jogo, evaluator, holdout ou treinamento foi iniciado; não há resultado, métrica nem episódio para somar. `observed=0/unknown` permanece. Consulte [protocolo](../benchmarks/PG-30-protocol.md), [resultados NOT RUN](../benchmarks/PG-30-results.md) e [relatório PG-30](../reports/PG-30-report.md).

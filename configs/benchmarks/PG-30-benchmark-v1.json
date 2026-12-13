@@ -1,0 +1,171 @@
+{
+  "schema_version": "pg30-benchmark-v1",
+  "protocol_id": "pg30-discovery-adaptation-transfer-v1",
+  "protocol_version": 1,
+  "status": "draft_blocked",
+  "created_at_utc": "2026-12-13T00:00:00Z",
+  "mode": "VISION_ONLY",
+  "evaluation_design": "exploratory_paired_matched_budget",
+  "scientific_questions": [
+    {
+      "question_id": "PG30-Q1",
+      "question": "Under equal action, frame, wall-time and branch ceilings, does the complete scientist produce more independently verified, non-duplicate claims than a random exploration baseline?",
+      "primary_outcome": "independently_verified_claims_per_1000_agent_actions",
+      "minimum_practical_effect": null,
+      "minimum_practical_effect_status": "BLOCKED_UNTIL_TASK_AND_VERIFIER_REVIEW",
+      "status": "draft_blocked"
+    },
+    {
+      "question_id": "PG30-Q2",
+      "question": "After a preregistered change in a playable held-out variant, does the scientist adapt more reliably than rules-only and RL baselines under the same budget?",
+      "primary_outcome": "variant_adaptation_success_rate",
+      "minimum_practical_effect": null,
+      "minimum_practical_effect_status": "BLOCKED_UNTIL_VARIANT_TASK_AND_VERIFIER_REVIEW",
+      "status": "draft_blocked"
+    },
+    {
+      "question_id": "PG30-Q3",
+      "question": "Do scientist ablations without branching, memory, curiosity, or a world model change discovery/adaptation outcomes at equal consumed resources?",
+      "primary_outcome": "verified_claims_and_adaptation_by_component_ablation",
+      "minimum_practical_effect": null,
+      "minimum_practical_effect_status": "BLOCKED_UNTIL_COMPONENTS_AND_TASKS_ARE_ELIGIBLE",
+      "status": "draft_blocked"
+    }
+  ],
+  "groups": [
+    { "group_id": "random", "role": "baseline", "components": ["random_policy"], "status": "BLOCKED", "reason_ref": "PG-14/17 game worker and task not eligible" },
+    { "group_id": "rules_only", "role": "baseline", "components": ["approved_rules"], "status": "BLOCKED", "reason_ref": "no eligible observed task/rule set" },
+    { "group_id": "rl", "role": "baseline", "components": ["registered_rl_policy"], "status": "BLOCKED", "reason_ref": "PG-15 preflight blocked; no task-eligible registered policy" },
+    { "group_id": "scientist_full", "role": "treatment", "components": ["branches", "memory", "curiosity", "world_model"], "status": "BLOCKED", "reason_ref": "PG-20 has no game worker or eligible task" },
+    { "group_id": "scientist_no_branches", "role": "ablation", "components": ["memory", "curiosity", "world_model"], "status": "BLOCKED", "reason_ref": "PG-17 branch cost and worker not eligible" },
+    { "group_id": "scientist_no_memory", "role": "ablation", "components": ["branches", "curiosity", "world_model"], "status": "BLOCKED", "reason_ref": "PG-18 observed memory has no eligible task dataset" },
+    { "group_id": "scientist_no_curiosity", "role": "ablation", "components": ["branches", "memory", "world_model"], "status": "BLOCKED", "reason_ref": "no executable PG-20 policy or task" },
+    { "group_id": "scientist_no_world_model", "role": "ablation", "components": ["branches", "memory", "curiosity"], "status": "BLOCKED", "reason_ref": "PG-25 has no observed transitions or holdout" },
+    { "group_id": "scientist_llm_prior", "role": "separate_prior_analysis", "components": ["local_llm_prior"], "status": "BLOCKED", "reason_ref": "PG-27 tested protocol lineage, not game behavior; model priors require separate preregistration" }
+  ],
+  "metrics": [
+    {
+      "metric_id": "verified_claims_per_1000_agent_actions",
+      "type": "count_rate",
+      "unit": "independently verified claims / 1000 agent actions",
+      "numerator": "unique non-duplicate claims accepted by a blind, independent holdout evaluator",
+      "denominator": "agent-visible actions; report actual count and budget consumed",
+      "unknown_policy": "unverified, missing, or censored claims stay unknown and are not false by default",
+      "primary": true
+    },
+    {
+      "metric_id": "false_discovery_fraction",
+      "type": "proportion",
+      "unit": "adjudicated claims",
+      "numerator": "claims explicitly rejected by independent evidence",
+      "denominator": "claims adjudicated by evaluator; unreviewed claims excluded and counted separately",
+      "unknown_policy": "unreviewed remains unknown; do not score as false",
+      "primary": true
+    },
+    {
+      "metric_id": "cost_per_verified_claim",
+      "type": "resource_rate",
+      "unit": "actions, frames, branches, seconds and compute per verified claim",
+      "numerator": "consumed resources, branch cost included",
+      "denominator": "independently verified unique claims",
+      "unknown_policy": "undefined when denominator is zero or unknown; never replace with zero",
+      "primary": true
+    },
+    {
+      "metric_id": "variant_adaptation_success_rate",
+      "type": "proportion",
+      "unit": "preregistered variant-task episodes",
+      "numerator": "episodes meeting the task success definition fixed before unsealing",
+      "denominator": "eligible, completed, independently adjudicated episodes; failures/censoring listed separately",
+      "unknown_policy": "censored and evaluator-missing episodes remain separate from failures",
+      "primary": true
+    },
+    {
+      "metric_id": "prediction_top1_accuracy_and_brier",
+      "type": "categorical_prediction",
+      "unit": "held-out visual transitions",
+      "numerator": "correct top-1 prediction; Brier sum over calibrated categorical probabilities",
+      "denominator": "eligible independent transitions; calibration set disjoint from holdout",
+      "unknown_policy": "unknown predictions and missing labels reported separately",
+      "primary": false
+    },
+    {
+      "metric_id": "leakage_and_provenance_violations",
+      "type": "audit_count",
+      "unit": "detected violations / run",
+      "numerator": "violations confirmed by independent audit",
+      "denominator": "completed runs and audited channels",
+      "unknown_policy": "unaudited channels remain unknown; any confirmed leakage invalidates comparison",
+      "primary": true
+    }
+  ],
+  "budget": {
+    "matching_unit": "seed x task x variant x episode; randomized order",
+    "per_group_ceiling": {
+      "agent_actions": 200,
+      "environment_frames": 3000,
+      "wall_time_seconds": 900,
+      "branches": 2
+    },
+    "branch_cost_accounting": "sum all branch actions/frames/wall-time; no hidden or free restore",
+    "paired_groups_required": true,
+    "runtime_cost_recorded": ["wall_time_seconds", "cpu_time_seconds", "gpu_time_seconds_or_unknown", "peak_memory_or_unknown", "disk_bytes", "operator_interventions"],
+    "status": "provisional_not_task_preregistered"
+  },
+  "seeds": [30001, 30002, 30003, 30004, 30005],
+  "split": {
+    "train_episode_ids": [],
+    "dev_episode_ids": [],
+    "holdout_episode_ids": [],
+    "train_variant_ids": [],
+    "dev_variant_ids": [],
+    "holdout_variant_ids": [],
+    "holdout_commitment": null,
+    "evaluator_access": "post_run_only",
+    "status": "BLOCKED_NO_ELIGIBLE_SPLITS"
+  },
+  "statistics": {
+    "analysis_unit": "independent task/variant episode, subject to cluster structure",
+    "report_per_seed_and_aggregate": true,
+    "uncertainty": "intervals appropriate to preregistered metric; clustered/paired structure respected",
+    "multiple_comparisons": "family preregistered; Holm correction for confirmatory comparisons; exploratory family labeled",
+    "power_analysis": "BLOCKED until task-level variance/effect threshold and eligible denominator exist",
+    "stopping_rule": "stop at any privacy/isolation failure, budget ceiling, invalid trace, or predeclared safety stop; no success-based early stopping"
+  },
+  "leakage_audit": {
+    "agent_view_allowlist": ["VISION_ONLY pixels", "agent actions", "approved intrinsic reward only"],
+    "denylist": ["reference atlas", "oracle labels", "holdout IDs", "split key", "hidden state", "filename-derived labels", "evaluator logs", "unapproved memory"],
+    "audit_before_unseal": true,
+    "evaluator_isolated": false,
+    "status": "BLOCKED"
+  },
+  "execution": {
+    "benchmark_started": false,
+    "results_status": "NOT_RUN",
+    "eligible": false,
+    "blockers": [
+      "No eligible preregistered gameplay task or independent observed dataset",
+      "No verified PG-17 runtime/save-isolated game worker",
+      "PG-20 scientist-vs-random matched-budget benchmark is BLOCKED",
+      "PG-22 battle observations and holdout are BLOCKED",
+      "PG-24 has no playable real variant or committed holdout split",
+      "PG-25 has no eligible observed transitions or episode/variant holdout",
+      "PG-26 has no registered task-eligible RL policy; comparison is BLOCKED",
+      "PG-27 has no behavioral transfer task, holdout, or independent replication",
+      "Blind post-run evaluator and oracle separation are not implemented",
+      "Task-level question, success rule, and holdout commitment remain unregistered"
+    ]
+  },
+  "provenance": {
+    "source_reports": [
+      "docs/reports/PG-17-report.md",
+      "docs/reports/PG-20-report.md",
+      "docs/reports/PG-22-report.md",
+      "docs/reports/PG-24-report.md",
+      "docs/reports/PG-25-report.md",
+      "docs/reports/PG-26-report.md",
+      "docs/reports/PG-27-report.md"
+    ],
+    "interpretation": "protocol draft and readiness only; no real or synthetic benchmark result is represented"
+  }
+}

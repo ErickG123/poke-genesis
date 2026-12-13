@@ -32,3 +32,4 @@
 | SPEC-0027 | PG-27 Cooperação e gerações | [SPEC-0027-cooperacao-geracoes.md](SPEC-0027-cooperacao-geracoes.md) | PARTIAL |
 | SPEC-0028 | PG-28 Treinamento paralelo | [SPEC-0028-treinamento-paralelo.md](SPEC-0028-treinamento-paralelo.md) | PARTIAL |
 | SPEC-0029 | PG-29 Laboratório desktop e documentação navegável | [SPEC-0029-laboratorio-desktop.md](SPEC-0029-laboratorio-desktop.md) | PARTIAL |
+| SPEC-0030 | PG-30 Benchmark científico e ablações | [SPEC-0030-benchmark-cientifico.md](SPEC-0030-benchmark-cientifico.md) | PARTIAL |
