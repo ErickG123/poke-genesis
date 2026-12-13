@@ -4,7 +4,7 @@ Atualizado em 2026-12-13. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-08 e PG-10 a PG-26 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real. PG-20 acrescenta somente orquestração e journal locais testados por fixtures; não houve agente jogando, experimento FireRed, avaliação cega ou benchmark comparativo. PG-21 produz apenas protocolo balanceado e validator, sem campanha real. PG-22 acrescenta plano e validação descritiva, sem batalha executada. PG-23 adiciona scheduler/dashboard sem jornada. PG-24 adiciona contracts sem variante real. PG-25 adiciona predictor discreto testado em fixtures, sem modelo real de jogo ou rollout. PG-26 possui executor validado por adapter. START real foi aceito, mas as capturas permaneceram no título. Uma missão pequena separada avançou uma página tutorial com A (1 frame) + 60 neutral, evidência revisada; o menu do título continua não verificado. A comparação RL segue bloqueada.
+PG-08 e PG-10 a PG-26 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real. PG-20 acrescenta somente orquestração e journal locais testados por fixtures; não houve agente jogando, experimento FireRed, avaliação cega ou benchmark comparativo. PG-21 produz apenas protocolo balanceado e validator, sem campanha real. PG-22 acrescenta plano e validação descritiva, sem batalha executada. PG-23 adiciona scheduler/dashboard sem jornada. PG-24 adiciona contracts sem variante real. PG-25 adiciona predictor discreto testado em fixtures, sem modelo real de jogo ou rollout. PG-26 tem executor validado por adapter e autorização one-shot atômica; uma página de diálogo avançou em missão real usando o helper. Duas páginas de tutorial também avançaram, mas START não abriu menu. OCR `por` permanece ruidoso, sem label independente. Não houve promoção a `observed`; menu e comparação RL continuam bloqueados.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -18,7 +18,7 @@ PG-08 e PG-10 a PG-26 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-07 Atlas de referência de FireRed | PASS | PG-01, PG-04, PG-06 | `docs/reports/PG-07-report.md`; 7 fatos atribuídos, sync idempotente, 90 testes passaram (1 skip); ROM alvo sem revisão |
 | PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | `docs/reports/PG-08-report.md`; contrato sintético PASS; avaliação real BLOCKED, zero perfis de produção |
 | PG-09 Pipeline visual e dataset studio | PASS | PG-02, PG-04, PG-06 | `docs/reports/PG-09-report.md`; 184 testes workspace (2 skips); 2 capturas reais privadas e OpenCV headless com paridade RGB/zoom/crop |
-| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; OCR real ruidoso; comandos START/A exatos via mGBA, sem transição de menu verificada |
+| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; quatro frames reais de diálogo em duas sessões processados por Tesseract `por`, erros observados; sem labels/métricas ou navegação de menu verificada |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09 PASS, PG-10 PARTIAL | `docs/reports/PG-11-report.md`; grid/tracking sintéticos, 190 testes workspace (1 skip); GAME-01 BLOCKED |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 PARTIAL, PG-06 PASS | `docs/reports/PG-12-report.md`; 190 testes/1 skip; exploração real BLOCKED |
 | PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | `docs/reports/PG-13-report.md`; sete testes sintéticos e suíte atual de 190/1 skip; batalha real BLOCKED |
@@ -34,7 +34,7 @@ PG-08 e PG-10 a PG-26 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-23 Campanhas de mapeamento e progressão | PARTIAL | PG-07/12/13/20/22 PARTIAL | planner opaco, gates de precondition, dashboard denominator-aware e diff observed; 14 focados, suíte 253/1 skip; jornada real BLOCKED |
 | PG-24 Mundos modificados e avaliação cega | PARTIAL | PG-01/06/17/20 PARTIAL | contratos privados de manifests/split/blind view; 9 focados, suíte 262/1 skip; somente software fixture; nenhuma variante/avaliação real; ADAPT-REAL BLOCKED |
 | PG-25 World model e previsão de consequências | PARTIAL | PG-09 PASS; PG-14/17/18 PARTIAL | transition predictor discreto e baselines; 14 focados, suíte 276/1 skip; sem dados/holdout real, planner ou métrica FireRed; REAL-EVAL BLOCKED |
-| PG-26 Planejamento local e agentes híbridos | PARTIAL | PG-16/18/20/25 PARTIAL | executor por adapter; START sem menu; missão tutorial real A 1 + neutral 60 avançou uma página; focused 14/6 subtests e workspace 282/2 skips; comparação RL BLOCKED |
+| PG-26 Planejamento local e agentes híbridos | PARTIAL | PG-16/18/20/25 PARTIAL | executor por adapter e autorização one-shot atômica; 20 focados, suíte 290/2 skips; diálogo/tutorial avançaram, START não abriu menu; comparação RL BLOCKED |
 
 ## Índice de fases
 
@@ -50,7 +50,7 @@ PG-08 e PG-10 a PG-26 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-07 Atlas de referência de FireRed | PASS | PG-01, PG-04, PG-06 | `SPEC-0007`, `ADR-0006`, atlas e relatório; compatibilidade com ROM continua não verificada |
 | PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | SPEC-0008/ADR-0007; passos para desbloqueio no relatório |
 | PG-09 Pipeline visual e dataset studio | PASS | PG-02, PG-04, PG-06 | SPEC-0009/ADR-0008; 2 capturas reais privadas verificadas e gates VIS-01..07 PASS |
-| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; OCR real ruidoso, comandos exatos START/A sem transição confirmada; 190 testes workspace (1 skip) |
+| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; título e diálogo real processados; erros OCR documentados, sem label/métrica ou menu confirmado |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09 PASS, PG-10 PARTIAL | `SPEC-0011`, `ADR-0010`, dataset/tiles/tracking reports; 190 testes/1 skip; validação real bloqueada |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 (PARTIAL), PG-06 PASS | `docs/reports/PG-12-report.md`; contratos sintéticos, 190 testes/1 skip, sem mapa observado real |
 | PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | SPEC-0013/ADR-0012; 190 testes/1 skip; sem trace/entidades reais |
@@ -66,7 +66,7 @@ PG-08 e PG-10 a PG-26 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-23 Campanhas de mapeamento e progressão | PARTIAL | PG-07, PG-12, PG-13, PG-20, PG-22 | SPEC-0023/ADR-0022; scheduler e coverage contracts; jornada real BLOCKED |
 | PG-24 Mundos modificados e avaliação cega | PARTIAL | PG-01, PG-06, PG-17, PG-20 | SPEC-0024/ADR-0023; manifests privados, split commitment e fixture software; variante real BLOCKED |
 | PG-25 World model e previsão de consequências | PARTIAL | PG-09, PG-14, PG-17, PG-18 | SPEC-0025/ADR-0024; discrete model e predicted-only outputs; avaliação FireRed BLOCKED |
-| PG-26 Planejamento local e agentes híbridos | PARTIAL | PG-16, PG-18, PG-20, PG-25 | SPEC-0026/ADR-0025; planner bounded, prior Ollama local restrito e executor por adapter; missão tutorial real concluída; menu do título não confirmado e comparação RL bloqueada |
+| PG-26 Planejamento local e agentes híbridos | PARTIAL | PG-16, PG-18, PG-20, PG-25 | SPEC-0026/ADR-0025; planner bounded, prior Ollama local restrito, executor por adapter e autorização atômica; uma página de diálogo e duas de tutorial avançaram; START não abriu menu; comparação RL bloqueada |
 | PG-27 Cooperação, crítica e gerações | NOT_STARTED | PG-18, PG-20, PG-26 |
 | PG-28 Treinamento paralelo e gerenciamento de recursos | NOT_STARTED | PG-15, PG-17, PG-20 |
 | PG-29 Laboratório desktop e documentação navegável | NOT_STARTED | PG-05, PG-07, PG-18, PG-20, PG-28 |

@@ -96,3 +96,31 @@ Verificação final desta retomada (run privado `.local/runs/run-pg10-finalized-
 - Tesseract Command Line Usage (CLI/TSV/PSM), consultado em 2026-12-12: https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html
 - Tesseract LICENSE Apache-2.0, consultada em 2026-12-12: https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE
 - Evidência e métricas somente no run privado citado acima.
+
+## Captura real de diálogo introdutório — 2026-12-13
+
+No run privado `run-pg10-dialogue-neutral-capture-20261213`, a ponte real mGBA 0.10.5 entregou um frame neutro e sua liberação exata, sem botão de jogo. A imagem inicial `before.png` (`frame_index=143575`, RGB8 240×160, SHA-256 `e44a79da14b0fbc3f14f0887c2ca4c0c5a740a77aa16259c11c86db7b22e52b2`, `simulated=false`) mostra caixa de diálogo com texto em português; hash da ROM observado permaneceu o registrado em PG-01. O OCR usou Tesseract CLI 5.5.3.20260724, idioma `por`, PSM 6 e upscale 3 em dois frames reais (`ocr-before.json`, `ocr-after-release.json`), com exit code 0 e 39 palavras em cada saída.
+
+Saída observada inclui `No mundo que voc� est� prestes a entrar...` e `Fala com os pessoas...`; a revisão visual do PNG mostra acentos e palavras que o OCR confundiu, além de um token espúrio no fim. A execução comprova que o pipeline local processa essa captura real e documenta falhas concretas; não há transcrição independente, CER/WER, label humano, classe calibrada nem threshold de produção. Não se promoveu o texto a memória, `observed` ou referência. Logs de comando, duração, JSON bruto e imagens permanecem privados em `.local/runs/run-pg10-dialogue-neutral-capture-20261213/`.
+
+| Gate | Resultado desta captura | Limite |
+|---|---|---|
+| OCR-01/02 | PASS de execução real local; TSV, bboxes e confiança por palavra registrados | Texto tem erros visíveis; confiança por caractere null |
+| OCR-03 | PARTIAL; idioma `por` explícito | Idioma não foi detectado automaticamente; estabilidade temporal não foi avaliada |
+| UI-01 / EVA-01 | Sem promoção de estado/template ou métrica | Uma cena; sem label independente ou calibração |
+| GAME-01 | PARTIAL de observação; gate continua BLOCKED | Diálogo real capturado, mas menu/cursor ainda sem navegação verificada |
+
+Validação documental posterior, run privado `.local/runs/run-pg-document-reconciliation-validation-20261213/validation.json`: `python -m unittest tests.test_pg10_ocr_menus -v` exit 0 (7 testes; 182 ms); `python scripts/pg.py test` exit 0 (284 testes, 2 skips; 13.097 s), Python 3.12.3. Logs completos acompanham o manifesto. A suíte valida o código existente e não muda o estado PARTIAL nem a cobertura de jogo.
+
+## OCR das páginas de diálogo da missão PG-26 — 2026-12-13
+
+Como evidência complementar, os frames `before.png` e `action-01.png` da missão real `run-pg26-live-title-menu-dialogue-auth-e2e-20261213` foram processados localmente pelo comando `python scripts/pg.py vision ocr-png`, Tesseract CLI `5.5.3.20260724`, idioma `por`, PSM 6 e upscale 3. O run privado `.local/runs/run-pg10-dialogue-pages-ocr-20261213/ocr-run.json` registra cada comando, exit code 0, duração (530,354 ms e 591,505 ms), frame index (211374 e 211442), hash da imagem e texto bruto. `simulated=false`, `VISION_ONLY`.
+
+O primeiro output contém `No mundo que voc� est� prestes a...` e `Fala com os pessoas...`; o segundo contém `aquadando`, `Az vezes` e o token final espúrio `=w`. A leitura visual das imagens confirma erros de acentuação e reconhecimento. Não existe transcrição humana independente nem CER/WER, F1 ou matriz real calculados; o resultado demonstra execução e defeitos concretos do OCR em duas páginas correlacionadas da mesma missão, sem promover texto a label, memória ou cobertura estruturada. O relatório visual da missão PG-26 é revisão local do agente, não validação humana independente.
+
+| Gate | Resultado complementar | Limite |
+|---|---|---|
+| OCR-01/02 | Duas páginas reais processadas; raw text, bboxes e confiança por palavra registrados | Erros visíveis; confiança por caractere null |
+| OCR-03 | Idioma `por`, PSM 6 e upscale 3 explícitos | Sem detecção automática nem estabilidade temporal |
+| EVA-01 | Nenhuma métrica calculada | Sem referência humana independente |
+| GAME-01 | Duas páginas de diálogo observadas | Não demonstra menu/cursor nem gameplay; gate permanece BLOCKED |
