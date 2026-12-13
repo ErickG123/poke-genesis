@@ -35,6 +35,8 @@ As primeiras execuções remotas mostraram três diferenças do host local: o jo
 
 Evidência local após as correções: suíte Python completa com 341 testes e 1 skip; teste de backup com alias curto Windows passou. `npm ci`, `npm audit`, Prettier, lint, 12 testes unitários, build Angular e E2E 6/6 passaram. A CI remota destes commits de correção ainda deve ser executada para avaliar o runner; status permanece PARTIAL até lá.
 
+O run remoto `49085890717` reproduziu uma fragilidade no mock de symlink, corrigida por comparação de caminhos resolvidos; 12 testes focados passaram após a alteração. Prettier falhou sem nomear o arquivo; o comando equivalente passou numa worktree Windows LF local, e o workflow foi ampliado para expor os caminhos que o Prettier listar em caso de nova falha. O job Rust permanecia em andamento na última consulta. A conclusão remota destas correções ainda está pendente.
+
 ## Riscos e limites
 
 - SHA-256 detecta corrupção acidental, não autenticidade nem alteração deliberada do manifesto.

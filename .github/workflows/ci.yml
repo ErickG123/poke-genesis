@@ -90,7 +90,24 @@ jobs:
           }
       - name: Audit locked npm dependencies
         run: npm audit --audit-level=moderate
-      - run: npm run format:check
+      - name: Check desktop formatting
+        shell: pwsh
+        run: |
+          $formatOutput = & npm run format:check 2>&1
+          $formatExitCode = $LASTEXITCODE
+          $formatOutput | Out-Host
+          if ($formatExitCode -ne 0) {
+            $different = @(& npx prettier --list-different src angular.json package.json playwright.config.ts e2e 2>&1 | ForEach-Object { "$($_)" } | Select-Object -First 30)
+            if ($different.Count -eq 0) {
+              Write-Output "::error title=Prettier diagnostic::Format check failed with exit code $formatExitCode; no differing file was listed."
+            }
+            foreach ($line in $different) {
+              $safeLine = $line -replace [regex]::Escape($env:GITHUB_WORKSPACE), '<workspace>'
+              $safeLine = $safeLine.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error title=Prettier differing file::$safeLine"
+            }
+            exit $formatExitCode
+          }
       - run: npm run lint
       - run: npm test -- --watch=false
       - run: npm run build

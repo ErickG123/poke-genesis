@@ -92,7 +92,11 @@ As anotações sanitizadas mostraram os detalhes que faltavam:
 | `npm run test:e2e` | 0 | 6/6 testes Chromium passaram em 10,2 s |
 | `python scripts/pg31_sbom.py` | 0 | CycloneDX 1.5, 951 componentes, 5 lockfiles, 9 licenças ausentes; SHA-256 `335544b15e8df605fd70a33ffbd78a6c5c84cc5c9186c1f978e535eba40e174b` |
 
-O workflow remoto para o commit de correção ainda não foi observado. O estado PG-31/CI permanece PARTIAL até esse reteste; a suíte local não substitui a execução no runner GitHub.
+Naquele momento, o workflow remoto para o commit de correção ainda não havia sido observado. O estado PG-31/CI permaneceu PARTIAL até o reteste remoto; a suíte local não substitui a execução no runner GitHub.
+
+## Reteste de CI Windows — run `49085890717`
+
+O CI confirmou que `npm ci`, `npm audit` e a instalação Python avançaram. O job Python falhou somente em `test_symlink_inside_source_is_rejected`: o mock comparava `Path` por igualdade lexical, incompatível com aliases 8.3 do runner; o teste agora compara os caminhos resolvidos. O desktop falhou em `npm run format:check`, sem que o workflow antigo expusesse o arquivo. Repeti localmente o comando equivalente em worktree Windows com arquivos LF e o mesmo Prettier instalado, com exit 0. O próximo workflow enumera via annotation os arquivos reportados por `prettier --list-different` se ocorrer nova falha. Testes focados de backup passaram 12/12 depois do ajuste; novo CI remoto ainda pendente. Os jobs Rust estavam em andamento na última consulta e seu resultado ainda não foi usado para conclusão.
 
 ## Artefatos e limites
 

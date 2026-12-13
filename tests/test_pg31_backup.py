@@ -109,7 +109,8 @@ class LocalBackupTests(unittest.TestCase):
         original_is_symlink = Path.is_symlink
 
         def synthetic_symlink(path: Path) -> bool:
-            return path == link or original_is_symlink(path)
+            same_path = path.resolve(strict=False) == link.resolve(strict=False)
+            return same_path or original_is_symlink(path)
 
         with (
             patch.object(Path, "is_symlink", synthetic_symlink),
