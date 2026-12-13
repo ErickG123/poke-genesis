@@ -4,7 +4,7 @@
 - **ADR:** [ADR-0014](../adr/ADR-0014-registro-treino-fail-closed.md)
 - **Status:** **PARTIAL**. Preflight e registry em software local estão implementados; treino real, modelo e avaliação permanecem BLOCKED.
 - **Data:** 2026-12-12.
-- **Base:** `3b8fdc7` PG-14, branch `main` sincronizada.
+- **Base da implementação:** `3b8fdc7` PG-14. **Base da revalidação:** `fe1d972` PG-14, branch `main` sincronizada.
 - **Run:** `run-pg15-validation-final-20261212`; artefatos privados sob `.local/runs/run-pg15-validation-final-20261212/`.
 
 ## Diagnóstico
@@ -24,6 +24,8 @@
 O run final foi software validation `VISION_ONLY`, sem ROM/save/modelo, sem training ou evaluation. Python 3.12.3/Gymnasium 1.4.0 do `.venv`; 8 testes focados PG-15 e 156 no workspace (1 skip) passaram; Ruff focado, compileall, parse dos schemas, CLI preflight/append e `git diff --check` passaram. Detalhes, comandos, exit codes/durações e logs por comando estão no JSON do run privado.
 
 CLI preflight executada em manifest minimal privado retornou `BLOCKED`, `eligible=false`, `training_started=false`; blockers: task, dataset, reward, Env real, framework, três seeds, budgets, hardware e hashes ausentes. `append-run` gravou apenas um registro BLOCKED em raiz temporária privada dentro do run. Nenhum modelo real foi registrado.
+
+Revalidação em 2026-12-12: 8 testes focados passaram; suíte `.venv` Python 3.12.3 teve 190 testes e 1 skip; Ruff 0.16.0 e `compileall` passaram. Uma segunda chamada do CLI preflight em manifest incompleto retornou `BLOCKED`, `eligible=false`, `training_started=false`, exit code 3, citando nove requisitos ausentes. Manifest sintético, saída e logs estão em `.local/runs/run-pg15-revalidation-20261212/validation-run.json`; nenhum treinamento foi iniciado.
 
 Todos os testes de métricas/registro usam manifest/eventos/artefato bytes artificiais explicitamente sintéticos em diretórios temporários; não são treino, losses, score ou checkpoint real. Um teste positivo do algoritmo de preflight usa estrutura hipotética em memória somente para cobrir o branch elegível; nenhum run foi iniciado a partir dela.
 
