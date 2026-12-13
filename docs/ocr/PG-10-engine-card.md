@@ -16,4 +16,5 @@
 - Nenhum treino, fine-tune, transferência para servidor ou instalação ocorreu nesta fase.
 - Modelos/pacotes locais podem ter priors; não há alegação de conhecimento zero.
 - Nenhum resultado em FireRed está validado. Idioma/revisão da ROM são unknown/unmatched.
+- Smoke posterior em duas capturas reais title-screen (`eng`, PSM 6, upscale 3) produziu tokens divergentes e ruidosos; saída detalhada em `.local/runs/run-pg10-real-20261212/`. Sem transcrição independente não há conclusão de acurácia; os resultados contam somente como execução real do engine.
 - O smoke usa imagem de texto rasterizada sinteticamente e não representa a fonte pixel art/cores/outline do jogo.

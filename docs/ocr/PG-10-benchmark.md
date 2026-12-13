@@ -22,3 +22,11 @@ Não existe split holdout de jogo. Não há métricas por idioma ou variante, ne
 ## Estado dos gates reais
 
 Sem tela FireRed real e anotação humana separada: precisão/recall/F1 por tela real, unknown real, CER/WER FireRed, animação, cursor, opções, paginação, HP, número de batalha e navegação em sessão permanecem **BLOCKED**. Não há thresholds calibrados de produção. Para retomada: selecionar/importar frame privado com provenance/run/frame, validar idioma contra a imagem sem atlas/oráculo, criar anotações humanas independentes, separar grupos train/calibration/test, revisar erros e testar seleção via duas capturas reais por opção/cursor.
+
+## Smoke OCR em capturas reais — 2026-12-12
+
+Depois de PG-09 PASS, dois PNGs reais correlacionados da tela title foram submetidos ao Tesseract 5.5.3.20260724, `eng`, PSM 6, upscale 3, `simulated=false`. A primeira captura produziu tokens ruidosos e incluiu `FIRERED`; a segunda produziu outra sequência ruidosa sem essa mesma leitura. Os resultados não têm transcrição humana independente e não entram em matriz, CER/WER, benchmark de acurácia ou avaliação. O classificador de telas segue fail-closed/`unknown` sem perfil calibrado; o resultado está preservado em `.local/runs/run-pg10-real-20261212/ocr-0.json` e `ocr-1.json`.
+
+## Exploração visual e de comandos — 2026-12-12
+
+Comandos START/A e frames neutros foram entregues via mGBA real com contagens exatas; resets privados amostraram boot/animações e demonstração automática. As mudanças entre quadros também ocorreram em runs neutros, e não há transição de menu/cursor atribuível ao comando. Esses quadros permanecem evidência de diagnóstico privada, sem labels independentes e sem métricas de reconhecimento; o agregador é `.local/runs/run-pg10-navigation-20261212/navigation-evidence.json`.

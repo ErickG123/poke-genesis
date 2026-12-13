@@ -2,7 +2,7 @@
 
 - **SPEC:** [SPEC-0010](../specifications/SPEC-0010-ocr-menus.md)
 - **ADR:** [ADR-0009](../adr/ADR-0009-ocr-local.md)
-- **Status:** PARTIAL. Infraestrutura local OCR, classificação fail-closed, avaliação reproduzível e revisão humana foram implementadas. Aceite de FireRed real permanece BLOCKED.
+- **Status:** PARTIAL. Infraestrutura local OCR, classificação fail-closed, avaliação reproduzível e revisão humana foram implementadas e o engine real foi executado nas capturas PG-09; aceitação de texto/telas e menu FireRed continua BLOCKED.
 - **Data:** 2026-12-12.
 - **Base:** `9976487` (PG-09); branch `main`, limpa antes do início da PG-10.
 - **Run:** `run-pg10-validation-20261212` (`execution_kind=software_validation`, `simulated=true`). Manifest/logs e PNG sintético ficam privados em `.local/runs/run-pg10-validation-20261212/`.
@@ -14,7 +14,7 @@ Windows/Python 3.12.3; binário Tesseract CLI v5.5.3.20260724 e Leptonica 1.87.0
 
 A documentação oficial do Tesseract declara TSV por palavra e sua confiança; portanto a confiança por caractere permanece null. A documentação descreve uso CLI/PSM/TSV em [Command-Line Usage](https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html); a licença do engine é Apache-2.0 conforme [LICENSE oficial](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE). Os arquivos `traineddata` locais não tiveram origem/hash/licença auditados, então não se atribuiu a eles licença nem redistribuição.
 
-PG-09 PARTIAL fornece pipeline RGB8/PNG, mas não houve screenshot real selecionada/importada. A ROM segue `unknown/unmatched`, idioma e revisão desconhecidos. Sem amostras e rótulos FireRed não há thresholds de tela, corpus OCR ou holdout real; a classificação retorna `unknown` sem perfil validado.
+Na implementação inicial, PG-09 ainda era PARTIAL e não havia screenshot real selecionada/importada. Na retomada de 2026-12-12, PG-09 fechou como PASS e duas capturas correlacionadas de título foram processadas. A ROM segue `unknown/unmatched`, idioma e revisão desconhecidos. Sem rótulos independentes não há thresholds de tela, corpus OCR validado ou holdout; a classificação continua `unknown` sem perfil validado.
 
 ## Implementação entregue
 
@@ -32,27 +32,64 @@ Um PNG criado localmente, 480×100, com o texto de sistema Arial “POKEMON BAG�
 
 Artefatos privados: `synthetic-ocr-input.png`, `ocr-result.json`, `synthetic-evaluation.json`, `references.json`, `predictions.json`, logs por comando e `validation-run.json` em `.local/runs/run-pg10-validation-20261212/`. Os logs dão comando completo, versão/ambiente, exit code e duração.
 
+## Retomada: OCR local em duas capturas reais
+
+Run `run-pg10-real-20261212` leu os PNGs `pg18-title-capture-0` e `pg18-title-capture-1` do dataset privado PG-09, `simulated=false`, modo `VISION_ONLY`, Tesseract `5.5.3.20260724`, idioma `eng`, PSM 6 e upscale 3. Os JSONs completos, hashes, chamadas/versões e duração estão em `.local/runs/run-pg10-real-20261212/validation-manifest.json`, `ocr-0.json` e `ocr-1.json`.
+
+A primeira captura produziu sete tokens ruidosos, entre eles `FIRERED`; a segunda produziu cinco tokens diferentes e não reproduziu `FIRERED`. A saída por palavra continua com bboxes e confiança do engine; confiança por caractere permaneceu `null`. Não havia referência humana independente, logo não foram calculados CER/WER/F1 nem matriz de confusão real. O segundo frame foi inicialmente executado com `frame_index=0`; essa saída foi preservada em `ocr-1-initial-index0.json` e o comando foi repetido com índice correto 1. A repetição manteve a leitura ruidosa. O resultado é um achado negativo de smoke/estabilidade, não uma medição de acurácia.
+
 ## Aceite e validação
 
 | Critério | Resultado |
 |---|---|
 | UI-01 — estados e classificador unknown/template | PASS para contrato e fixtures; nenhum template FireRed de produção |
-| OCR-01/02 — engine local, TSV, texto, bbox e confiança | PASS somente no PNG sintético; confiança por caractere indisponível e corretamente null |
+| OCR-01/02 — engine local, TSV, texto, bbox e confiança | PASS no contrato/smoke sintético e execução real; as capturas reais geraram texto ruidoso sem validação por referência; confiança por caractere corretamente null |
 | OCR-03 — idioma, animação, uncertain | PARTIAL; idioma/PSM explícitos e uncertainty cobertos; detector de idioma e tracker temporal não implementados |
 | EVT-01 — eventos visuais | PASS de contrato unitário; nenhuma sequência real de jogo |
-| EVA-01 — métricas reprodutíveis/holdout | PASS de avaliador sintético e gate de split; avaliação humana real indisponível |
+| EVA-01 — métricas reprodutíveis/holdout | PARTIAL: avaliador sintético e gate de split passam; avaliação humana real/CER/WER e matriz real indisponíveis |
 | REV-01 — UI/revisão/export/intervenção | PASS de infraestrutura, build, lint e testes; aceite visual manual do desktop não realizado |
-| GAME-01 — telas/menus FireRed reais e navegação verificada | BLOCKED: zero capturas/anotações humanas FireRed |
+| GAME-01 — telas/menus FireRed reais e navegação verificada | BLOCKED: duas capturas title-screen foram processadas, mas há zero labels independentes e nenhuma navegação/cursor verificado |
 
 Execução final: 119 testes Python passaram e 1 foi ignorado; 7 testes PG-10 focados; desktop build e lint passaram; testes UI: 4 passaram em 2 arquivos; Ruff focado, `py_compile`, parse JSON do schema, OCR CLI real em fixture e `git diff --check` saíram 0. Durações detalhadas e logs ficam no run card privado.
+
+Na retomada real, `python -m unittest tests.test_pg10_ocr_menus -v` passou 7/7 (0,200 s wall); `py_compile` do módulo/CLI/teste passou (0,101 s); Ruff passou (0,034 s); dois subprocessos OCR nas capturas reais saíram 0 (0,483 s e 0,490 s wall); os SHA-256 e frame indices 0/1 foram conferidos contra a fonte PG-18. O manifesto e os outputs estão no run privado citado. Não houve novo build da UI porque o código desktop não mudou nesta retomada.
 
 Durante desenvolvimento foram observados e corrigidos: acesso a `.words` com OCR ausente; expectativa errada de ordem do evento `text_uncertain`; primeiro smoke sem `python/` no `sys.path`; propriedades de index signature estritas TypeScript; teste Angular chamado com opção `--run` desconhecida; matcher/CLI ajustados e os comandos corretos reexecutados. Um aviso ESLint de `OnDestroy` também foi corrigido. A primeira verificação de whitespace encontrou uma linha vazia extra em `docs/STATUS.md`; removida e `git diff --check` repetido com exit 0. Resultados intermediários não substituem a execução final de exit 0.
 
 ## Cobertura, limitações e próximos gates
 
-Contagem de jogo antes/depois continua `reference_atlas=7 (source-only)`, `observed=0/unknown`, `agent_knowledge=0/unknown`, `oracle_eval=0`. Nenhuma tela real adicionada. A fixture e os testes não alteram cobertura. Não há OCR de glyph template pixel-art, comparação de outros engines locais, identificação de idioma/script, tracking de animação, cursor automático, opção/página/número/HP ou ação de navegação confirmada. A página permite corrigir estado/texto, mas labels reais continuam vazios.
+Contagem de entidades estruturadas antes/depois continua `reference_atlas=7 (source-only)`, `observed=0/unknown`, `agent_knowledge=0/unknown`, `oracle_eval=0`. Duas screenshots reais da tela de título foram processadas, mas nenhuma entidade/label de tela foi revisada ou registrada; a fixture sintética não altera cobertura. Não há OCR específico para glyphs pixel-art, comparação multi-engine, identificação de idioma/script, tracking de animação, cursor automático, opção/página/número/HP ou ação de navegação confirmada. A página permite corrigir estado/texto, mas labels reais continuam vazios.
 
-Para desbloquear GAME-01: selecionar captura real via sessão mGBA/PNG local, importar sob dataset privado com source/run/variant, criar rótulos humanos independentes e refs de calibração, montar split agrupado por sessão/checkpoint, medir classes/CER/WER por idioma e variante, analisar matriz/desconhecidos e realizar navegação curta com cursor observado e cada ação verificada. Só então decidir thresholds de produção. Não houve treino.
+Para desbloquear GAME-01: criar capturas diversas de title, diálogo/menu e gameplay por sessões independentes, obter rótulos humanos separados para estado/texto/cursor, preparar refs de calibração e splits por sessão/checkpoint/variant, medir classes/CER/WER por idioma/variante, revisar matriz/unknown e realizar navegação curta com cursor observado e cada ação verificada. As duas capturas title atuais não são amostra de teste. Só então decidir thresholds de produção. Não houve treino.
+
+## Exploração interativa real — 2026-12-12
+
+Para tentar eliminar a dependência de uma ação manual, foi usado `scripts/pg10_real_start_smoke.py` contra a cópia privada de runtime `firered-runtime.gba`, pelo Lua TCP loopback mGBA 0.10.5 (`simulated=false`, `VISION_ONLY`, game code observado `AGB-BPRE`). A ROM original `firered.gba` permaneceu com SHA-256 `575ba876bc795f233febadc8e1fb2f95a732ef232812a233016d4dfc75256b5d`; a cópia runtime tinha o mesmo hash. Nenhum save foi carregado ou escrito.
+
+O smoke foi ajustado para distinguir entrega exata do comando de alteração visual: `accepted` agora significa que o intervalo STEP e a liberação foram entregues com as contagens pedidas. `pixels_changed_after_start` é um sinal separado, não prova navegação; `screen_transition_observed` fica null até inspeção independente. O teste suporta reset da sessão em memória e hold de 1–120 frames (neutral até 1.200) para observar boot sem depender da velocidade externa do frontend.
+
+Runs e resultados privados estão em `.local/runs/run-pg10-navigation-20261212/navigation-evidence.json`, com frames PNG, hashes, `events.jsonl` e relatórios por run:
+
+| Run | Ação real | Resultado observado |
+|---|---|---|
+| `run-pg10-navigation-20261212` | START ×1 | Entrega exata; título continuou, sem transição observada. |
+| `run-pg10-dialogue-20261212` | A ×1 | Tentativa inicial expirou porque o script foi carregado depois do timeout do host; preservada como falha de procedimento. |
+| `run-pg10-dialogue-retry-20261212` | A ×1 | Bridge real e STEP exato; hash de pixels no frame da ação igual ao anterior; código antigo marcou `accepted=false` porque confundia alteração visual com entrega. |
+| `run-pg10-dialogue-held-20261212` | A ×15 | STEP exato; imagem passou pela tela azul/fade; isso isoladamente não prova avanço de diálogo. |
+| `run-pg10-dialogue-followup-20261212` | NONE ×60 | Demonstração automática exibiu outra página de instruções de controles; não houve cursor/menu controlado verificado. |
+| `run-pg10-demo-start-20261212` | START ×15 | Entrega exata durante a demonstração; tela azul/fade, sem menu ou cursor observável. |
+| `run-pg10-demo-start-followup-20261212` | NONE ×60 | A demonstração continuou a exibir a página de controles; nenhuma navegação confirmada. |
+| `run-pg10-reset-start-20261212` | reset, NONE ×600, START ×15 | Após 600 frames ainda havia logo de boot; START ocorreu antes do título. |
+| `run-pg10-reset-boot-followup-20261212` | NONE ×900 | Logo/intro avançou; 900 frames não resultaram em título estável. |
+| `run-pg10-boot-title-20261212` | NONE ×1.200 | O frame inicial da captura alcançou a tela title; a janela de 20 s avançou até a demonstração automática. |
+| `run-pg10-reset-title-start-20261212` | reset, NONE ×900, START ×15 | A captura inicial já estava na cena de demonstração; START não provou navegação. |
+| `run-pg10-reset-title-start-700-20261212` | reset, NONE ×700, START ×15 | A captura ficou na sequência de intro/logotipo; sem título, menu ou cursor verificados. |
+| `run-pg10-reset-title-start-760-20261212` | reset, NONE ×760, START ×15 | A captura inicial estava na demonstração de batalha; sequência de intro continuou, sem menu. |
+| `run-pg10-reset-title-start-730-20261212` | reset, NONE ×730, START ×15 | A captura inicial estava na animação de floresta/logotipo; nenhum menu ou cursor apareceu. |
+
+As ações foram aceitas no protocolo quando os intervalos exatos aparecem em `events.jsonl`; mudança de pixels ocorreu também por animações, fades e demonstração temporal. Nenhum desses runs fornece rótulos humanos independentes, CER/WER, classificação validada ou transição de menu reproduzível. O resultado negativo preserva a fase como PARTIAL e GAME-01 como BLOCKED. A tentativa inicial tardia e o antigo critério que acoplava aceitação a mudança de pixels foram documentados, não ocultados.
+
+Verificação final desta retomada (run privado `.local/runs/run-pg10-finalized-20261212/validation-manifest.json`): `scripts/pg.py test` passou com 190 testes e 1 skip (suite 7,457 ms); `tests.test_pg10_ocr_menus` passou 7/7 (40 ms); Ruff 0.16.0, `py_compile`, `pip check`, `--help`, validação de argumento inválido (exit 2 esperado) e `git diff --check` passaram. Python 3.12.3, Tesseract 5.5.3.20260724, mGBA 0.10.5. Um primeiro caminho tentado para Ruff dentro de `.venv` não existia; a execução foi refeita com o Ruff local do usuário e passou. Avisos LF/CRLF do Git persistem, sem erro de whitespace. A ROM original e a cópia runtime continuam com o mesmo SHA-256 registrado acima.
 
 ## Referências
 

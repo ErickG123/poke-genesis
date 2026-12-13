@@ -4,7 +4,7 @@
 - **Status:** PARTIAL
 - **Data:** 2026-12-12
 - **Base:** PG-09 `9976487`; `main` sincronizada e workspace limpo.
-- **Dependências:** PG-09 PARTIAL (infraestrutura API local disponível; captura real/OpenCV bloqueados).
+- **Dependências:** PG-09 PASS (infraestrutura, dataset privado e paridade OpenCV verificadas; apenas duas capturas correlacionadas de tela título, sem labels).
 
 ## Diagnóstico anterior à implementação
 
@@ -13,6 +13,14 @@
 - A documentação oficial do Tesseract documenta a CLI, `--psm`, e saída TSV com `left/top/width/height/conf/text`; a granularidade de confiança exposta ali é por palavra, não por caractere. Fontes: https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html e https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE. Licença do engine: Apache-2.0; versão do binário registrada acima. API será confirmada por execução local real com input sintético.
 - O classificador de tela não terá catálogo real inicial: não há amostras FireRed para template/color baseline nem thresholds calibráveis. Templates serão dados humanos/visuais privados versionados, e classificador falhará para `unknown` sem template validado. Scores heuristicamente calculados não serão apresentados como probabilidades.
 - Riscos de PG-08 (ROM `unknown/unmatched`) e PG-09 (sem captura real) impedem validar idioma, telas, menus ou navegação em jogo. Operação será VISION_ONLY, offline, sem atlas/oráculo e sem acesso privilegiado.
+
+## Retomada de validação — 2026-12-12
+
+- PG-09 foi concluída como PASS. `.local/datasets/firered-visual-20261212` contém duas capturas reais mGBA 240×160 RGB8 da tela de título, mesma sessão/variante e split train; nenhum label foi criado. Evidência/provenance e limites em `docs/datasets/PG-09-data-lineage.md` e `.local/runs/run-pg09-real-20261212/validation-manifest.json`.
+- Revalidar Tesseract CLI/Leptonica/idiomas e dependências do `.venv`; nenhum novo pacote deve ser instalado se a API local basta. Executar OCR local nos dois frames em VISION_ONLY, com idioma/PSM/upscale explícitos; guardar as saídas somente em `.local/runs/run-pg10-real-20261212/`. O nome dos arquivos e manifesto de origem não serão oferecidos ao OCR.
+- O teste mede execução e estabilidade/saída observada do OCR; sem anotação independente não calcular CER/WER nem marcar texto como correto. Não estabelecer template/threshold de produção a partir de duas capturas correlacionadas. Verificar que o classificador fail-closed retorna unknown sem perfil calibrado. Nenhuma ação de menu ou navegação será declarada sem sessão real instrumentada de cursor/ação.
+- Plano: registrar preflight e logs; executar OCR real local em ambos os PNGs; registrar tokens/confidências como saída observada sem transformá-los em referência; rodar testes de contrato/UI/CLI, revisar schema e atualizar benchmark, confusion card, cobertura, SPEC e relatório. Manter GAME-01 PARTIAL/BLOCKED se faltarem rótulos humanos e navegação verificada.
+- Critério de conclusão da fase não é substituído pela disponibilidade de capturas: UI-01/OCR-01..03/EVT-01/EVA-01/REV-01 devem estar validados e GAME-01 só passa com telas reais, rótulos independentes/métricas e controle de menu real verificável. Se o gate final continuar sem suporte, registrar PARTIAL com passos de retomada concretos.
 
 ## Escopo e plano
 
@@ -59,3 +67,19 @@ Capturas, OCR raw, exports e anotações só em `.local/`/path local configurado
 
 - 2026-12-12: inventário/diagnóstico registrado antes da implementação; binário e idiomas observados; docs oficiais consultadas; ROM/save não acessados.
 - 2026-12-12: Tesseract CLI, parser TSV, contrato OCR, template MAE com gate de calibração, métricas com split holdout/leakage guard, eventos, fila privada/intervenções e UI de revisão import/export implementados. Smoke no raster sintético obteve texto exato; nenhuma captura FireRed usada.
+- 2026-12-12: retomada após PG-09 PASS; duas capturas reais title-screen foram submetidas a Tesseract local `eng`, PSM 6, upscale 3. OCR retornou tokens divergentes/ruidosos; sem referência humana não se calculou CER/WER ou matriz real. GAME-01 permanece BLOCKED.
+- 2026-12-12: exploração adicional via ponte real mGBA testou START/A em intervalos exatos, neutral follow-ups e reset/boot na cópia privada; nenhum menu/cursor/transição controlada foi verificado. `pg10_real_start_smoke.py` separa entrega exata de comando e mudança visual, sem inferir navegação.
+- 2026-12-12: probes contínuos após reset em 700/730/760/900 frames documentaram frames de boot, logo, floresta e batalha de demonstração; START continuou sem transição de menu verificável.
+
+## Evidência real complementar — 2026-12-12
+
+Run privado `run-pg10-real-20261212` processou os dois frames PG-09 (`simulated=false`) com Tesseract 5.5.3.20260724/Leptonica 1.87.0, idioma `eng`, PSM 6, upscale 3. O primeiro output incluiu `FIRERED` junto a tokens espúrios e baixa confiança em vários tokens; o segundo gerou texto diferente/ruidoso e não reconheceu o mesmo token. Os JSON completos e duração ficam em `.local/runs/run-pg10-real-20261212/`. Isso comprova apenas execução real do caminho OCR e resultado instável nestes frames; não é avaliação de acurácia. Os frames são duas capturas correlacionadas da mesma tela/sessão e não têm ground truth independente.
+
+| Gate | Resultado na retomada | Evidência/limite |
+|---|---|---|
+| OCR-01 | PASS como smoke em entrada real | ambos processados localmente, `simulated=false`; leitura de texto não validada contra transcrição humana |
+| OCR-02 | PASS contrato, observado em execução | raw/NFC, word confidence, bbox; character confidence `null` |
+| OCR-03 | PARTIAL | idioma/PSM/upscale explícitos; idioma não detectado e animação/consistência temporal não implementadas |
+| UI-01 | PASS como fail-closed | nenhuma calibração real independente; classe de tela de produção continua `unknown` |
+| EVA-01 | PARTIAL para jogo | avaliador sintético é reproduzível; sem anotação humana, CER/WER, F1 e matriz real não são calculáveis |
+| GAME-01 | BLOCKED | só tela título, sem rótulo independente nem navegação/cursor de menu comprovados |
