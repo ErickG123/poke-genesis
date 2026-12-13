@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg25-transition-model.schema.json",
+  "title": "PG-25 discrete transition model",
+  "type": "object",
+  "required": ["schema_version", "model_id", "status", "mode", "simulated", "method", "counts", "training_episode_ids", "training_variant_ids", "heldout_episode_ids", "heldout_variant_ids", "prediction_label", "writes_observed_namespace", "model_sha256"],
+  "properties": {
+    "schema_version": {"const": "pg25-v1"}, "model_id": {"type": "string"}, "status": {"const": "fit_contract"}, "mode": {"const": "VISION_ONLY"}, "simulated": {"type": "boolean"},
+    "method": {"const": "discrete action-context next-state counts with Laplace smoothing"}, "counts": {"type": "object"},
+    "training_episode_ids": {"type": "array", "items": {"type": "string"}}, "training_variant_ids": {"type": "array", "items": {"type": "string"}},
+    "heldout_episode_ids": {"type": "array", "items": {"type": "string"}}, "heldout_variant_ids": {"type": "array", "items": {"type": "string"}},
+    "prediction_label": {"const": "predicted"}, "writes_observed_namespace": {"const": false}, "model_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

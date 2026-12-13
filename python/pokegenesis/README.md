@@ -11,3 +11,5 @@ PG-22 (`battle_science.py`) planeja intervenções em opções visíveis com ID 
 PG-23 (`progression.py`) agenda objetivos com preconditions explícitas e budget finito, calcula observed coverage sem inventar denominador e compara snapshots sem mesclar referência. Não executa journey nem altera mapas observados.
 
 PG-24 (`variants.py`) define manifests privados, compromisso de split e allowlist agent-facing. Fixture só de software fica `simulated=true`, `target=none`; não cria nem simula mundo FireRed modificado.
+
+PG-25 (`world_model.py`) fits discrete one-step transition counts with persistence/nearest baselines and disjoint episode/variant holdout scoring. Predicted outputs never enter observed. No real transition dataset or FireRed metric exists.

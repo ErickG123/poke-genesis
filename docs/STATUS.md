@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-08 e PG-10 a PG-24 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real. PG-20 acrescenta somente orquestração e journal locais testados por fixtures; não houve agente jogando, experimento FireRed, avaliação cega ou benchmark comparativo. PG-21 produz apenas protocolo balanceado e validator, sem campanha real. PG-22 acrescenta plano e validação descritiva, sem batalha executada. PG-23 adiciona scheduler/dashboard sem jornada. PG-24 adiciona contracts sem variante real.
+PG-08 e PG-10 a PG-25 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real. PG-20 acrescenta somente orquestração e journal locais testados por fixtures; não houve agente jogando, experimento FireRed, avaliação cega ou benchmark comparativo. PG-21 produz apenas protocolo balanceado e validator, sem campanha real. PG-22 acrescenta plano e validação descritiva, sem batalha executada. PG-23 adiciona scheduler/dashboard sem jornada. PG-24 adiciona contracts sem variante real. PG-25 adiciona predictor discreto testado em fixtures, sem modelo real de jogo ou rollout.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -33,6 +33,7 @@ PG-08 e PG-10 a PG-24 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-22 Descoberta de mecânicas de batalha | PARTIAL | PG-13/17/20 PARTIAL | protocolo JOURNEY para options opacas, HP visual separado e resumo descritivo; 10 testes focados; sem batalha real, regra ou holdout; BATTLE-REAL BLOCKED |
 | PG-23 Campanhas de mapeamento e progressão | PARTIAL | PG-07/12/13/20/22 PARTIAL | planner opaco, gates de precondition, dashboard denominator-aware e diff observed; 14 focados, suíte 253/1 skip; jornada real BLOCKED |
 | PG-24 Mundos modificados e avaliação cega | PARTIAL | PG-01/06/17/20 PARTIAL | contratos privados de manifests/split/blind view; 9 focados, suíte 262/1 skip; somente software fixture; nenhuma variante/avaliação real; ADAPT-REAL BLOCKED |
+| PG-25 World model e previsão de consequências | PARTIAL | PG-09 PASS; PG-14/17/18 PARTIAL | transition predictor discreto e baselines; 14 focados, suíte 276/1 skip; sem dados/holdout real, planner ou métrica FireRed; REAL-EVAL BLOCKED |
 
 ## Índice de fases
 
@@ -63,7 +64,7 @@ PG-08 e PG-10 a PG-24 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-22 Descoberta de mecânicas de batalha | PARTIAL | PG-13, PG-17, PG-20 | SPEC-0022/ADR-0021; protocolo JOURNEY e gate trial; batalha/avaliação real BLOCKED |
 | PG-23 Campanhas de mapeamento e progressão | PARTIAL | PG-07, PG-12, PG-13, PG-20, PG-22 | SPEC-0023/ADR-0022; scheduler e coverage contracts; jornada real BLOCKED |
 | PG-24 Mundos modificados e avaliação cega | PARTIAL | PG-01, PG-06, PG-17, PG-20 | SPEC-0024/ADR-0023; manifests privados, split commitment e fixture software; variante real BLOCKED |
-| PG-25 World model e previsão de consequências | NOT_STARTED | PG-09, PG-14, PG-17, PG-18 |
+| PG-25 World model e previsão de consequências | PARTIAL | PG-09, PG-14, PG-17, PG-18 | SPEC-0025/ADR-0024; discrete model e predicted-only outputs; avaliação FireRed BLOCKED |
 | PG-26 Planejamento local e agentes híbridos | NOT_STARTED | PG-16, PG-18, PG-20, PG-25 |
 | PG-27 Cooperação, crítica e gerações | NOT_STARTED | PG-18, PG-20, PG-26 |
 | PG-28 Treinamento paralelo e gerenciamento de recursos | NOT_STARTED | PG-15, PG-17, PG-20 |
