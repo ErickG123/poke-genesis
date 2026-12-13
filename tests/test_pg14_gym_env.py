@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -13,7 +14,9 @@ except ImportError as error:  # The global Python stays dependency-free; use req
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
+from pg14_synthetic_baseline import make_run_id
 from pokegenesis.emulator import SyntheticEmulatorAdapter
 from pokegenesis.gym_env import (
     ACTION_MASKS,
@@ -128,6 +131,14 @@ class PG14GymnasiumTests(unittest.TestCase):
                       for action in episode["action_trace"]]
         self.assertEqual(len(action_ids), len(set(action_ids)))
         env.close()
+
+    def test_synthetic_cli_run_id_is_unique_filesystem_safe_and_requires_utc(self) -> None:
+        first = make_run_id(datetime(2026, 12, 13, 10, 0, 28, 123456, tzinfo=timezone.utc))
+        second = make_run_id(datetime(2026, 12, 13, 10, 0, 28, 123457, tzinfo=timezone.utc))
+        self.assertNotEqual(first, second)
+        self.assertRegex(first, r"^run-pg14-synthetic-random-[A-Za-z0-9._-]+$")
+        with self.assertRaisesRegex(ValueError, "timezone"):
+            make_run_id(datetime(2026, 12, 13, 10, 0, 28, tzinfo=timezone.utc).replace(tzinfo=None))
 
 
 if __name__ == "__main__":

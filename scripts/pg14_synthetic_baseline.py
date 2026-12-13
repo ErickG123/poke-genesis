@@ -6,8 +6,10 @@ import argparse
 import hashlib
 import json
 import platform
+import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,16 +18,30 @@ sys.path.insert(0, str(ROOT / "python"))
 from pokegenesis.emulator import SyntheticEmulatorAdapter
 from pokegenesis.gym_env import PokegenesisEnv, RandomPolicy, RewardSpec, run_baseline
 
+_RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+
+
+def make_run_id(now_utc: datetime | None = None) -> str:
+    """Return a unique, filesystem-safe UTC run ID for this CLI invocation."""
+    instant = now_utc or datetime.now(timezone.utc)
+    if instant.tzinfo is None:
+        raise ValueError("run ID timestamp must include a timezone")
+    return "run-pg14-synthetic-random-" + instant.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", type=int, nargs="+", default=[11, 22, 33])
     parser.add_argument("--steps", type=int, default=5)
     parser.add_argument("--action-frames", type=int, default=4)
+    parser.add_argument("--run-id", help="opaque unique ID (default: generated from UTC timestamp)")
     parser.add_argument("--output", type=Path,
-                        default=ROOT / ".local/runs/run-pg14-final-validation-20261212/synthetic-random-baseline.json")
+                        help="private output JSON (default: .local/runs/<run-id>/synthetic-random-baseline.json)")
     args = parser.parse_args()
-    target = args.output.resolve()
+    run_id = args.run_id or make_run_id()
+    if not _RUN_ID.fullmatch(run_id):
+        parser.error("run-id must contain only letters, digits, dots, underscores, or hyphens")
+    target = (args.output or (ROOT / ".local/runs" / run_id / "synthetic-random-baseline.json")).resolve()
     private_root = (ROOT / ".local").resolve()
     if not target.is_relative_to(private_root):
         parser.error("output must stay under the ignored .local/ directory")
@@ -33,7 +49,7 @@ def main() -> int:
         parser.error("steps/action-frames must be positive and seeds must be distinct")
     env = PokegenesisEnv(SyntheticEmulatorAdapter(), action_frames=args.action_frames,
                          max_episode_steps=max(args.steps, 1) + 1,
-                         reward_spec=RewardSpec(), run_id="run-pg14-synthetic-random-final-20261212")
+                         reward_spec=RewardSpec(), run_id=run_id)
     try:
         result = run_baseline(env, RandomPolicy(0), seeds=tuple(args.seeds),
                               max_steps_per_episode=args.steps)

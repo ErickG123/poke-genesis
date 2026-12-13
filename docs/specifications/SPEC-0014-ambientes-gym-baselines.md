@@ -48,6 +48,7 @@ Env checker prova compatibilidade de API, não qualidade da observação/reward,
 - 2026-12-12: diagnóstico antes da edição; Gymnasium ausente no Python global e sem lockfile; escopo privado local especificado.
 - 2026-12-12: Gymnasium 1.4.0 instalado no `.venv`, env/checker, reward spec e baselines sintéticos implementados; sem checkpoint/reward real.
 - 2026-12-12: revalidação Python 3.12.3/Gymnasium 1.4.0: 7 testes PG-14, 190 testes workspace (1 skip), pip check, Ruff/compileall e baseline sintético passaram; tarefa FireRed e gate real continuam bloqueados.
+- 2026-12-13: diagnóstico de repetição identificou run_id fixo no CLI sintético. Adicionado `--run-id`, geração UTC por microssegundo, path padrão privado por run e teste de unicidade/path-safe. Tentativa duplicada preservada e excluída como run independente; retry usou ID único. 8 testes PG-14, suíte 343/1 skip, Ruff, compileall, pip check e baseline sintético passaram. GAME-01 continua BLOCKED; evidência em `run-pg14-followup-retry1-20261213`.
 
 ## Execução e aceite
 
