@@ -42,6 +42,7 @@ Um manifest/model registry não é treinamento. Testes de JSON/registry não med
 - 2026-12-12: diagnóstico de dependências e gates; Torch/SB3 ausentes; escopo de registry e preflight definido antes de implementação.
 - 2026-12-12: fail-closed preflight, run/model registries privados, hashing/verificação sem loader, agregação de métricas e CLI preflight/append/verify implementados; TRAIN-REAL continua bloqueado.
 - 2026-12-12: preflight repetido com manifest incompleto retornou `BLOCKED`, `eligible=false`, `training_started=false`, exit 3; 8 testes PG-15 e suíte de 190 testes (1 skip) passaram.
+- 2026-12-13: `.venv` confirmou framework Gymnasium, sem Torch/SB3; dois schemas JSON parseados. Preflight em manifest mínimo permaneceu BLOCKED, sem iniciar treino. 8 testes PG-15 e suíte 343/1 skip passaram; registry/model registry sem mudança. Run privado `run-pg15-followup-20261213`.
 
 ## Execução e aceite
 

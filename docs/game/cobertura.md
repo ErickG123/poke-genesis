@@ -99,7 +99,7 @@ PG-14 foi finalizada como PARTIAL: o checker e o rollout random usam apenas `Syn
 
 ## PG-15 — treinamento e modelos
 
-PG-15 está PARTIAL. Não existem datasets/episódios reais aprovados, modelos ou checkpoints. O preflight executado retornou BLOCKED; nenhum treino foi iniciado e não há métricas de modelo. Fixtures de registro não aumentam cobertura de jogo. Consulte [SPEC-0015](../specifications/SPEC-0015-registro-modelos-treinamento.md), [ADR-0014](../adr/ADR-0014-registro-treino-fail-closed.md), [model card template](../models/PG-15-model-card-template.md) e [manifest/metrics](../training/PG-15-manifest-and-metrics.md).
+PG-15 está PARTIAL. Não existem datasets/episódios reais aprovados, modelos ou checkpoints. O preflight revalidado em 2026-12-13 retornou BLOCKED; Torch/SB3 continuam ausentes, nenhum treino foi iniciado e não há métricas de modelo. Fixtures de registro não aumentam cobertura de jogo. Consulte [SPEC-0015](../specifications/SPEC-0015-registro-modelos-treinamento.md), [ADR-0014](../adr/ADR-0014-registro-treino-fail-closed.md), [model card template](../models/PG-15-model-card-template.md), [manifest/metrics](../training/PG-15-manifest-and-metrics.md) e [relatório](../reports/PG-15-report.md).
 
 ## PG-16 — demonstrações e curriculum
 

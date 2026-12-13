@@ -45,3 +45,9 @@ Antes/depois: zero episódios de treino/eval, zero modelos/checkpoints e `agent_
 ## Retomada
 
 Validar um checkpoint/tarefa visual FireRed e dados licenciados/privados; aprovar reward protocol; fixar versões/lock de Torch e SB3 em `.venv`; decidir modelo compatível com RGB8/ação discreta; executar orçamento pequeno explicitamente limitado com ≥3 seeds e log por passo; salvar optimizer/RNG/buffer quando biblioteca permitir; testar avaliação independente e resume com hash. Antes disso, treino não tem base científica e permanece bloqueado.
+
+## Revalidação de elegibilidade — 2026-12-13
+
+Após PG-14, o `.venv` local confirmou Gymnasium 1.4.0, mas PyTorch e Stable-Baselines3 continuam ausentes. Os schemas `training-run-manifest` e `model-card` foram parseados como JSON. O CLI `preflight` recebeu manifesto mínimo privado `run-pg15-followup-20261213` e retornou `BLOCKED`, `eligible=false`, `training_started=false`, exit 3 esperado. Blockers observados: modo/campo VISION_ONLY de treino não declarado, reward aprovada, hashes de código/config, orçamento finito, framework travado/verificado, inventário de hardware, dataset real aprovado, ambiente real validado, tarefa visual verificada e três seeds distintas. Não instalei framework de treino, não iniciei treino e não produzi modelo.
+
+No `.venv` Python 3.12.3: `python -m unittest tests.test_pg15_model_registry -v` passou 8/8 (0,029 s); `python scripts/pg.py test` passou 343 testes, 1 skip (10,912 s); Ruff focado e `compileall` passaram. O preflight levou 0,120 s e schemas/dependências 0,098 s. Todos os logs/metadados estão em `.local/runs/run-pg15-followup-20261213/validation.json` e `environment-schema-check.json`. São validações de contratos; não representam treino. PG-15 continua PARTIAL, `TRAIN-REAL` BLOCKED.

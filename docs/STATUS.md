@@ -31,7 +31,7 @@ PG-08 e PG-10 a PG-29 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 PARTIAL, PG-06 PASS | `docs/reports/PG-12-report.md`; 7 testes PG-12 + suíte 336 testes/2 skips; nenhuma jornada, GAME-01 BLOCKED |
 | PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | `docs/reports/PG-13-report.md`; 7 testes sintéticos + schemas JSON; suíte workspace 336/2 skips; batalha real BLOCKED |
 | PG-14 Ambientes Gymnasium e agentes baseline | PARTIAL | PG-02, PG-04, PG-06 PASS, PG-10 PARTIAL | `docs/reports/PG-14-report.md`; `.venv` Gymnasium 1.4.0, 8 focados + suíte 343/1 skip; ID de baseline agora único; GAME-01 BLOCKED |
-| PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 PARTIAL | `docs/reports/PG-15-report.md`; 190 testes/1 skip; preflight BLOCKED, treino real não executado |
+| PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 PARTIAL | `docs/reports/PG-15-report.md`; 8 focados + suíte 343/1 skip; preflight BLOCKED, Torch/SB3 ausentes, sem treino |
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | `docs/reports/PG-16-report.md`; 190 testes/1 skip; sem demonstração elegível, BC real BLOCKED |
 | PG-17 Multiverso e experimentação contrafactual | PARTIAL | PG-03, PG-04, PG-06 PASS | 14 testes focados e suíte workspace 190 passou/1 skip; movimento real BLOCKED; `docs/reports/PG-17-report.md` |
 | PG-18 Memória científica e grafo de conhecimento | PARTIAL | PG-04/06/09 PASS; PG-13 PARTIAL | 11 testes focados; suíte workspace 190 passou/1 skip; integridade real PASS (7 nós/7 arestas); observação real de título, hipótese/experimento/regra inconclusivos; `docs/reports/PG-18-report.md` |
@@ -68,7 +68,7 @@ PG-08 e PG-10 a PG-29 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 (PARTIAL), PG-06 PASS | `docs/reports/PG-12-report.md`; contratos sintéticos, 7 focados + 336/2 skips, sem mapa observado real |
 | PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | SPEC-0013/ADR-0012; 7 focados + suíte 336/2 skips; sem trace/entidades reais |
 | PG-14 Ambientes Gymnasium e agentes baseline | PARTIAL | PG-02, PG-04, PG-06 PASS, PG-10 PARTIAL | SPEC-0014/ADR-0013; 8 focados + suíte 343/1 skip, checker sintético; tarefas reais pendentes |
-| PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 (PARTIAL) | SPEC-0015/ADR-0014; 190 testes/1 skip, preflight BLOCKED, treino/eval real bloqueados |
+| PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 (PARTIAL) | SPEC-0015/ADR-0014; 8 focados + suíte 343/1 skip, preflight BLOCKED, treino/eval real bloqueados |
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | SPEC-0016/ADR-0015; 190 testes/1 skip; sem RGB demos ou treino BC |
 | PG-17 Multiverso e experimentação contrafactual | PARTIAL | PG-03, PG-04, PG-06 PASS | SPEC-0017/ADR-0016; 190 testes/1 skip; snapshot store, branches LAB, A/B/no-op sintéticos; movimento real BLOCKED |
 | PG-18 Memória científica e grafo de conhecimento | PARTIAL | PG-04, PG-06, PG-09 PASS, PG-13 PARTIAL | SPEC-0018/ADR-0017; suíte 190/1 skip, captura real de título e cadeia inconclusiva; PG-13 e validação de gameplay pendentes; relatório PG-18 |
