@@ -28,7 +28,23 @@ jobs:
       - name: Lint Python
         run: ruff check python scripts tests
       - name: Run Python contracts and fixtures
-        run: python scripts/pg.py test
+        shell: pwsh
+        run: |
+          $testOutput = & python scripts/pg.py test 2>&1
+          $testExitCode = $LASTEXITCODE
+          $testOutput | Out-Host
+          if ($testExitCode -ne 0) {
+            $failures = @($testOutput | ForEach-Object { "$($_)" } | Where-Object { $_ -match '^(FAIL|ERROR): ' } | Select-Object -First 20)
+            if ($failures.Count -eq 0) {
+              Write-Output "::error title=Python test diagnostic::Python suite failed with exit code $testExitCode; no FAIL or ERROR case name was captured."
+            }
+            foreach ($line in $failures) {
+              $safeLine = $line -replace [regex]::Escape($env:GITHUB_WORKSPACE), '<workspace>'
+              $safeLine = $safeLine.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error title=Python test failure::$safeLine"
+            }
+            exit $testExitCode
+          }
       - name: Audit tracked paths and private-data ignore rules
         run: python scripts/pg31_audit.py
 
@@ -45,7 +61,25 @@ jobs:
           node-version: "24.18.0"
           cache: npm
           cache-dependency-path: apps/desktop/package-lock.json
-      - run: npm ci
+      - name: Install npm dependencies
+        shell: pwsh
+        run: |
+          $installOutput = & npm ci 2>&1
+          $installExitCode = $LASTEXITCODE
+          $installOutput | Out-Host
+          if ($installExitCode -ne 0) {
+            $diagnostics = @($installOutput | ForEach-Object { "$($_)" } | Where-Object { $_ -match '^npm error ' } | Select-Object -Last 5)
+            if ($diagnostics.Count -eq 0) {
+              Write-Output "::error title=npm ci diagnostic::npm ci failed with exit code $installExitCode; npm emitted no recognized diagnostic line."
+            }
+            foreach ($line in $diagnostics) {
+              $safeLine = $line -replace [regex]::Escape($env:GITHUB_WORKSPACE), '<workspace>'
+              $safeLine = [regex]::Replace($safeLine, '(?i)https?://\S+', '<url>')
+              $safeLine = $safeLine.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error title=npm ci diagnostic::$safeLine"
+            }
+            exit $installExitCode
+          }
       - name: Audit locked npm dependencies
         run: npm audit --audit-level=moderate
       - run: npm run format:check
@@ -75,7 +109,23 @@ jobs:
       - name: Test standalone logging crate
         run: cargo test --manifest-path crates/pg-logging/Cargo.toml --locked
       - name: Build Windows desktop executable without bundling
+        shell: pwsh
         run: |
           node --version
-          npm ci --prefix apps/desktop
+          $installOutput = & npm ci --prefix apps/desktop 2>&1
+          $installExitCode = $LASTEXITCODE
+          $installOutput | Out-Host
+          if ($installExitCode -ne 0) {
+            $diagnostics = @($installOutput | ForEach-Object { "$($_)" } | Where-Object { $_ -match '^npm error ' } | Select-Object -Last 5)
+            if ($diagnostics.Count -eq 0) {
+              Write-Output "::error title=npm ci diagnostic::npm ci failed with exit code $installExitCode; npm emitted no recognized diagnostic line."
+            }
+            foreach ($line in $diagnostics) {
+              $safeLine = $line -replace [regex]::Escape($env:GITHUB_WORKSPACE), '<workspace>'
+              $safeLine = [regex]::Replace($safeLine, '(?i)https?://\S+', '<url>')
+              $safeLine = $safeLine.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error title=npm ci diagnostic::$safeLine"
+            }
+            exit $installExitCode
+          }
           npm run tauri:build --prefix apps/desktop

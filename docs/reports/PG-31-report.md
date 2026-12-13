@@ -55,7 +55,7 @@ O inventário npm e metadata Cargo consultam registries para advisories/pacotes 
 | AUD-01 árvore e história sem artefatos privados | PARTIAL | zero path privado, mas conteúdo histórico não foi submetido a scanner de segredos |
 | AUD-02 dependências/licenças/arquitetura | PARTIAL | npm audit PASS e SBOM gerado; 9 licenças ausentes, sem scanner advisory para Rust/Python |
 | BKP-01/BKP-02/BKP-03 contrato software | PASS (fixtures) | checksums/restore/fail-closed exercitados; sem restore real nem recuperação física |
-| CI-01 | PARTIAL | execução remota `49081821340`: jobs Python/desktop falharam e Rust ficou em execução; logs protegidos por autenticação. Reteste limpo local passou; correção do hash LF/CRLF segue para nova CI |
+| CI-01 | PARTIAL | execuções remotas `49081821340` e `49082829697`: jobs Python/desktop falharam; logs detalhados protegidos por autenticação. Hash LF/CRLF corrigido e a próxima execução tem anotações sanitizadas para diagnosticar causas específicas |
 | REL-01 | PASS como gate fail-closed | checklist não autoriza release com gates de gameplay/licença/versionamento em aberto |
 | DOC-01 | PASS | manual, guias, ADR/SPEC, cobertura, relatório e run card criados |
 
@@ -73,6 +73,6 @@ Cobertura observada antes/depois: permanece `0/unknown`. A fase não acessou emu
 
 ## Reteste da CI remota
 
-Após o push, a execução `49081821340` foi consultada pela API pública: Python e desktop falharam; Rust continuava `in_progress`. Os logs são visíveis apenas após login com permissão no repositório, e o download de job logs retornou 403. O comando local de CI Python em checkout real continuou passando. Uma extração sem `.git` inicialmente produziu falsos negativos nos probes de ignore e revelou a sensibilidade real do hash de lockfiles a CRLF/LF. A normalização portátil e um teste de regressão foram adicionados; a suíte local passou com 334 testes e 2 skips. `npm ci` foi repetido numa extração limpa com Node/npm idênticos e passou. O resultado remoto dessa correção permanece pendente.
+Após o push, a execução `49081821340` foi consultada pela API pública: Python e desktop falharam; Rust continuava `in_progress`. Os logs são visíveis apenas após login com permissão no repositório, e o download de job logs retornou 403. O comando local de CI Python em checkout real continuou passando. Uma extração sem `.git` inicialmente produziu falsos negativos nos probes de ignore e revelou a sensibilidade real do hash de lockfiles a CRLF/LF. A normalização portátil e um teste de regressão foram adicionados; a suíte local passou com 334 testes e 2 skips. `npm ci` foi repetido numa extração limpa com Node/npm idênticos e passou. A nova execução `49082829697` voltou a falhar nos mesmos passos, então `.github/workflows/ci.yml` foi ajustado para expor anotações sanitizadas de falhas específicas de teste e erros npm sem publicar logs completos. A causa permanece não confirmada até o workflow diagnóstico terminar.
 
 PG-31 termina **PARTIAL** com auditoria, CI, SBOM e backup de software exercitados em fixtures; produto e release permanecem bloqueados pelos gates acima. Nenhum resultado de gameplay, treino ou benchmark foi simulado.

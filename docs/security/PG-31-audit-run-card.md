@@ -27,7 +27,7 @@
 | `cargo build --locked --release` / `npm run tauri:build` | 0 / 0 | executável Windows sem bundle produzido; linker emitiu aviso stdout não fatal; nenhum installer foi criado |
 | `python scripts/pg31_sbom.py` (snapshot inicial) | 0 | CycloneDX 1.5, 948 componentes, 5 lockfiles, 9 licenças não declaradas; artefato SHA-256 `97064ebd8b6dc541868c2eb208422d1a6a508b27800638f33351c429cece26c2` |
 | `python scripts/pg31_audit.py` | 0 | 515 paths no índice staged, 729 ocorrências de paths na história pré-commit; 0 paths privados e 7/7 probes de ignore aprovados; não lê conteúdos |
-| `npm run docs:catalog` / `npm run docs:catalog:check` (`apps/desktop/`) | 0 / 0 | 179 documentos; novo SHA-256 `2a1ce9c5c3d3557a39f71e1b12fe05a6dc93ccade180c89aceaa5224b1cace47` |
+| `npm run docs:catalog` / `npm run docs:catalog:check` (`apps/desktop/`) | 0 / 0 | 179 documentos; snapshot regenerado e check posterior passou |
 | `python scripts/pg31_backup.py` API em testes unitários | 0 | backup → verificação → restore íntegro em workspace sintético temporário; não exercita dados privados atuais |
 
 O SBOM agrega 534 componentes npm, 407 Cargo e 7 Python. Duas crates locais e sete entradas Python não declaram licença nos metadados usados. Cargo metadata não estava disponível offline inicialmente e baixou oito crates fixados no lockfile; dados de jogo não foram enviados.
@@ -60,6 +60,8 @@ Reprodução sem `.git` em uma extração temporária de `git archive` identific
 | `python scripts/pg31_sbom.py` | 0 | 948 componentes, 5 lockfiles, 9 licenças ausentes; novo snapshot SHA-256 `c638ec8731716829a367f79516eb72de6133b0d834dc6a1fa52ff1e792bffa1f` |
 
 O snapshot foi regenerado após a correção. A repetição remota do workflow no commit de correção é necessária para confirmar a hipótese de CRLF e reavaliar o erro de rede em `npm ci`.
+
+Como o reteste do commit `74e87b8` voltou a falhar nos mesmos passos e os logs continuam sem detalhe acessível pela API pública, o workflow agora emite anotações sanitizadas com nomes de casos Python `FAIL/ERROR` e códigos/diagnósticos `npm error`; workspace e URLs são removidos das anotações. As saídas completas não são enviadas como artefato. Este é um mecanismo de diagnóstico; a causa remota ainda não está confirmada.
 
 ## Artefatos e limites
 
