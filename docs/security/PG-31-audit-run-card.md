@@ -96,11 +96,21 @@ Naquele momento, o workflow remoto para o commit de correção ainda não havia 
 
 ## Reteste de CI Windows — run `49085890717`
 
-O CI confirmou que `npm ci`, `npm audit` e a instalação Python avançaram. O job Python falhou somente em `test_symlink_inside_source_is_rejected`: o mock comparava `Path` por igualdade lexical, incompatível com aliases 8.3 do runner; o teste agora compara os caminhos resolvidos. O desktop falhou em `npm run format:check`, sem que o workflow antigo expusesse o arquivo. Repeti localmente o comando equivalente em worktree Windows com arquivos LF e o mesmo Prettier instalado, com exit 0. O próximo workflow enumera via annotation os arquivos reportados por `prettier --list-different` se ocorrer nova falha. Testes focados de backup passaram 12/12 depois do ajuste; novo CI remoto ainda pendente. Os jobs Rust estavam em andamento na última consulta e seu resultado ainda não foi usado para conclusão.
+O CI confirmou que `npm ci`, `npm audit` e a instalação Python avançaram. O job Python falhou em `test_symlink_inside_source_is_rejected`: o mock comparava `Path` por igualdade lexical, incompatível com aliases 8.3 do runner; o teste agora compara os caminhos resolvidos. O desktop falhou em `npm run format:check`, sem que o workflow antigo expusesse o arquivo. Repeti localmente o comando equivalente em worktree Windows com arquivos LF e o mesmo Prettier instalado, com exit 0. O job Rust passou fmt/clippy/testes, mas falhou no build do Tauri Windows; a saída detalhada não foi exposta. Os novos steps publicam arquivos Prettier divergentes e diagnósticos sanitizados de erro do build Tauri. Testes focados de backup passaram 12/12 depois do ajuste; novo CI remoto ainda pendente.
+
+## Varredura local do histórico Git — 2026-12-13
+
+| Comando / ação | Exit | Resultado |
+|---|---:|---|
+| `go run github.com/zricethezav/gitleaks/v8@v8.30.0 --version` com `GOMODCACHE` e `GOCACHE` temporários | 0 | dependências/cache isolados em `%TEMP%`; sem instalação global |
+| fixture Git sintética com token descartável conhecido | 1 esperado | 1 finding, provando detecção; nenhum valor sintético foi registrado na evidência |
+| `gitleaks git --redact=100 --report-format json --report-path <.local> --log-opts=--all <repo>` | 0 | 56 commits, ~4.470.804 bytes de patches, 1,4 s de scan, zero findings |
+
+Metadados verificáveis: [`PG-31-gitleaks-scan.json`](PG-31-gitleaks-scan.json). O relatório bruto redacted permanece privado em `.local/runs/run-pg31-gitleaks-history-a768786/`; seu SHA-256 é `37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570` e contém zero findings. A CI foi atualizada para repetir a varredura com versão fixada. Gitleaks inspeciona patches Git e padrões conhecidos; não varreu `.local`, arquivos untracked nem bytes de assets binários, e não substitui revisão humana.
 
 ## Artefatos e limites
 
 - SBOM versionado: [`sbom-local.cdx.json`](sbom-local.cdx.json), vinculado pelos hashes dos cinco lockfiles.
 - Diagnóstico Ruff inicial e pós-correção: `.local/runs/run-pg31-audit-20261213/ruff-initial.json` e `ruff-after-auto.json` (privados/ignorados pelo Git).
 - O runner unittest usa diretórios sintéticos temporários removidos ao terminar; não existe backup de usuário persistido.
-- Secret scanner, cargo-audit, pip-audit, licença própria, installer, restore de dados reais e release continuam pendentes.
+- Gitleaks local passou; CI remota após a inclusão do scanner ainda pendente. `cargo-audit`, `pip-audit`, licença própria, installer, restore de dados reais e release continuam pendentes.

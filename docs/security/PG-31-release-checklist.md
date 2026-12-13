@@ -5,10 +5,10 @@ Esta lista governa um candidato de distribuição; publicação/tag/installer n�
 | Gate | Estado nesta auditoria | Evidência / lacuna |
 |---|---|---|
 | Fases aplicáveis com critérios completos | BLOCKED | PG-08, PG-10 a PG-30 têm status PARTIAL; benchmarks reais e coverage de gameplay não existem |
-| Árvore/histórico sem ROM, save, BIOS, dump, segredo ou artefato privado | PARTIAL | nenhum path proibido foi encontrado no Git rastreado/histórico inspecionado; manter verificação no CI; revisão independente pendente |
+| Árvore/histórico sem ROM, save, BIOS, dump, segredo ou artefato privado | PARTIAL | auditor de paths e Gitleaks v8.30.0 não encontraram violações/leaks nos 56 commits e refs locais; varredura cobre regras detectáveis, não substitui revisão independente |
 | Auditoria de dependências npm | PASS na data do relatório | `npm audit`; zero vulnerabilidades após atualizar `typescript-eslint` e lockfile |
 | SBOM e licenças | PARTIAL | SBOM CycloneDX local; duas crates internas sem licença declarada e metadados de licença Python incompletos |
-| Varredura de segredos em conteúdo Git | BLOCKED | Gitleaks/secret scanner não instalado; auditoria PG-31 verificou paths e ignore rules, não procura credenciais em bytes do histórico |
+| Varredura de segredos em conteúdo Git | PASS (Gitleaks local) | Gitleaks v8.30.0 passou fixture sintético positivo e não encontrou leaks em 56 commits/refs no checkout local; CI passa a repetir a varredura |
 | Suite de testes Python, UI e Rust | PASS no checkout local | Python 333/2 skips, UI 12, Chromium E2E 6, Rust logging 2; veja run card PG-31 |
 | Build Windows/installer offline, permissões e desinstalação preservando `.local/` | BLOCKED | somente build sem bundle foi projetado; verificar build real e instalador antes de distribuir |
 | Backup e restore | PARTIAL | round-trip sintético em diretório temporário; sem restore de dados reais, criptografia ou recuperação de desastre |

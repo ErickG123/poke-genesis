@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "status": "PASS",
+  "tool": "Gitleaks",
+  "tool_version": "v8.30.0",
+  "tool_version_source": "github.com/zricethezav/gitleaks/v8@v8.30.0",
+  "runtime": "Go go1.26.5 windows/amd64",
+  "scanned_commit": "a76878634aa66c60c938f00971101d476aa5c660",
+  "scope": "all locally available git refs via --log-opts=--all; Git patch history only",
+  "commit_count": 56,
+  "patch_bytes_approx": 4470804,
+  "scan_duration_seconds": 1.4,
+  "redaction_percent": 100,
+  "finding_count": 0,
+  "synthetic_positive_fixture": {
+    "status": "PASS",
+    "finding_count": 1,
+    "exit_code": 1,
+    "secret_value_recorded": false
+  },
+  "redacted_report": {
+    "path": ".local/runs/run-pg31-gitleaks-history-a768786/gitleaks-redacted.json",
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "byte_count": 3
+  },
+  "limitations": [
+    "The detector covers known patterns and does not guarantee absolute absence of secrets.",
+    "The scan covered Git patch history reachable from local refs, not untracked files, .local data, or binary assets.",
+    "No independent human review was performed."
+  ]
+}
