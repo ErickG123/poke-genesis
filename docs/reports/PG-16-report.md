@@ -4,7 +4,7 @@
 - **ADR:** [ADR-0015](../adr/ADR-0015-demonstracoes-separadas-e-gates.md)
 - **Status:** **PARTIAL**. Registry, contracts, grouped split, curriculum gate, skill contract e baseline BC in-memory implementados. Demonstração real, pixels emparelhados, treino BC e avaliação em estado novo permanecem BLOCKED.
 - **Data:** 2026-12-12.
-- **Base:** PG-15 1f3f2da, main sincronizada antes da implementação.
+- **Base da implementação:** PG-15 `1f3f2da`. **Base da revalidação:** commit PG-15 `96733dd`, `main` sincronizada.
 - **Run final:** run-pg16-validation-final-20261212; evidências privadas em .local/runs/run-pg16-validation-final-20261212/.
 
 ## Diagnóstico e dependências
@@ -37,6 +37,8 @@ PG-03 PASS tem sessões manual/agent/replay, eventos de ação, duração, frame
 | git diff --cached --check | exit 0 na revisão staged; repetido após este relatório e restage |
 
 Os artefatos completos, comandos, timestamps/duração, exit codes e logs por comando ficam no validation-run.json privado do run final. A primeira invocação de Ruff por caminho local incorreto falhou no PowerShell; foi corrigida usando Ruff 0.16.0 via PATH. A primeira consolidação do run também falhou depois dos comandos por import incorreto de importlib.util; o script e logs dessa tentativa foram preservados em attempt-1/, e o runner corrigido repetiu todas as validações com sucesso.
+
+Revalidação em 2026-12-12: `.venv` Python 3.12.3/Ruff 0.16.0; 9 testes focados e 190 testes workspace (1 skip) passaram; Ruff e `compileall` passaram. A CLI `split` executada em registry privado vazio retornou `BLOCKED`, zero grupos e exit 3 como esperado. Manifest e logs em `.local/runs/run-pg16-revalidation-20261212/validation-run.json`.
 
 ## Critérios
 

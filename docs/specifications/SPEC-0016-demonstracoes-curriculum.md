@@ -38,3 +38,4 @@ Contrato e fixture não equivalem a demonstração ou treinamento real. Uma sess
 
 - 2026-12-12: diagnóstico de PG-03/14/15, ambientes e dados. Plano de implementação contract-first aprovado antes de editar código; sem leitura da ROM/save.
 - 2026-12-12: importer privado de sessões, splits agrupados, evaluator de promoção, skill validator, schemas, CLI e baseline nearest-neighbor BC implementados; execução BC inelegível sem pixels RGB vinculados e dados reais aprovados; nenhum dado real usado.
+- 2026-12-12: revalidação `.venv` Python 3.12.3: 9 testes PG-16 e suíte de 190 testes (1 skip) passaram; split sem demonstrações elegíveis retornou BLOCKED/exit 3.
