@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:3139c6f1-f3f8-546e-a33a-f080dad2bca1",
+  "serialNumber": "urn:uuid:82f39d60-c021-5a73-9271-1677d2035fa7",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-13T08:13:57Z",
+    "timestamp": "2026-12-13T08:53:07Z",
     "tools": {
       "components": [
         {
@@ -38,7 +38,7 @@
       },
       {
         "name": "pokegenesis:lock-sha256:requirements-pg14.lock",
-        "value": "9e8aef271d80e1e207bc7234668b7ade405c58cc3d4e7b742f2ba3f6d500d91e"
+        "value": "c3ff88b9a8469cfccfcaa6f75e2c0cdc22f02a2440cec165622501d80620ad84"
       }
     ]
   },
@@ -22171,8 +22171,8 @@
     {
       "type": "library",
       "name": "pip",
-      "version": "24.0",
-      "purl": "pkg:pypi/pip@24.0",
+      "version": "26.3.1",
+      "purl": "pkg:pypi/pip@26.3.1",
       "scope": "required",
       "properties": [
         {

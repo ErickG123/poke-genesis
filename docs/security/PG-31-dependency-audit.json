@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run-pg31-dependency-audit-20261213",
+  "date": "2026-12-13",
+  "scope": "locked Python requirements, isolated Python environment, and locked Rust dependency graphs; advisory data fetched from public registries/databases",
+  "python": {
+    "tool": "pip-audit",
+    "version": "2.10.1",
+    "initial": {
+      "pip_pin": "24.0",
+      "finding_rows": 12,
+      "unique_advisory_ids": [
+        "PYSEC-2026-1795",
+        "PYSEC-2026-1796",
+        "PYSEC-2026-196",
+        "PYSEC-2026-2875",
+        "PYSEC-2026-2876",
+        "PYSEC-2026-3721"
+      ],
+      "report_private_path": ".local/runs/run-pg31-dependency-audit-20261213/pip-audit.json",
+      "report_sha256": "2D65E00B4AB19D41735506E17801F4E273216C00E54AB1A15AFDE48D53D8116D"
+    },
+    "remediation": "requirements-pg14.lock pip pin updated from 24.0 to 26.3.1",
+    "after": {
+      "requirements_locks": "requirements-pg09.lock and requirements-pg14.lock",
+      "finding_count": 0,
+      "exit_code": 0,
+      "private_report_path": ".local/runs/run-pg31-dependency-audit-20261213/pip-audit-after-pip-26.3.1.json",
+      "report_sha256": "B771283CB297C9F3DF8B635A1F711D084F11DCEDA18CA6CAF95604670AE784E4"
+    },
+    "isolated_environment": {
+      "site_packages_count": 35,
+      "finding_count": 0,
+      "exit_code": 0,
+      "private_report_path": ".local/runs/run-pg31-dependency-audit-20261213/pip-audit-environment-after-pip-26.3.1.json",
+      "report_sha256": "D115233CC0E3DFB3F93B93AA2E3722F5BAC4CE1B302FD429D13477F579AADCBD"
+    }
+  },
+  "rust": {
+    "tool": "cargo-audit",
+    "version": "0.23.0",
+    "advisory_database_updated": "2026-12-11T05:57:40-03:00",
+    "tauri_lock": {
+      "path": "apps/desktop/src-tauri/Cargo.lock",
+      "package_count": 407,
+      "vulnerability_count": 0,
+      "warning_ids": ["RUSTSEC-2026-0543"],
+      "warning_summary": "chrono 0.4.46 is unmaintained in the lockfile; cargo tree normal and target-all dependency queries showed no active dependency edge",
+      "report_private_path": ".local/runs/run-pg31-dependency-audit-20261213/cargo-audit-tauri.json",
+      "report_sha256": "589C724C40FCC91E1C2C0ADE73210A1B68B213122A454365C04825B3C3B47F1C"
+    },
+    "logging_lock": {
+      "path": "crates/pg-logging/Cargo.lock",
+      "package_count": 1,
+      "vulnerability_count": 0,
+      "warning_count": 0,
+      "report_private_path": ".local/runs/run-pg31-dependency-audit-20261213/cargo-audit-pg-logging.json",
+      "report_sha256": "4EC52FDA829B9524CD4F82CEB6E7DDC8F74096EF29D70A68FEC411EF3FD45EDA"
+    }
+  },
+  "limitations": [
+    "Findings reflect the advisory database snapshot and lockfile contents at scan time.",
+    "The Rust unmaintained-package warning remains open; zero known vulnerabilities is not a license or maintenance guarantee.",
+    "The newly added GitHub Actions audit steps have not yet run remotely.",
+    "Reports are stored privately under .local and are not committed; hashes provide local integrity references only."
+  ]
+}

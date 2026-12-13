@@ -1,7 +1,7 @@
 # Run card PG-31 — auditoria local e backup sintético
 
 - **Run ID:** `run-pg31-audit-20261213`.
-- **Data:** 2026-12-13; consolidação inicial às 07:25 UTC, reteste de portabilidade depois do primeiro push.
+- **Data:** 2026-12-13; consolidação inicial às 07:25 UTC, depois retestes de portabilidade, CI e dependências.
 - **Checkout base:** `0ff7dd2ae0be26409ad2a9695f22ecf771288962` (PG-30); alterações PG-31 ainda não commitadas no preflight.
 - **Ambiente:** Windows 11, Python 3.12.3, Node 24.18.0/npm 11.5.2, Ruff 0.16.0, Rust/Cargo 1.98.1, Chromium/Playwright local.
 - **Dados do jogo:** ROM/save não lidos, copiados, abertos, empacotados ou enviados. Testes de backup usaram fixtures `synthetic` em diretório temporário e o runner limpou a fixture temporária de teste.
@@ -91,6 +91,13 @@ As anotações sanitizadas mostraram os detalhes que faltavam:
 | `npm run format:check`, lint, Vitest e build | 0 | formatação/lint passaram, 12 testes e build Angular passaram |
 | `npm run test:e2e` | 0 | 6/6 testes Chromium passaram em 10,2 s |
 | `python scripts/pg31_sbom.py` | 0 | CycloneDX 1.5, 951 componentes, 5 lockfiles, 9 licenças ausentes; SHA-256 `335544b15e8df605fd70a33ffbd78a6c5c84cc5c9186c1f978e535eba40e174b` |
+| `pip-audit` 2.10.1: locks + ambiente isolado | 0 após correção | 12 linhas/6 IDs em pip 24.0; atualização para 26.3.1; zero findings na nova análise dos locks e dos 35 pacotes da venv |
+| `cargo-audit` 0.23.0: dois Cargo locks | 0 | 0 vulnerabilidades; alerta `RUSTSEC-2026-0543` de manutenção no lock Tauri; relatório/hash em `PG-31-dependency-audit.json` |
+| `python scripts/pg31_sbom.py` após atualização do pin pip | 0 | 951 componentes, 5 lockfiles, 9 licenças ausentes; SHA-256 `7d5ac828779c1d412e73bc206d261b1e759f609388c99d0b5871132baf55cd7e` |
+| `python scripts/pg31_audit.py` no índice candidato | 0 | 519 paths staged, 826 ocorrências históricas até o commit pai, 0 paths privados, 7/7 probes; `contents_read=false` |
+| Reteste completo `python scripts/pg.py test` em venv temporária atualizada | 0 | 341 testes, 1 skip, 17,759 s |
+| Prettier CRLF após `endOfLine:auto` | 0 | CLI Prettier do app, worktree temporária com CRLF; todos os alvos passaram |
+| Parse YAML workflow / `git diff --check` | 0 | ambos passaram localmente |
 
 Naquele momento, o workflow remoto para o commit de correção ainda não havia sido observado. O estado PG-31/CI permaneceu PARTIAL até o reteste remoto; a suíte local não substitui a execução no runner GitHub.
 
@@ -113,4 +120,10 @@ Metadados verificáveis: [`PG-31-gitleaks-scan.json`](PG-31-gitleaks-scan.json).
 - SBOM versionado: [`sbom-local.cdx.json`](sbom-local.cdx.json), vinculado pelos hashes dos cinco lockfiles.
 - Diagnóstico Ruff inicial e pós-correção: `.local/runs/run-pg31-audit-20261213/ruff-initial.json` e `ruff-after-auto.json` (privados/ignorados pelo Git).
 - O runner unittest usa diretórios sintéticos temporários removidos ao terminar; não existe backup de usuário persistido.
-- Gitleaks local passou; CI remota após a inclusão do scanner ainda pendente. `cargo-audit`, `pip-audit`, licença própria, installer, restore de dados reais e release continuam pendentes.
+- Gitleaks local e job Python remoto passaram; novo CI com scanners de dependências está pendente. Licença própria, installer, restore de dados reais e release continuam pendentes. `cargo-audit` também registrou warning de crate não mantida.
+
+## Atualização remota e advisories — 2026-12-13
+
+O run GitHub Actions `49087381956` (commit `0be0868`) aprovou o job Python incluindo Gitleaks. Desktop falhou em Prettier para 49 arquivos porque o checkout Windows foi convertido a CRLF; isso foi reproduzido em worktree própria e corrigido com `endOfLine:auto`, com `format:check` passando tanto no checkout principal quanto na worktree CRLF. Rust falhou no build Tauri e o log antigo não expôs diagnóstico; o workflow local foi alterado para emitir erros sanitizados e tail limitado no próximo run. Portanto, o CI remoto segue PARTIAL.
+
+`pip-audit` e `cargo-audit` foram executados localmente em ambientes temporários, sem instalação global. A evidência estruturada [`PG-31-dependency-audit.json`](PG-31-dependency-audit.json) registra versões, contagens, advisory, paths privados e SHA-256. Os scanners agora estão no workflow, mas não há resultado remoto pós-alteração. A atualização de `requirements-pg14.lock` foi seguida de regeneração do SBOM; o hash verificado é `7d5ac828779c1d412e73bc206d261b1e759f609388c99d0b5871132baf55cd7e`.
