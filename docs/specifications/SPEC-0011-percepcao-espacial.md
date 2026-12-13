@@ -46,6 +46,7 @@ Frames RGB precisam ficar privados. MAE/patch hash varia com câmera, animação
 - 2026-12-12: dependências parciais e ausência de frames reais anotados registrados antes de implementar; baseline stdlib local selecionado sem instalar OpenCV.
 - 2026-12-12: estimador de grid, camera shift, tracking, occupancy unknown, hipóteses, eventos, avaliador, schema e CLI implementados. Smoke é sintético; as ambiguidades permaneceram unknown e foram preservadas.
 - 2026-12-12: revisão de status alinhou as dependências a PG-09 PASS e PG-10 PARTIAL; suíte validada novamente com `PYTHONPATH=scripts`.
+- 2026-12-13: dois frames reais privados PG-09, ambos tela de título e split train da mesma sessão, foram usados apenas para diagnóstico da CLI. Grid retornou `unknown/ambiguous_grid_alignment`; translation `dx=0,dy=0` permaneceu candidato de imagem, não movimento. Sem labels/gameplay/holdout; GAME-01 permanece BLOCKED. Run card `../spatial/PG-11-title-frame-diagnostic-run.md`.
 
 ## Aceite observado
 

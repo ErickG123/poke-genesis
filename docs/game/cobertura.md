@@ -83,7 +83,7 @@ O estudo de configuração OCR PG-10 processou os mesmos dois frames de título 
 
 ## PG-11 — mapas, tiles e tracking observado
 
-Nenhuma captura FireRed nem bbox/track humano foi importado. ``observed=0/unknown``; as fixtures de grid e translação são synthetic e não incrementam coverage. Occupancy guarda appearance desconhecida; não há terreno walkable/blocked, NPC, porta, item, warp ou colisão confirmada. Consulte [SPEC-0011](../specifications/SPEC-0011-percepcao-espacial.md), [tiles](../spatial/PG-11-tiles-observed.md) e [relatório](../reports/PG-11-report.md).
+Dois frames privados reais da tela de título foram executados como diagnóstico do baseline; não representam área jogável nem foram importados como rótulos espaciais. O grid retornou unknown por ambiguidade e a translação zero não demonstra câmera/avatar. Nenhuma bbox/track humana ou sequência de gameplay; ``observed=0/unknown``. Occupancy guarda appearance desconhecida; não há terreno walkable/blocked, NPC, porta, item, warp ou colisão confirmada. Consulte [SPEC-0011](../specifications/SPEC-0011-percepcao-espacial.md), [tiles](../spatial/PG-11-tiles-observed.md), [run card](../spatial/PG-11-title-frame-diagnostic-run.md) e [relatório](../reports/PG-11-report.md).
 
 ## PG-12 — atlas observado e navegação
 

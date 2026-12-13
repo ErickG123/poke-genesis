@@ -27,7 +27,7 @@ PG-08 e PG-10 a PG-29 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | `docs/reports/PG-08-report.md`; contrato sintético PASS; avaliação real BLOCKED, zero perfis de produção |
 | PG-09 Pipeline visual e dataset studio | PASS | PG-02, PG-04, PG-06 | `docs/reports/PG-09-report.md`; 184 testes workspace (2 skips); 2 capturas reais privadas e OpenCV headless com paridade RGB/zoom/crop |
 | PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; quatro frames reais de diálogo em duas sessões processados por Tesseract `por`, erros observados; sem labels/métricas ou navegação de menu verificada |
-| PG-11 Percepção de mapa e objetos | PARTIAL | PG-09 PASS, PG-10 PARTIAL | `docs/reports/PG-11-report.md`; grid/tracking sintéticos, 190 testes workspace (1 skip); GAME-01 BLOCKED |
+| PG-11 Percepção de mapa e objetos | PARTIAL | PG-09 PASS, PG-10 PARTIAL | `docs/reports/PG-11-report.md`; diagnóstico em 2 frames reais title: grid ambiguous/unknown e delta zero candidate; sem gameplay/labels; GAME-01 BLOCKED |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 PARTIAL, PG-06 PASS | `docs/reports/PG-12-report.md`; 190 testes/1 skip; exploração real BLOCKED |
 | PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | `docs/reports/PG-13-report.md`; sete testes sintéticos e suíte atual de 190/1 skip; batalha real BLOCKED |
 | PG-14 Ambientes Gymnasium e agentes baseline | PARTIAL | PG-02, PG-04, PG-06 PASS, PG-10 PARTIAL | `docs/reports/PG-14-report.md`; 190 testes/1 skip, Gym checker e baseline sintéticos; GAME-01 BLOCKED |
