@@ -9,7 +9,7 @@ Este é o índice inicial de cobertura, não um mapa do jogo. O catálogo comple
 | agent_knowledge | 7 nós PG-18 (10 versões) | unknown | PARTIAL; apenas observação de tela título e cadeia de revisão inconclusiva |
 | oracle_eval | 0 | unknown | NOT_MAPPED |
 
-PG-20 não altera namespaces de cobertura. O cientista possui apenas infraestrutura local de state machine; não realizou sessão de jogo, avaliação cega ou benchmark com orçamento pareado. Consulte o [relatório PG-20](../reports/PG-20-report.md) e o [run card](../scientist/PG-20-run-card.md).
+PG-20 executou sessões VISION_ONLY privadas por BranchManager. Além do ciclo UP/DOWN/no-op, uma comparação real fixed-UP vs seeded-random vs no-op usou três branches e 16 frames por braço a partir de uma única âncora. O braço random produziu hash de pixels distinto do braço UP e do controle; isso não é métrica de desempenho, evento rotulado ou descoberta causal. Não houve avaliação cega, réplica independente ou anotação visual independente; denominadores continuam `unknown` e nenhuma regra foi promovida a `observed`. Uma tentativa intermediária cujo validador rejeitou a agregação do no-op foi preservada como falha de integração. Consulte o [relatório PG-20](../reports/PG-20-report.md), [benchmark inicial](../scientist/PG-20-initial-benchmark.md) e [run card](../scientist/PG-20-run-card.md).
 
 PG-21 não adicionou mapa, terreno, colisão, warp ou encontro: `observed` continua 0/unknown. Planejador de campanha e teste de manifests não são observações FireRed. Veja [mapa PG-21](../campaigns/PG-21-map-observations.md), [manifest](../campaigns/PG-21-campaign-manifest.md) e [relatório](../reports/PG-21-report.md).
 

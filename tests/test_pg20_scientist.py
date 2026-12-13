@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -121,6 +122,44 @@ class ScientistRunTests(unittest.TestCase):
             run.transition("experiment", {"execution_requested": True})
         self.assertEqual(run.card["state"], "blocked")
         self.assertEqual(run.events[-1]["event_type"], "execution_blocked")
+
+    def test_real_executor_report_requires_three_real_equal_budget_arms(self):
+        arms = {name: {"branch_id": name, "simulated": False, "frames": 16,
+                       "steps": 1 if name == "noop_control" else 16,
+                       "final_frame_sha256": "a" * 64}
+                for name in ("scientist_policy", "random_policy", "noop_control")}
+        report = {"simulated": False, "run_id": "test-run",
+                  "results": [{"base_snapshot_id": "snapshot-1", "arms": arms}]}
+        report["experiment_manifest_sha256"] = hashlib.sha256(
+            json.dumps(report, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
+        ScientistRun._validate_paired_report(report, 16, steps_per_arm=16,
+                                             run_id="test-run", snapshot_id="snapshot-1")
+        report["simulated"] = True
+        with self.assertRaisesRegex(ScientistError, "real PG-17"):
+            ScientistRun._validate_paired_report(report, 16)
+        report["simulated"] = False
+        report["experiment_manifest_sha256"] = hashlib.sha256(
+            json.dumps({key: value for key, value in report.items() if key != "experiment_manifest_sha256"},
+                       sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
+        arms["random_policy"]["frames"] = 15
+        report["experiment_manifest_sha256"] = hashlib.sha256(
+            json.dumps({key: value for key, value in report.items() if key != "experiment_manifest_sha256"},
+                       sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
+        with self.assertRaisesRegex(ScientistError, "match the declared frame/step budgets"):
+            ScientistRun._validate_paired_report(report, 16, steps_per_arm=16,
+                                                 run_id="test-run", snapshot_id="snapshot-1")
+
+    def test_live_cycle_fails_closed_in_synthetic_mode(self):
+        run = self.run_new()
+        with self.assertRaisesRegex(ScientistError, "non-simulated"):
+            run.execute_paired_investigation(evidence_refs=["fixture"],
+                observation={"snapshot_id": "s", "snapshot_sha256": "a" * 64,
+                             "frame_index": 1, "frame_sha256": "b" * 64},
+                question_candidates=[], executor=lambda _: None)
+        self.assertEqual(run.card["state"], "observe")
 
     def test_report_is_created_once_from_journal(self):
         run = self.run_new()

@@ -188,7 +188,8 @@ class ScientistRun:
                 raise ScientistError(f"invalid transition from {current}") from error
             if target != expected:
                 raise ScientistError(f"transition must follow cycle order: expected {expected}")
-        if target == "experiment" and payload and payload.get("execution_requested"):
+        if (target == "experiment" and payload and payload.get("execution_requested")
+                and payload.get("executor_registered") is not True):
             self.card["state"] = "blocked"
             self._append("execution_blocked", "blocked", {"reason": "no PG-17 isolated executor is registered"})
             raise ScientistError("no PG-17 isolated executor is registered; real execution is blocked")
@@ -196,7 +197,7 @@ class ScientistRun:
             self.card["active_wall_seconds"] = self._active_seconds()
             self._active_started = None
             self.card["paused_from"] = current
-        elif target == "stopped":
+        elif target == "stopped" or target == "complete":
             self.card["active_wall_seconds"] = self._active_seconds()
             self._active_started = None
         elif target in STAGES and target == "observe" and current == "select_next":
@@ -251,6 +252,130 @@ class ScientistRun:
         if not simulated and (provenance == "test_fixture" or not evidence_refs):
             raise ScientistError("real observations require non-fixture evidence refs")
         self._append("observation_recorded", "observe", {"evidence_refs": list(evidence_refs), "provenance": provenance, "evidence_status": "synthetic" if simulated else "observed"})
+
+    def execute_paired_investigation(
+        self,
+        *,
+        evidence_refs: Sequence[str],
+        observation: Mapping[str, Any],
+        question_candidates: Sequence[Mapping[str, Any]],
+        executor: Any,
+    ) -> dict[str, Any]:
+        """Run one bounded PG-17 paired experiment and journal observed results.
+
+        ``executor`` is a caller-supplied PG-17 BranchManager operation. Its report
+        is validated before the scientist records it; no oracle or atlas is read.
+        """
+        if self.card["simulated"]:
+            raise ScientistError("real paired execution requires a non-simulated scientist run")
+        if not callable(executor):
+            raise ScientistError("a registered PG-17 executor callback is required")
+        required_observation = {"snapshot_id", "snapshot_sha256", "frame_index", "frame_sha256"}
+        if not required_observation.issubset(observation):
+            raise ScientistError("observation must identify a verified snapshot and RGB frame")
+        for key in required_observation:
+            value = observation[key]
+            if isinstance(value, bool) or not isinstance(value, (str, int)) or not str(value):
+                raise ScientistError(f"observation.{key} must be a non-empty identifier")
+        if self.card["state"] != "observe":
+            raise ScientistError("paired investigation must start in observe state")
+        self.record_observation(evidence_refs=evidence_refs, provenance="visual_observation", simulated=False)
+        self._append("snapshot_observed", "observe", dict(observation))
+        self.transition("question")
+        question = self.select_question(question_candidates)
+        if question is None:
+            self.transition("blocked", {"reason": "no eligible unanswered question"})
+            raise ScientistError("no eligible unanswered question")
+        self.transition("hypothesize", {"question": question["question"],
+                                         "evidence_refs": list(evidence_refs),
+                                         "source": "VISION_ONLY observed snapshot; not reference truth"})
+        self.transition("plan", {"experiment": "equal-frame paired actions plus no-op control",
+                                  "registered_executor": "PG-17 BranchManager"})
+        self.transition("experiment", {"execution_requested": True, "executor_registered": True})
+
+        # Reserve a conservative upper bound before opening workers. The callback
+        # must return exactly three arms and matching per-arm frame consumption.
+        arm_count = 3
+        per_arm_frames = question.get("frames_per_arm")
+        steps_per_arm = question.get("steps_per_arm", 1)
+        if isinstance(per_arm_frames, bool) or not isinstance(per_arm_frames, int) or per_arm_frames < 1:
+            self.transition("blocked", {"reason": "question requires positive frames_per_arm"})
+            raise ScientistError("selected question must define positive frames_per_arm")
+        if isinstance(steps_per_arm, bool) or not isinstance(steps_per_arm, int) or steps_per_arm < 1:
+            self.transition("blocked", {"reason": "question requires positive steps_per_arm"})
+            raise ScientistError("selected question must define positive steps_per_arm")
+        reserved_steps = steps_per_arm * 2 + 1  # two policy arms plus PG-17's single-step neutral control
+        self.consume(steps=reserved_steps, frames=per_arm_frames * arm_count, branches=arm_count)
+        try:
+            report = executor(question)
+            self._validate_paired_report(report, per_arm_frames,
+                                         steps_per_arm=steps_per_arm,
+                                         run_id=self.card["run_id"], snapshot_id=observation["snapshot_id"])
+        except Exception as error:
+            if self.card["state"] == "experiment":
+                self.transition("blocked", {"reason": "PG-17 execution or report validation failed",
+                                             "error_type": type(error).__name__,
+                                             "detail": str(error)[:300]})
+            raise
+        self.transition("analyze", {"experiment_id": report["experiment_id"],
+                                     "manifest_sha256": report["experiment_manifest_sha256"],
+                                     "observed_pixel_hashes": self._pixel_hash_summary(report),
+                                     "scientific_result": None,
+                                     "interpretation": "image hashes only; no mechanic or causal claim"})
+        summary = self._pixel_hash_summary(report)
+        varied = len(set(summary.values())) > 1
+        hypothesis = (
+            "The tested input may produce a rendered frame different from the neutral control."
+            if varied else
+            "The tested inputs may not produce a rendered frame difference from the neutral control within this observation window."
+        )
+        self.transition("revise", {"hypothesis_generated_from": "observed post-frame hashes",
+                                    "hypothesis": hypothesis,
+                                    "alternatives": ["animation or timing variation", "input was ignored", "scene transition"],
+                                    "status": "unconfirmed; independent replication and evaluator required"})
+        self.transition("publish")
+        self.publish_report()
+        self.transition("select_next")
+        self.transition("complete")
+        return {"report": report, "hypothesis": hypothesis, "pixel_hashes": summary,
+                "scientific_result": None, "state": self.card["state"]}
+
+    @staticmethod
+    def _validate_paired_report(report: Any, per_arm_frames: int, *, steps_per_arm: int = 1,
+                                run_id: str | None = None,
+                                snapshot_id: str | None = None) -> None:
+        if not isinstance(report, Mapping) or report.get("simulated") is not False:
+            raise ScientistError("executor must return a real PG-17 report")
+        if not isinstance(report.get("experiment_manifest_sha256"), str) or not re.fullmatch(
+                r"[0-9a-f]{64}", report["experiment_manifest_sha256"]):
+            raise ScientistError("executor report requires a manifest SHA-256")
+        unsigned = dict(report)
+        claimed_hash = unsigned.pop("experiment_manifest_sha256")
+        if claimed_hash != hashlib.sha256(_canonical(unsigned)).hexdigest():
+            raise ScientistError("executor report manifest hash does not verify")
+        if run_id is not None and report.get("run_id") != run_id:
+            raise ScientistError("executor report run_id differs from scientist run")
+        pairs = report.get("results")
+        if not isinstance(pairs, list) or not pairs:
+            raise ScientistError("executor report requires at least one paired result")
+        for pair in pairs:
+            arms = pair.get("arms") if isinstance(pair, Mapping) else None
+            if not isinstance(arms, Mapping) or set(arms) != {"scientist_policy", "random_policy", "noop_control"}:
+                raise ScientistError("executor report must contain scientist, random and no-op arms")
+            branch_ids = {arm.get("branch_id") for arm in arms.values()}
+            if None in branch_ids or len(branch_ids) != 3:
+                raise ScientistError("executor report arms must have distinct branch IDs")
+            if snapshot_id is not None and pair.get("base_snapshot_id") != snapshot_id:
+                raise ScientistError("executor report base snapshot differs from the observed anchor")
+            if any(arm.get("simulated") is not False or arm.get("frames") != per_arm_frames
+                   or arm.get("steps") != (1 if name == "noop_control" else steps_per_arm)
+                   for name, arm in arms.items()):
+                raise ScientistError("executor arms must be real and match the declared frame/step budgets")
+
+    @staticmethod
+    def _pixel_hash_summary(report: Mapping[str, Any]) -> dict[str, str]:
+        pair = report["results"][0]
+        return {name: arm["final_frame_sha256"] for name, arm in sorted(pair["arms"].items())}
 
     def publish_report(self) -> Path:
         if self.card["state"] != "publish":
