@@ -4,7 +4,7 @@
 - **Status:** PARTIAL
 - **Data:** 2026-12-12
 - **Base:** PG-11 `d6c5ff9`, `main` sincronizada e limpa.
-- **Dependências:** PG-11 PARTIAL, PG-06 PASS. Núcleo de eventos/modos VISION_ONLY disponível; nenhuma observação real de mapa existe. Execução limitada a armazenamento/planner de observações futuras + fixtures sintéticas, sem fingir Pallet Town ou exploração.
+- **Dependências:** PG-11 PARTIAL (grid/tracking apenas sintéticos; GAME-01 bloqueado), PG-06 PASS. Núcleo de eventos/modos VISION_ONLY disponível; nenhuma observação real de mapa existe. Execução limitada a armazenamento/planner de observações futuras + fixtures sintéticas, sem fingir Pallet Town ou exploração.
 
 ## Diagnóstico
 
@@ -50,3 +50,4 @@ Armazenar eventos observados não equivale à descoberta correta. IDs temporári
 
 - 2026-12-12: diagnóstico antes da implementação; PG-11 parcial documentado; gate real e escopo sintético explicitados.
 - 2026-12-12: implementação e validação de contratos finalizadas como PARTIAL; evidência de jogo real continua bloqueada.
+- 2026-12-12: revalidação no Python 3.12.3 do `.venv`; 7 testes PG-12 e suíte com 190 testes (1 skip) passaram. Revisão da UI encontrou sessão mGBA aberta com script antigo sem host conectado; ROM/save carregados não foram identificados, então a sessão não foi usada como evidência de navegação.

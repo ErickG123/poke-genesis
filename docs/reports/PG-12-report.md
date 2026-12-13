@@ -4,12 +4,12 @@
 - **ADR:** [ADR-0011](../adr/ADR-0011-atlas-observado-planner.md)
 - **Status:** **PARTIAL**. Núcleo de atlas/planner validado com fixtures sintéticas; exploração e retorno real permanecem BLOCKED.
 - **Data:** 2026-12-12.
-- **Base:** `d6c5ff9` PG-11, branch `main`; estado do workspace inspecionado antes das edições.
+- **Base da implementação:** `d6c5ff9` PG-11. **Base da revalidação:** `0297423` (revisão PG-11), branch `main` sincronizada antes da revalidação.
 - **Run privado:** `run-pg12-validation-20261212`, `.local/runs/run-pg12-validation-20261212/validation-run.json`.
 
 ## Diagnóstico e escopo
 
-PG-11 está PARTIAL e não oferece poses ou mapa FireRed validados. PG-06 PASS fornece isolamento por modo. Não foram lidos ROM, save, screenshot, atlas de referência ou oráculo para executar esta fase. A cobertura observada começa em zero e segue sem denominador. A implementação é infraestrutura local para dados observados futuros, não prova de navegação.
+PG-11 está PARTIAL e não oferece poses ou mapa FireRed validados. PG-06 PASS fornece isolamento por modo. Nenhuma ROM, save, atlas de referência ou oráculo foi consultado para validar o atlas. Na revisão de 2026-12-12, mGBA 0.10.5 já estava aberto no desktop com um script Lua antigo (`run-pg10-dialogue-20261212`) cujo erro visível informa que não conseguiu conectar; não havia host de bridge ativo associado. A ROM/save atualmente carregados não puderam ser identificados, portanto nenhuma ação ou captura dessa sessão foi usada como evidência PG-12. A cobertura observada começa em zero e segue sem denominador. A implementação é infraestrutura local para dados observados futuros, não prova de navegação.
 
 ## Implementação entregue
 
@@ -31,6 +31,8 @@ Ambiente: Python 3.12.3, Ruff 0.16.0, Windows. Os comandos, exit codes, duraçã
 | `python -m compileall -q python tests` | exit 0 |
 | Parse do schema JSON | exit 0; valida sintaxe JSON, não executa um validador JSON Schema |
 | `git diff --check` | exit 0 |
+
+Revalidação em 2026-12-12: `.venv\Scripts\python.exe` 3.12.3, Ruff 0.16.0; 7 testes PG-12 passaram; suíte workspace passou com 190 testes e 1 skip. Ruff focalizado e `compileall` passaram. Comandos, exit codes, durações e logs em `.local/runs/run-pg12-revalidation-20261212/validation-run.json`. Uma execução comparativa com Python global descobriu 184 testes/2 skips; não é o ambiente de validação de referência e foi preservada nos logs privados.
 
 Falhas preservadas: `unittest discover` sem `-s tests` termina com exit 5 e zero testes; descoberta em `tests` sem incluir `scripts` no `PYTHONPATH` falha ao importar `pg` (`test_pg`). O comando configurado posteriormente passa. O lint amplo reporta 29 avisos/erros legados; o escopo alterado passa lint focado.
 
