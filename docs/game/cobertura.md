@@ -115,7 +115,7 @@ PG-18 adicionou sete nós versionados a `agent_knowledge` (`observation`, `claim
 
 ## PG-19 — hipóteses causais
 
-Nenhum candidato/experimento causal FireRed foi gerado ou executado. O motor sintético exige VISION_ONLY/proveniência explícita e marca fixtures; associação não é causalidade. ``observed=0/unknown``, sem mudança de coverage. Veja [SPEC-0019](../specifications/SPEC-0019-descoberta-causal.md), [protocolo](../causal/PG-19-experiment-protocol.md), [análise](../causal/PG-19-statistical-analysis.md) e [relatório](../reports/PG-19-report.md).
+Nenhum candidato/experimento causal FireRed foi gerado ou executado. O motor sintético exige VISION_ONLY/proveniência explícita e marca fixtures; associação não é causalidade. Recheck de 2026-12-13 confirmou testes e schemas, sem nova evidência do jogo. `observed=0/unknown`, sem mudança de cobertura. Veja [SPEC-0019](../specifications/SPEC-0019-descoberta-causal.md), [protocolo](../causal/PG-19-experiment-protocol.md), [análise](../causal/PG-19-statistical-analysis.md) e [relatório](../reports/PG-19-report.md).
 
 ## PG-26 — planejamento híbrido e missão de tutorial
 

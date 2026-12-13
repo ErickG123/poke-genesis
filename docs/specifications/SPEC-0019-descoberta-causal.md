@@ -30,6 +30,7 @@
 
 - 2026-12-12: diagnóstico/plano anteriores à implementação; nenhuma entrada elegível de gameplay localizada; limites e critérios registrados.
 - 2026-12-12: engine determinístico stdlib, proposta associativa, protocolo randomizado hash-bound, análise Wilson/Newcombe, CLI e schemas implementados; todas as entradas de teste são marcadas `simulated=true`.
+- 2026-12-13: recheck dos contratos: 16 testes PG-19 e suíte atual 343/1 skip; Ruff, compileall, pip check e parse dos três schemas passaram. Nenhum evento/experimento real elegível; GAME-01 segue BLOCKED e cobertura observada permanece inalterada. Tentativas iniciais de harness/import estão preservadas no run privado.
 
 ## Execução e aceite
 

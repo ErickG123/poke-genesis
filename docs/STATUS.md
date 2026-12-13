@@ -35,7 +35,7 @@ PG-08 e PG-10 a PG-29 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | `docs/reports/PG-16-report.md`; 9 focados + suíte 343/1 skip; split vazio BLOCKED, sem BC real |
 | PG-17 Multiverso e experimentação contrafactual | PARTIAL | PG-03, PG-04, PG-06 PASS | 14 focados + suíte 343/1 skip; sem worker isolado, movimento/A-B real BLOCKED; `docs/reports/PG-17-report.md` |
 | PG-18 Memória científica e grafo de conhecimento | PARTIAL | PG-04/06/09 PASS; PG-13 PARTIAL | 11 focados + suíte 343/1 skip; integrity read-only PASS (7 nós/7 arestas), cadeia de título segue inconclusiva; `docs/reports/PG-18-report.md` |
-| PG-19 Hipóteses e descoberta causal | PARTIAL | PG-17/18 PARTIAL | 16 testes focados, suíte 206/1 skip; protocolos/estatística testados sinteticamente; GAME-01 BLOCKED |
+| PG-19 Hipóteses e descoberta causal | PARTIAL | PG-17/18 PARTIAL | recheck: 16 focados + suíte 343/1 skip; Ruff, compileall, pip check e 3 schemas PASS; GAME-01 BLOCKED |
 | PG-20 Agente cientista autônomo | PARTIAL | PG-12/17/18/19 PARTIAL | state machine, scheduler determinístico, budget e journal hash-linked; testes locais sintéticos; sem worker PG-17, avaliação cega, comparação matched-budget ou sessão FireRed; GAME-01 BLOCKED |
 | PG-21 Mecânicas de terreno e encontros | PARTIAL | PG-20 PARTIAL | protocolo balanceado, blind view estrutural, manifest validator; 9 focados, suíte 229/1 skip; sem worker, gameplay observado ou campanha; `observed` inalterado; GAME-01 BLOCKED |
 | PG-22 Descoberta de mecânicas de batalha | PARTIAL | PG-13/17/20 PARTIAL | protocolo JOURNEY para options opacas, HP visual separado e resumo descritivo; 10 testes focados; sem batalha real, regra ou holdout; BATTLE-REAL BLOCKED |
@@ -72,7 +72,7 @@ PG-08 e PG-10 a PG-29 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | SPEC-0016/ADR-0015; 9 focados + suíte 343/1 skip; sem RGB demos ou treino BC |
 | PG-17 Multiverso e experimentação contrafactual | PARTIAL | PG-03, PG-04, PG-06 PASS | SPEC-0017/ADR-0016; 14 focados + suíte 343/1 skip; A/B/no-op sintéticos; movimento real BLOCKED |
 | PG-18 Memória científica e grafo de conhecimento | PARTIAL | PG-04, PG-06, PG-09 PASS, PG-13 PARTIAL | SPEC-0018/ADR-0017; 11 focados + suíte 343/1 skip, captura real de título e cadeia inconclusiva; PG-13 e gameplay pendentes; relatório PG-18 |
-| PG-19 Hipóteses e descoberta causal | PARTIAL | PG-17/18 PARTIAL | SPEC-0019/ADR-0018; 16 testes focados, suíte 206/1 skip; GAME-01 sem execução real |
+| PG-19 Hipóteses e descoberta causal | PARTIAL | PG-17/18 PARTIAL | SPEC-0019/ADR-0018; 16 focados + suíte 343/1 skip no recheck; GAME-01 sem execução real |
 | PG-20 Agente cientista autônomo | PARTIAL | PG-12, PG-17, PG-18, PG-19 | SPEC-0020/ADR-0019; journal privado, budget e fluxo auditável; benchmark e sessão real BLOCKED |
 | PG-21 Mecânicas de terreno e encontros | PARTIAL | PG-20 PARTIAL | SPEC-0021/ADR-0020; protocolo balanceado e validator; execução/relatório de jogo real BLOCKED |
 | PG-22 Descoberta de mecânicas de batalha | PARTIAL | PG-13, PG-17, PG-20 | SPEC-0022/ADR-0021; protocolo JOURNEY e gate trial; batalha/avaliação real BLOCKED |
