@@ -63,6 +63,16 @@ O snapshot foi regenerado após a correção. A repetição remota do workflow n
 
 Como o reteste do commit `74e87b8` voltou a falhar nos mesmos passos e os logs continuam sem detalhe acessível pela API pública, o workflow agora emite anotações sanitizadas com nomes de casos Python `FAIL/ERROR` e códigos/diagnósticos `npm error`; workspace e URLs são removidos das anotações. As saídas completas não são enviadas como artefato. Este é um mecanismo de diagnóstico; a causa remota ainda não está confirmada.
 
+O terceiro run `49083439701` mostrou os casos Python afetados: módulo de demonstrações PG-16, atlas PG-07 e backup PG-31. O host local já tinha NumPy, mas o job Python instalava apenas Ruff. Uma venv mínima de CI reproduziu exatamente `ModuleNotFoundError: No module named 'numpy'`; uma venv temporária com os dois lockfiles existentes (`requirements-pg09.lock` e `requirements-pg14.lock`) passou a suíte limpa.
+
+| Comando / ação | Exit | Resultado |
+|---|---:|---|
+| venv temporária mínima: Ruff `0.16.0` + `python scripts/pg.py test` | 1 esperado | 326 testes executados, 2 skips; erro de importação PG-16 por NumPy ausente |
+| venv temporária com `-r requirements-pg09.lock -r requirements-pg14.lock`, Ruff `0.16.0`, `python scripts/pg.py test` | 0 | 340 testes, 1 skip, 12,132 s; Windows, sem dependência do `.venv` global |
+| Instalação dos dois lockfiles na venv temporária | 0 | NumPy 2.5.5, OpenCV headless 5.1.0.95, Gymnasium 1.4.0 e dependências fixadas instalados localmente na venv; sem instalação global |
+
+O job agora instalará esses lockfiles antes da suíte. A venv completa também passou nos testes de backup e atlas que tinham aparecido entre as falhas remotas; a causa desses casos no runner GitHub ainda requer reteste.
+
 ## Artefatos e limites
 
 - SBOM versionado: [`sbom-local.cdx.json`](sbom-local.cdx.json), vinculado pelos hashes dos cinco lockfiles.
