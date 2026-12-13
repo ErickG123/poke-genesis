@@ -4,7 +4,7 @@
 - **ADR:** [ADR-0016](../adr/ADR-0016-snapshots-e-branches-isolados.md)
 - **Status:** **PARTIAL**. Store privado, lifecycle de branches, orçamento, modos, rastreabilidade e runner A/B/no-op implementados. O teste real de movimento FireRed continua BLOCKED por falta de worker real com isolamento verificável.
 - **Data:** 2026-12-12.
-- **Base:** PG-16 `f8b1df9`; a árvore estava limpa antes do início desta fase.
+- **Base da implementação:** PG-16 `f8b1df9`. **Base da revalidação:** PG-16 `722db69`, `main` sincronizada.
 - **Run de validação:** `run-pg17-validation-final-20261212`; saída privada em `.local/runs/run-pg17-validation-final-20261212/`.
 
 ## Diagnóstico e privacidade
@@ -32,7 +32,9 @@ Ambiente: Windows PowerShell, Python 3.12.3, SQLite 3.45.1, Ruff 0.16.0. `jsonsc
 | Parse JSON dos 3 schemas PG-17 | exit 0; validação estrutural JSON Schema não executada | 77,97 ms |
 | `.venv\Scripts\python.exe -m pip check` | sem dependências quebradas; exit 0 | 626,46 ms |
 
-O log estruturado completo guarda comandos, durations, versões, exit codes, artefatos e tentativas corrigidas em `validation-run.json`. Duas invocações iniciais tiveram contexto de importação incompleto para `test_pg.py`; a invocação válida define `PYTHONPATH=scripts`. A primeira Ruff reportou findings corrigidos antes da execução final. Uma expectativa inicial de teste também foi corrigida para preservar a exceção original do adapter e verificar o evento de falha.
+O log estruturado completo da implementação guarda comandos, durations, versões, exit codes, artefatos e tentativas corrigidas em `validation-run.json`. Duas invocações iniciais tiveram contexto de importação incompleto para `test_pg.py`; a invocação válida define `PYTHONPATH=scripts`. A primeira Ruff reportou findings corrigidos antes da execução final. Uma expectativa inicial de teste também foi corrigida para preservar a exceção original do adapter e verificar o evento de falha.
+
+Revalidação em 2026-12-12: `.venv` Python 3.12.3, 14 testes focados e suíte workspace com 190 testes/1 skip passaram; Ruff 0.16.0 e compileall passaram. Comandos e medições estão em `.local/runs/run-pg17-revalidation-20261212/validation-run.json`. Sem nova sessão de jogo: verificada recentemente uma janela mGBA com script antigo sem bridge conectada e caminho da ROM/save carregadas não identificável (registro de observação no run privado de revalidação PG-12). Nenhum dado de jogo novo foi contado.
 
 ## Critérios e cobertura
 
