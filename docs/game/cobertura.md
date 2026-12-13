@@ -13,6 +13,8 @@ PG-20 não altera namespaces de cobertura. O cientista possui apenas infraestrut
 
 PG-21 não adicionou mapa, terreno, colisão, warp ou encontro: `observed` continua 0/unknown. Planejador de campanha e teste de manifests não são observações FireRed. Veja [mapa PG-21](../campaigns/PG-21-map-observations.md), [manifest](../campaigns/PG-21-campaign-manifest.md) e [relatório](../reports/PG-21-report.md).
 
+PG-22 não adicionou entidades/claims de batalha. Plano e testes são fixtures de software; battle real continua bloqueada. Veja [relatório ciência de batalha](../battles/PG-22-battle-science-report.md), [experiment cards](../battles/PG-22-experiment-cards.md) e [revisões de regras](../battles/PG-22-rule-revisions.md).
+
 PG-07 adicionou sete fatos estruturais curados do perfil-fonte inglês `pret/pokefirered`, commit `ce6406d8c2eaf46d543c8a2606de0c3cb1951982`: três IDs/tipos de mapa e quatro conexões dirigidas. Eles são `VERIFIED` somente nas linhas citadas da fonte upstream; compatibilidade com a ROM local permanece não verificada. O catálogo não cobre o jogo completo e não é memória do agente. Consulte o [atlas de referência](reference-atlas.md) e o [relatório PG-07](../reports/PG-07-report.md).
 
 Os denominadores permanecem `unknown`; portanto não há fração de cobertura. Os zeros dos demais namespaces indicam estado dos respectivos catálogos e não provam ausência de conteúdo no jogo.

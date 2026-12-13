@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-08 e PG-10 a PG-21 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real. PG-20 acrescenta somente orquestração e journal locais testados por fixtures; não houve agente jogando, experimento FireRed, avaliação cega ou benchmark comparativo. PG-21 produz apenas protocolo balanceado e validator, sem campanha real.
+PG-08 e PG-10 a PG-22 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real. PG-20 acrescenta somente orquestração e journal locais testados por fixtures; não houve agente jogando, experimento FireRed, avaliação cega ou benchmark comparativo. PG-21 produz apenas protocolo balanceado e validator, sem campanha real. PG-22 acrescenta plano e validação descritiva, sem batalha executada.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -30,6 +30,7 @@ PG-08 e PG-10 a PG-21 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-19 Hipóteses e descoberta causal | PARTIAL | PG-17/18 PARTIAL | 16 testes focados, suíte 206/1 skip; protocolos/estatística testados sinteticamente; GAME-01 BLOCKED |
 | PG-20 Agente cientista autônomo | PARTIAL | PG-12/17/18/19 PARTIAL | state machine, scheduler determinístico, budget e journal hash-linked; testes locais sintéticos; sem worker PG-17, avaliação cega, comparação matched-budget ou sessão FireRed; GAME-01 BLOCKED |
 | PG-21 Mecânicas de terreno e encontros | PARTIAL | PG-20 PARTIAL | protocolo balanceado, blind view estrutural, manifest validator; 9 focados, suíte 229/1 skip; sem worker, gameplay observado ou campanha; `observed` inalterado; GAME-01 BLOCKED |
+| PG-22 Descoberta de mecânicas de batalha | PARTIAL | PG-13/17/20 PARTIAL | protocolo JOURNEY para options opacas, HP visual separado e resumo descritivo; 10 testes focados; sem batalha real, regra ou holdout; BATTLE-REAL BLOCKED |
 
 ## Índice de fases
 
@@ -56,9 +57,8 @@ PG-08 e PG-10 a PG-21 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-18 Memória científica e grafo de conhecimento | PARTIAL | PG-04, PG-06, PG-09 PASS, PG-13 PARTIAL | SPEC-0018/ADR-0017; suíte 190/1 skip, captura real de título e cadeia inconclusiva; PG-13 e validação de gameplay pendentes; relatório PG-18 |
 | PG-19 Hipóteses e descoberta causal | PARTIAL | PG-17/18 PARTIAL | SPEC-0019/ADR-0018; 16 testes focados, suíte 206/1 skip; GAME-01 sem execução real |
 | PG-20 Agente cientista autônomo | PARTIAL | PG-12, PG-17, PG-18, PG-19 | SPEC-0020/ADR-0019; journal privado, budget e fluxo auditável; benchmark e sessão real BLOCKED |
-| PG-21 Mecânicas de terreno e encontros | PARTIAL | PG-20 PARTIAL | SPEC-0021/ADR-0020; campanha privada balanceada; execução/relatório de jogo real BLOCKED |
-| PG-21 Mecânicas de terreno e encontros | NOT_STARTED | PG-20 |
-| PG-22 Descoberta de mecânicas de batalha | NOT_STARTED | PG-13, PG-17, PG-20 |
+| PG-21 Mecânicas de terreno e encontros | PARTIAL | PG-20 PARTIAL | SPEC-0021/ADR-0020; protocolo balanceado e validator; execução/relatório de jogo real BLOCKED |
+| PG-22 Descoberta de mecânicas de batalha | PARTIAL | PG-13, PG-17, PG-20 | SPEC-0022/ADR-0021; protocolo JOURNEY e gate trial; batalha/avaliação real BLOCKED |
 | PG-23 Campanhas de mapeamento e progressão | NOT_STARTED | PG-07, PG-12, PG-13, PG-20, PG-22 |
 | PG-24 Mundos modificados e avaliação cega | NOT_STARTED | PG-01, PG-06, PG-17, PG-20 |
 | PG-25 World model e previsão de consequências | NOT_STARTED | PG-09, PG-14, PG-17, PG-18 |

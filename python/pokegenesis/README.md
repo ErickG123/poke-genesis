@@ -5,3 +5,5 @@ O pacote implementa interfaces locais para emulação, visão, OCR, percepção 
 PG-20 (`scientist.py`) implementa state machine, seleção determinística de perguntas com heurísticas explícitas, budget finito e journal JSONL hash-linked com retomada. É um orquestrador documental, sem controlador mGBA, modelo de política ou treinamento; execução real é bloqueada enquanto não houver executor PG-17 isolado. Veja `docs/scientist/PG-20-run-card.md`.
 
 PG-21 (`campaign.py`) gera protocolo balanceado active/passive/random, separa tarefa agent-facing das perguntas privadas e valida manifests de resultados reais sem inferir verdade de mecânica. A campanha FireRed e seu oracle estão bloqueados por ausência de worker isolado e dados observados; consulte `docs/campaigns/PG-21-campaign-manifest.md`.
+
+PG-22 (`battle_science.py`) planeja intervenções em opções visíveis com ID opaco, jornada sem rewind, captures de mensagens/turno/status e proporção visual de HP; proíbe campos privilegiados e sempre deixa efetividade/causalidade como null. Nenhuma batalha real foi executada.

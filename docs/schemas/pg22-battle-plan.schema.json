@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg22-battle-plan.schema.json",
+  "title": "PG-22 preregistered battle plan",
+  "type": "object",
+  "required": ["schema_version", "plan_id", "status", "mode", "simulated", "contexts", "visible_options", "trials", "protocol_sha256"],
+  "properties": {
+    "schema_version": {"const": "pg22-v1"}, "plan_id": {"type": "string"}, "status": {"const": "preregistered"},
+    "mode": {"const": "VISION_ONLY"}, "simulated": {"const": false}, "contexts": {"type": "array", "items": {"type": "string"}},
+    "visible_options": {"type": "object"}, "trials_per_option": {"type": "integer", "minimum": 1},
+    "frame_budget": {"type": "integer", "minimum": 1}, "trials": {"type": "array", "items": {"type": "object"}},
+    "outcome_contract": {"type": "array", "items": {"type": "string"}}, "protocol_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}
