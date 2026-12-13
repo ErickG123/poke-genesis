@@ -1,6 +1,10 @@
 import copy
+import sys
 import unittest
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from pg21_live_campaign import _strategy_actions
 from pokegenesis.campaign import (
     CampaignError,
     agent_view,
@@ -10,6 +14,15 @@ from pokegenesis.campaign import (
 
 
 class PG21CampaignTests(unittest.TestCase):
+    def test_live_strategy_actions_have_equal_preregisterable_frame_budgets(self):
+        actions = _strategy_actions(seed=20261214, hold_frames=32)
+        self.assertEqual(set(actions), {"active", "passive", "random"})
+        self.assertEqual({len(rows) for rows in actions.values()}, {4})
+        self.assertEqual({sum(frames for _mask, frames in rows) for rows in actions.values()}, {128})
+        self.assertEqual(actions["active"], [(64, 32), (16, 32), (128, 32), (32, 32)])
+        self.assertEqual(actions["passive"], [(0, 32)] * 4)
+        self.assertEqual(actions["random"], _strategy_actions(seed=20261214, hold_frames=32)["random"])
+
     def plan(self):
         return build_campaign(campaign_id="campaign-test", context_ids=["ctx-a1", "ctx-b2"], replicates=2,
                               frames_per_branch=300, branches_per_strategy=1, seed=42)

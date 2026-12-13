@@ -23,7 +23,7 @@
 | SPEC-0018 | PG-18 Memória científica e grafo de conhecimento | [SPEC-0018-memoria-cientifica.md](SPEC-0018-memoria-cientifica.md) | PARTIAL |
 | SPEC-0019 | PG-19 Hipóteses e descoberta causal | [SPEC-0019-descoberta-causal.md](SPEC-0019-descoberta-causal.md) | PARTIAL |
 | SPEC-0020 | PG-20 Agente cientista autônomo | [SPEC-0020-agente-cientista.md](SPEC-0020-agente-cientista.md) | PARTIAL |
-| SPEC-0021 | PG-21 Terreno e encontros | [SPEC-0021-campanha-terrenos.md](SPEC-0021-campanha-terrenos.md) | PARTIAL |
+| SPEC-0021 | PG-21 Terreno e encontros | [SPEC-0021-campanha-terrenos.md](SPEC-0021-campanha-terrenos.md) | PASS |
 | SPEC-0022 | PG-22 Mecânicas de batalha | [SPEC-0022-ciencia-batalhas.md](SPEC-0022-ciencia-batalhas.md) | PARTIAL |
 | SPEC-0023 | PG-23 Campanhas de progressão | [SPEC-0023-campanhas-mapeamento-progressao.md](SPEC-0023-campanhas-mapeamento-progressao.md) | PARTIAL |
 | SPEC-0024 | PG-24 Variantes cegas | [SPEC-0024-variantes-cegas.md](SPEC-0024-variantes-cegas.md) | PARTIAL |

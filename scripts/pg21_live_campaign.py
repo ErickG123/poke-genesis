@@ -1,8 +1,9 @@
 """Run a small real VISION_ONLY PG-21 pilot through isolated PG-17 branches.
 
 This pilot uses one existing bedroom snapshot. It compares a fixed directional
-sweep, passive observation, and seeded random directions. It does not test grass,
-encounters, terrain rules, or an autonomous learned policy.
+sweep, passive observation, and seeded random directions with four 32-frame
+commands per arm. It does not test grass, encounters, terrain rules, or an
+autonomous learned policy.
 """
 
 from __future__ import annotations
@@ -28,15 +29,7 @@ from pokegenesis.event_store import EventStore
 from pokegenesis.mgba_worker import MGBARuntimeWorker
 from pokegenesis.multiverse import BranchBudget, BranchManager, SnapshotStore
 
-STRATEGY_ACTIONS = {
-    "active": [(int(button), 1) for button in (
-        GbaButton.UP, GbaButton.RIGHT, GbaButton.DOWN, GbaButton.LEFT,
-        GbaButton.UP, GbaButton.RIGHT, GbaButton.DOWN, GbaButton.LEFT,
-        GbaButton.UP, GbaButton.RIGHT, GbaButton.DOWN, GbaButton.LEFT,
-        GbaButton.UP, GbaButton.RIGHT, GbaButton.DOWN, GbaButton.LEFT,
-    )],
-    "passive": [(0, 1)] * 16,
-}
+ACTIVE_BUTTONS = (GbaButton.UP, GbaButton.RIGHT, GbaButton.DOWN, GbaButton.LEFT)
 
 
 def _utc_now() -> str:
@@ -77,10 +70,18 @@ def _registered_rom() -> tuple[Path, str]:
     return source, digest
 
 
-def _seeded_actions(seed: int) -> list[tuple[int, int]]:
+def _strategy_actions(seed: int, hold_frames: int) -> dict[str, list[tuple[int, int]]]:
     rng = random.Random(seed)
     buttons = (GbaButton.UP, GbaButton.DOWN, GbaButton.LEFT, GbaButton.RIGHT)
-    return [(int(rng.choice(buttons)), 1) for _ in range(16)]
+    actions = {
+        "active": [(int(button), hold_frames) for button in ACTIVE_BUTTONS],
+        "passive": [(0, hold_frames)] * len(ACTIVE_BUTTONS),
+        "random": [(int(rng.choice(buttons)), hold_frames) for _ in ACTIVE_BUTTONS],
+    }
+    budgets = {sum(frames for _mask, frames in rows) for rows in actions.values()}
+    if len(budgets) != 1:
+        raise ValueError("strategy action budgets must match")
+    return actions
 
 
 def run(args: argparse.Namespace) -> int:
@@ -103,22 +104,23 @@ def run(args: argparse.Namespace) -> int:
         if base_meta["lifecycle_mode"] != "LAB" or base_meta["rom_sha256"] != rom_sha256:
             raise RuntimeError("base snapshot must be LAB and match the registered ROM hash")
         context_id = "ctx-" + base_meta["frame_sha256"][:16]
-        random_actions = _seeded_actions(args.policy_seed)
+        strategy_actions = _strategy_actions(args.policy_seed, args.hold_frames)
+        frame_budget = args.hold_frames * len(ACTIVE_BUTTONS)
         action_protocol = {
-            "active": {"description": "fixed clockwise directional sweep; scripted, not adaptive",
-                       "actions": STRATEGY_ACTIONS["active"]},
-            "passive": {"description": "advance one frame per command with no buttons",
-                        "actions": STRATEGY_ACTIONS["passive"]},
-            "random": {"description": "seeded uniform directional action per one-frame step",
-                       "seed": args.policy_seed, "actions": random_actions},
+            "active": {"description": "four-direction clockwise sweep; scripted, not adaptive",
+                       "actions": strategy_actions["active"]},
+            "passive": {"description": "four neutral commands matched to active frame budget",
+                        "actions": strategy_actions["passive"]},
+            "random": {"description": "seeded uniform directional action for each matched command",
+                       "seed": args.policy_seed, "actions": strategy_actions["random"]},
         }
         plan = build_campaign(
             campaign_id=args.campaign_id, context_ids=[context_id], replicates=1,
             frames_per_branch=args.frames, branches_per_strategy=1, seed=args.assignment_seed,
         )
-        if args.frames != 16:
-            raise ValueError("this preregistered pilot currently requires exactly 16 frames per branch")
-        plan["campaign_scope"] = "single-anchor indoor movement pilot; no grass/encounter outcome"
+        if args.frames != frame_budget:
+            raise ValueError(f"--frames must equal hold-frames x {len(ACTIVE_BUTTONS)} ({frame_budget})")
+        plan["campaign_scope"] = "single-anchor indoor movement comparison; no grass/encounter outcome"
         plan["base_snapshot_sha256"] = base_meta["snapshot_sha256"]
         plan["base_frame_sha256"] = base_meta["frame_sha256"]
         plan["strategy_protocol"] = action_protocol
@@ -139,10 +141,11 @@ def run(args: argparse.Namespace) -> int:
             "base_frame_index": base_meta["frame_index"], "base_frame_sha256": base_meta["frame_sha256"],
             "context_id": context_id,
             "strategies": action_protocol, "assignment_seed": args.assignment_seed,
-            "frames_per_branch": args.frames, "branch_count": len(plan["assignments"]),
+            "frames_per_branch": args.frames, "frames_per_command": args.hold_frames,
+            "commands_per_branch": len(ACTIVE_BUTTONS), "branch_count": len(plan["assignments"]),
             "distinct_base_snapshot_count": 1,
             "external_observer_or_action_queue": "none; reset callback is a no-op",
-            "stopping_rule": "complete all three 16-frame branches or fail and preserve partial artifacts",
+            "stopping_rule": f"complete all three {args.frames}-frame branches or fail and preserve partial artifacts",
             "manual_intervention": "load printed Lua bridge command in the matching private mGBA worker window",
             "limitations": ["one base snapshot; not independent replication",
                             "starting scene is an interior room, not tall grass",
@@ -151,11 +154,10 @@ def run(args: argparse.Namespace) -> int:
                             "RNG/RTC are not controlled", "no oracle evaluator is run"],
         })
 
-        frame_budget = args.frames
         manager = BranchManager(
             store, snapshots, mode="LAB", access_mode="VISION_ONLY",
             budget=BranchBudget(max_active_branches=1, max_total_branches=3,
-                                max_steps_per_branch=frame_budget,
+                                max_steps_per_branch=len(ACTIVE_BUTTONS),
                                 max_frames_per_branch=frame_budget,
                                 max_total_frames=frame_budget * 3,
                                 max_wall_seconds_per_branch=args.wall_seconds),
@@ -181,7 +183,7 @@ def run(args: argparse.Namespace) -> int:
         try:
             for assignment in sorted(plan["assignments"], key=lambda item: item["assignment_order"]):
                 strategy = assignment["strategy"]
-                actions = (random_actions if strategy == "random" else STRATEGY_ACTIONS[strategy])
+                actions = strategy_actions[strategy]
                 branch_id = manager.fork(
                     args.snapshot_id, adapter_factory=adapter_factory,
                     reset_external_state=lambda: None,
@@ -281,7 +283,8 @@ def main() -> int:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--snapshot-id", required=True)
     parser.add_argument("--emulator", type=Path, default=Path(r"C:\Program Files\mGBA\mGBA.exe"))
-    parser.add_argument("--frames", type=int, default=16)
+    parser.add_argument("--frames", type=int, default=128)
+    parser.add_argument("--hold-frames", type=int, default=32)
     parser.add_argument("--assignment-seed", type=int, default=20261213)
     parser.add_argument("--policy-seed", type=int, default=20261214)
     parser.add_argument("--wall-seconds", type=float, default=300)
@@ -290,8 +293,9 @@ def main() -> int:
         parser.error("campaign-id must be a safe opaque identifier")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", args.run_id):
         parser.error("run-id must be a safe opaque identifier")
-    if args.frames != 16 or not 1 <= args.wall_seconds <= 1200:
-        parser.error("this pilot requires --frames 16 and wall-seconds in 1..1200")
+    if (args.hold_frames < 1 or args.frames != args.hold_frames * len(ACTIVE_BUTTONS)
+            or not 1 <= args.wall_seconds <= 1200):
+        parser.error("frames must equal four matched commands; wall-seconds must be in 1..1200")
     try:
         return run(args)
     except (OSError, TypeError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
