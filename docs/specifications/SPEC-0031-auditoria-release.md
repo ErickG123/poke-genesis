@@ -23,7 +23,7 @@
 | BKP-01 | PASS (software) | CLI exige diretório privado explícito, manifesto SHA-256 validado por fixture |
 | BKP-02 | PASS (software) | testes round-trip, corruption, traversal, duplicata, colisão, symlink mockado e destino ocupado; sem dados reais |
 | BKP-03 | PASS (software) | extensões de jogo bloqueadas, sem overwrite/delete; inspeção do código/testes |
-| CI-01 | PARTIAL | workflow Windows e validações locais equivalentes; execução remota ainda não observada |
+| CI-01 | PASS | run Windows `49091312805` no commit `34664b2` aprovou os jobs Python, desktop e Rust, incluindo auditorias, testes, E2E e build Tauri sem bundle |
 | REL-01 | PASS (gate fail-closed) | release checklist mantém publicação bloqueada por status, licença, versionamento e installer |
 | DOC-01 | PASS | README, manual, guia pesquisa, backup, auditoria, checklist e run card presentes |
 
@@ -35,7 +35,7 @@ As primeiras execuções remotas mostraram três diferenças do host local: o jo
 
 Evidência local após as correções: suíte Python completa com 341 testes e 1 skip; teste de backup com alias curto Windows passou. `npm ci`, `npm audit`, Prettier, lint, 12 testes unitários, build Angular e E2E 6/6 passaram. A CI remota destes commits de correção ainda deve ser executada para avaliar o runner; status permanece PARTIAL até lá.
 
-O run remoto `49089675653` passou Python/scanners, cargo-audit e verificações Rust, Prettier e lint, mas Vitest falhou sem diagnóstico público e o build Tauri reportou TS2307 para `backend.model.ts`. A causa foi `**/models/` ocultando um arquivo de código TypeScript já usado pelo serviço. Exceção específica no `.gitignore`, arquivo versionado e teste de regressão foram preparados; build local passou e CI remoto após correção continua pendente.
+O run remoto `49089675653` passou Python/scanners e verificações iniciais Rust/desktop, mas Vitest falhou e o build Tauri reportou TS2307 para `backend.model.ts`. A causa foi `**/models/` ocultando um arquivo TypeScript já usado pelo serviço. Exceção específica no `.gitignore`, arquivo versionado e teste de regressão corrigiram a causa; o run `49091312805` aprovou Python, desktop e Rust integralmente.
 
 Gitleaks v8.30.0 foi executado via `go run` com cache Go temporário, validado por fixture positivo sintético e aplicado a 56 commits/refs locais com redaction 100%; exit 0, zero findings. Evidência estruturada: `docs/security/PG-31-gitleaks-scan.json`; o workflow fixa Go 1.24.0 e Gitleaks v8.30.0 para repetir o scan. Este resultado limitado a patches Git não fecha revisão independente nem os demais gates de release.
 
@@ -51,4 +51,4 @@ Gitleaks v8.30.0 foi executado via `go run` com cache Go temporário, validado p
 
 ## Estado final
 
-Será registrado após executar as validações. Estado PASS só é possível se todos os critérios aplicáveis e os gates de produto forem comprovados; caso contrário PARTIAL/BLOCKED com retomada explícita.
+**Estado: PARTIAL; release pública BLOCKED.** Validações locais e CI Windows `49091312805` passaram. Os gates de backup real/desastre, licenças/notices, installer/desinstalação, sandbox OS, benchmark e fases científicas permanecem PARTIAL/BLOCKED. Não há tag, release ou pacote distribuído.

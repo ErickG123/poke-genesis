@@ -10,7 +10,8 @@ Esta lista governa um candidato de distribuição; publicação/tag/installer n�
 | Auditoria de advisories Python/Rust | PARTIAL | `pip-audit` sem findings após correção de pip; `cargo-audit` sem vulnerabilidades mas mantém warning de crate não mantida; ver `PG-31-dependency-audit.json` |
 | SBOM e licenças | PARTIAL | SBOM CycloneDX local; duas crates internas sem licença declarada e metadados de licença Python incompletos |
 | Varredura de segredos em conteúdo Git | PASS (Gitleaks local) | Gitleaks v8.30.0 passou fixture sintético positivo e não encontrou leaks em 56 commits/refs no checkout local; CI passa a repetir a varredura |
-| Suite de testes Python, UI e Rust | PASS no checkout local | Reteste Python: 342/1 skip na venv com locks; UI 12, Chromium E2E 6, build Tauri sem bundle; ver run card PG-31 |
+| Workflow CI Windows | PASS | Run `49091312805` no commit `34664b2`: três jobs passaram, incluindo verificações Python/Rust/desktop, dependências, E2E e build Tauri sem bundle |
+| Suite de testes Python, UI e Rust | PASS local e no CI | Python 342/1 skip, UI 12, Chromium E2E 6 e build Tauri; run `49091312805` passou nos três jobs; ver run card PG-31 |
 | Build Windows/installer offline, permissões e desinstalação preservando `.local/` | BLOCKED | somente build sem bundle foi projetado; verificar build real e instalador antes de distribuir |
 | Backup e restore | PARTIAL | round-trip sintético em diretório temporário; sem restore de dados reais, criptografia ou recuperação de desastre |
 | Threat model/IPC/storage/migrations | PARTIAL | revisão documental e testes de contrato; sem AppContainer/ACL OS, evaluator real ou stress/crash físico |
