@@ -37,20 +37,20 @@
 
   <section class="summary-grid" aria-label="{{ i18n.t('training.summary') }}">
     <article>
-      <span>{{ i18n.t('training.workers') }}</span
-      ><strong>{{ report.worker_results.length | number }}</strong>
+      <span>{{ i18n.t('training.workers') }}</span><strong>{{
+        report.worker_results.length | number
+      }}</strong>
     </article>
     <article>
-      <span>{{ i18n.t('training.completed') }}</span
-      ><strong>{{ completed() | number }}</strong>
+      <span>{{ i18n.t('training.completed') }}</span><strong>{{ completed() | number }}</strong>
     </article>
     <article>
-      <span>{{ i18n.t('training.failed') }}</span
-      ><strong>{{ failed() | number }}</strong>
+      <span>{{ i18n.t('training.failed') }}</span><strong>{{ failed() | number }}</strong>
     </article>
     <article>
-      <span>{{ i18n.t('training.duration') }}</span
-      ><strong>{{ report.duration_seconds | number: '1.0-3' }} s</strong>
+      <span>{{ i18n.t('training.duration') }}</span><strong
+        >{{ report.duration_seconds | number: '1.0-3' }} s</strong
+      >
     </article>
   </section>
 
@@ -61,15 +61,14 @@
     </div>
     <div class="resource-grid">
       <article>
-        <span>{{ i18n.t('training.cpu') }}</span
-        ><strong
+        <span>{{ i18n.t('training.cpu') }}</span><strong
           >{{ report.reserved_cpu_units_peak | number }} /
           {{ report.resource_snapshot.cpu.logical_processors | number }}</strong
         ><small>{{ i18n.t('training.cpuReservation') }}</small>
       </article>
       <article>
-        <span>{{ i18n.t('training.ram') }}</span
-        ><strong>{{ report.reserved_memory_bytes / 1073741824 | number: '1.0-2' }} GiB</strong
+        <span>{{ i18n.t('training.ram') }}</span><strong
+          >{{ report.reserved_memory_bytes / 1073741824 | number: '1.0-2' }} GiB</strong
         ><small
           >{{ i18n.t('training.ramFree') }}:
           {{
@@ -79,16 +78,15 @@
         >
       </article>
       <article>
-        <span>{{ i18n.t('training.disk') }}</span
-        ><strong>{{ report.reserved_disk_bytes / 1048576 | number: '1.0-1' }} MiB</strong
+        <span>{{ i18n.t('training.disk') }}</span><strong
+          >{{ report.reserved_disk_bytes / 1048576 | number: '1.0-1' }} MiB</strong
         ><small
           >{{ i18n.t('training.diskFree') }}:
           {{ report.resource_snapshot.disk.free_bytes / 1073741824 | number: '1.0-2' }} GiB</small
         >
       </article>
       <article>
-        <span>{{ i18n.t('training.gpu') }}</span
-        ><strong>{{
+        <span>{{ i18n.t('training.gpu') }}</span><strong>{{
           report.resource_snapshot.gpu.devices.join(', ') || i18n.t('training.unknown')
         }}</strong
         ><small
@@ -108,8 +106,9 @@
       @for (worker of report.worker_results; track worker.worker_id) {
         <article class="worker-card">
           <div>
-            <span class="role-label">{{ worker.worker_id }}</span
-            ><span class="status-pill">{{ worker.status }}</span>
+            <span class="role-label">{{ worker.worker_id }}</span><span class="status-pill">{{
+              worker.status
+            }}</span>
           </div>
           <p>{{ worker.result?.steps_done ?? 0 }} {{ i18n.t('training.syntheticSteps') }}</p>
           @if (worker.error) {

@@ -40,20 +40,37 @@
           </span>
         </header>
         <div class="preview-picker">
-          <label [for]="'preview-' + candidate.interventionId">{{ i18n.t('vision.attachPreview') }}</label>
-          <input [id]="'preview-' + candidate.interventionId" type="file" accept="image/png" (change)="attachPreview($event, candidate)" />
+          <label [for]="'preview-' + candidate.interventionId">{{
+            i18n.t('vision.attachPreview')
+          }}</label>
+          <input
+            [id]="'preview-' + candidate.interventionId"
+            type="file"
+            accept="image/png"
+            (change)="attachPreview($event, candidate)"
+          />
           @if (candidate.previewUrl) {
-            <img class="frame-preview" [src]="candidate.previewUrl" [alt]="i18n.t('vision.previewAlt') + ' ' + candidate.frameId" />
+            <img
+              class="frame-preview"
+              [src]="candidate.previewUrl"
+              [alt]="i18n.t('vision.previewAlt') + ' ' + candidate.frameId"
+            />
           }
         </div>
         <div class="review-fields">
           <label>
             {{ i18n.t('vision.correctedText') }}
-            <input [(ngModel)]="candidate.correctedText" [name]="'text-' + candidate.interventionId" />
+            <input
+              [(ngModel)]="candidate.correctedText"
+              [name]="'text-' + candidate.interventionId"
+            />
           </label>
           <label>
             {{ i18n.t('vision.screenState') }}
-            <select [(ngModel)]="candidate.correctedState" [name]="'state-' + candidate.interventionId">
+            <select
+              [(ngModel)]="candidate.correctedState"
+              [name]="'state-' + candidate.interventionId"
+            >
               @for (state of screenStates; track state) {
                 <option [value]="state">{{ state }}</option>
               }
@@ -61,7 +78,11 @@
           </label>
           <p class="muted">
             {{ i18n.t('vision.confidence') }}:
-            {{ candidate.confidence === null ? i18n.t('overview.unknown') : (candidate.confidence | number: '1.0-3') }}
+            {{
+              candidate.confidence === null
+                ? i18n.t('overview.unknown')
+                : (candidate.confidence | number: '1.0-3')
+            }}
           </p>
         </div>
         <button type="button" class="review-button" (click)="markReviewed(candidate)">
@@ -74,7 +95,12 @@
   <section class="export-panel">
     <label>
       {{ i18n.t('vision.reviewer') }}
-      <input [ngModel]="reviewer()" (ngModelChange)="reviewer.set($event)" name="reviewer" autocomplete="off" />
+      <input
+        [ngModel]="reviewer()"
+        (ngModelChange)="reviewer.set($event)"
+        name="reviewer"
+        autocomplete="off"
+      />
     </label>
     <button type="button" class="export-button" (click)="exportReviews()">
       {{ i18n.t('vision.exportReviews') }}

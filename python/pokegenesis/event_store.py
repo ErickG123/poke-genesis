@@ -11,11 +11,17 @@ import shutil
 import sqlite3
 import threading
 import uuid
+from collections.abc import Callable, Iterable, Mapping
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping
+from typing import Any, Self
 
-from .event_contracts import ContractError, SCHEMA_VERSION, validate_event, validate_record
+from .event_contracts import (
+    SCHEMA_VERSION,
+    ContractError,
+    validate_event,
+    validate_record,
+)
 
 ZERO_HASH = "0" * 64
 DEFAULT_MIN_FREE_BYTES = 64 * 1024 * 1024
@@ -118,7 +124,7 @@ class EventStore:
         self._connection.execute(f"PRAGMA busy_timeout={int(busy_timeout_seconds * 1000)}")
         self._migrate()
 
-    def __enter__(self) -> "EventStore":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_exc: object) -> None:
@@ -222,7 +228,7 @@ class EventStore:
                                              append_edges=not result["idempotent"])
             parent_event = {
                 "event_id": "event-record-" + sha256_bytes(
-                    f"{normalized['record_type']}:{normalized['record_id']}:{normalized['version']}".encode("utf-8")
+                    f"{normalized['record_type']}:{normalized['record_id']}:{normalized['version']}".encode()
                 )[:48],
                 "event_type": "record_version_created", "schema_version": SCHEMA_VERSION,
                 "timestamp_utc": normalized["created_at_utc"], "monotonic_ns": None,
@@ -316,9 +322,8 @@ class EventStore:
         else:
             if run_id:
                 self._require_record_type(cursor, run_id, "run")
-            if record_type == "episode":
-                if not run_id:
-                    raise ContractError("episode must reference a run")
+            if record_type == "episode" and not run_id:
+                raise ContractError("episode must reference a run")
             if record_type == "step":
                 if not parent_id:
                     raise ContractError("step must reference an episode")
@@ -435,19 +440,23 @@ class EventStore:
         include_history: bool = False,
     ) -> list[dict[str, Any]]:
         """Bounded, parameterized query over the normalized allowlisted node index."""
-        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+        if isinstance(limit, bool) or not isinstance(limit, int):
+            raise TypeError("knowledge query limit must be an integer")
+        if not 1 <= limit <= 1000:
             raise ValueError("knowledge query limit must be between 1 and 1000")
         allowed_types = {"observation", "claim", "hypothesis", "evidence_link", "experiment",
                          "rule_revision", "prediction", "contradiction", "skill", "concept", "belief"}
         if entity_type is not None and entity_type not in allowed_types:
             raise ValueError("knowledge entity_type is not allowlisted")
         if not isinstance(include_history, bool):
-            raise ValueError("include_history must be an explicit boolean")
+            raise TypeError("include_history must be an explicit boolean")
         clauses: list[str] = []
         parameters: list[Any] = []
         for column, value in (("n.variant_id", variant_id), ("n.context_id", context_id)):
             if value is not None:
-                if not isinstance(value, str) or not _ID.fullmatch(value):
+                if not isinstance(value, str):
+                    raise TypeError(f"{column.split('.')[1]} must be an opaque ID")
+                if not _ID.fullmatch(value):
                     raise ValueError(f"{column.split('.')[1]} must be an opaque ID")
                 clauses.append(f"{column}=?")
                 parameters.append(value)
@@ -746,7 +755,7 @@ class EventStore:
             comparable = ("record_type", "record_id", "version", "schema_version", "source", "run_id", "parent_id", "provenance", "payload")
             if any(existing.get(field) != record.get(field) for field in comparable):
                 raise IdempotencyConflict(f"artifact record {record_id!r} has different content")
-            record_event_id = "event-record-" + sha256_bytes(f"artifact:{record_id}:1".encode("utf-8"))[:48]
+            record_event_id = "event-record-" + sha256_bytes(f"artifact:{record_id}:1".encode())[:48]
             artifact_event_id = "event-artifact-" + sha256_bytes(record_id.encode("utf-8"))[:48]
             record_event = self.get_event(record_event_id)
             artifact_event = self.get_event(artifact_event_id)
@@ -769,7 +778,7 @@ class EventStore:
         with self._transaction(self._connection.cursor()) as cursor:
             record_result = self._insert_record(cursor, normalized)
             version_event = {
-                "event_id": "event-record-" + sha256_bytes(f"artifact:{record_id}:1".encode("utf-8"))[:48],
+                "event_id": "event-record-" + sha256_bytes(f"artifact:{record_id}:1".encode())[:48],
                 "event_type": "record_version_created", "schema_version": SCHEMA_VERSION,
                 "timestamp_utc": record["created_at_utc"], "monotonic_ns": None, "run_id": run_id,
                 "correlation_id": record_id, "source": source, "severity": "info",
@@ -856,7 +865,7 @@ class EventStore:
         for step_index, action in enumerate(actions, start=1):
             action_id = action.get("action_id")
             if not isinstance(action_id, str):
-                raise ValueError(f"PG-03 action {step_index} has no action_id")
+                raise TypeError(f"PG-03 action {step_index} has no action_id")
             step_records.append({
                 "record_type": "step", "record_id": action_id, "version": 1,
                 "schema_version": SCHEMA_VERSION, "created_at_utc": _to_utc_z(action.get("timestamp_utc", created)),
@@ -874,7 +883,7 @@ class EventStore:
             event_type = source_row.get("event_type")
             event_id = source_row.get("event_id")
             if not isinstance(event_id, str) or not isinstance(event_type, str):
-                raise ValueError("PG-03 event row lacks event_id/event_type")
+                raise TypeError("PG-03 event row lacks event_id/event_type")
             frame_index = source_row.get("initial_frame", source_row.get("emulator_frame", source_row.get("next_frame")))
             frame_hash = source_row.get("initial_frame_sha256", source_row.get("frame_sha256"))
             frame_id = frame_by_index.get(frame_index) if isinstance(frame_index, int) else None

@@ -1,0 +1,51 @@
+# Run card PG-31 — auditoria local e backup sintético
+
+- **Run ID:** `run-pg31-audit-20261213`.
+- **Data:** 2026-12-13; consolidação final às 07:25 UTC.
+- **Checkout base:** `0ff7dd2ae0be26409ad2a9695f22ecf771288962` (PG-30); alterações PG-31 ainda não commitadas no preflight.
+- **Ambiente:** Windows 11, Python 3.12.3, Node 24.18.0/npm 11.5.2, Ruff 0.16.0, Rust/Cargo 1.98.1, Chromium/Playwright local.
+- **Dados do jogo:** ROM/save não lidos, copiados, abertos, empacotados ou enviados. Testes de backup usaram fixtures `synthetic` em diretório temporário e o runner limpou a fixture temporária de teste.
+
+## Execuções e resultados
+
+| Comando / ação | Exit | Duração / resultado |
+|---|---:|---|
+| `npm audit` antes da atualização (`apps/desktop/`) | 1 | 7 advisories moderados na cadeia `typescript-eslint` → `minimatch`; resultado negativo preservado na auditoria |
+| `npm install --save-dev --save-exact typescript-eslint@8.75.0` | 0 | 3,5 s; atualizou dependência existente/lockfile; instalador reportou 35 pacotes removidos, 4 alterados e 551 auditados |
+| `npm audit --audit-level=moderate` após atualização | 0 | zero vulnerabilidades; confirmação JSON final total=0 |
+| `npm run docs:catalog:check` (`apps/desktop/`) | 0 | 179 documentos; hash final registrado no run card PG-29 |
+| `ruff check python scripts tests` | 0 | 51 avisos preexistentes foram corrigidos em 16 arquivos; 6 capturas amplas preservadas com racional; saída final limpa |
+| `python -m compileall -q python scripts tests` | 0 | compilação sintática de pacotes, scripts e testes |
+| `python scripts/pg.py test` | 0 | 333 testes, 2 skips, 10,513 s; fixtures/suítes locais, sem ROM |
+| `python -m unittest tests.test_pg31_backup tests.test_pg31_audit tests.test_pg31_sbom -v` | — | 14 testes focados fazem parte da suíte final; round-trip, checksum, traversal, duplicatas, colisões, paths privados, schema e SBOM |
+| `npm run format:check` | 0 | 5 arquivos preexistentes formatados; todos os alvos passaram |
+| `npm run lint` / `npm test -- --watch=false` | 0 / 0 | lint passou; 5 arquivos e 12 testes passaram em 2,19 s |
+| `npm run build` | 0 | bundle UI completo; chunk principal 303,40 kB; documentação lazy 17,64 kB |
+| `npx playwright install chromium` / `npm run test:e2e` | 0 / 0 | Chromium local disponível; execução final 6/6 em 6,3 s |
+| Cargo fmt / clippy desktop e `pg-logging` | 0 | formatação e lints sem erro com toolchain pinada |
+| `cargo test` desktop e `pg-logging` | 0 | desktop: 0 testes Rust; logging: 2 testes passaram |
+| `cargo build --locked --release` / `npm run tauri:build` | 0 / 0 | executável Windows sem bundle produzido; linker emitiu aviso stdout não fatal; nenhum installer foi criado |
+| `python scripts/pg31_sbom.py` | 0 | CycloneDX 1.5, 948 componentes, 5 lockfiles, 9 licenças não declaradas; artefato SHA-256 `97064ebd8b6dc541868c2eb208422d1a6a508b27800638f33351c429cece26c2` |
+| `python scripts/pg31_audit.py` | 0 | 515 paths no índice staged, 729 ocorrências de paths na história pré-commit; 0 paths privados e 7/7 probes de ignore aprovados; não lê conteúdos |
+| `python scripts/pg31_backup.py` API em testes unitários | 0 | backup → verificação → restore íntegro em workspace sintético temporário; não exercita dados privados atuais |
+
+O SBOM agrega 534 componentes npm, 407 Cargo e 7 Python. Duas crates locais e sete entradas Python não declaram licença nos metadados usados. Cargo metadata não estava disponível offline inicialmente e baixou oito crates fixados no lockfile; dados de jogo não foram enviados.
+
+## Falhas e correções preservadas
+
+- A primeira busca presumiu um nome incorreto de prompt PG-31; o índice indicou `prompts/PG-31-auditoria-release.md` e o prompt correto foi lido antes da implementação.
+- Caminhos de docs/README e `pyproject.toml` inexistente foram tentados durante inventário; corrigidos após inspecionar os caminhos existentes.
+- Ruff global inicial reportou 51 problemas; uma correção automática removeu/ordenou importações e os casos restantes foram corrigidos ou documentados como captura intencional. A suíte completa passou depois.
+- `py_compile` recebeu glob no formato Unix que PowerShell não expande; substituído por `compileall`.
+- O primeiro SBOM não encontrou o shim `npm` pelo nome usado em `subprocess`; ajustado para `npm.cmd` no Windows e geração passou.
+- A primeira leitura de `pip inspect` falhou por codificação cp1252 em metadado Unicode; repetida com saída UTF-8. Uma consulta posterior apontou caminho de trabalho errado e não alterou arquivos.
+- Prettier inicial reportou cinco arquivos; todos foram formatados e a checagem final passou.
+- Uma guarda PowerShell de paths staged leu `$LASTEXITCODE` residual após `Select-String` e sinalizou falsamente um path privado; a inspeção direta não mostrou correspondências e a repetição por contagem da coleção confirmou zero.
+- Cargo metadata offline falhou por crates ausentes no cache; a chamada online respeitou lockfile e completou o inventário. Auditoria npm inicial encontrou advisories e foi corrigida.
+
+## Artefatos e limites
+
+- SBOM versionado: [`sbom-local.cdx.json`](sbom-local.cdx.json), vinculado pelos hashes dos cinco lockfiles.
+- Diagnóstico Ruff inicial e pós-correção: `.local/runs/run-pg31-audit-20261213/ruff-initial.json` e `ruff-after-auto.json` (privados/ignorados pelo Git).
+- O runner unittest usa diretórios sintéticos temporários removidos ao terminar; não existe backup de usuário persistido.
+- CI remoto ainda não foi executado neste card. Secret scanner, cargo-audit, pip-audit, licença própria, installer, restore de dados reais e release continuam pendentes.

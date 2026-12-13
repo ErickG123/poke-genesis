@@ -9,8 +9,8 @@ from unittest.mock import Mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from pokegenesis.emulator import RGBFrame  # noqa: E402
-from pokegenesis.mgba_adapter import MGBALuaAdapter  # noqa: E402
+from pokegenesis.emulator import RGBFrame
+from pokegenesis.mgba_adapter import MGBALuaAdapter
 
 
 class _Reader:

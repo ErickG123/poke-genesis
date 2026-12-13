@@ -1,0 +1,38 @@
+# Auditoria PG-31 — escopo e achados
+
+## Escopo executado
+
+Auditoria local de composição Git/histórico, dependências e lockfiles, npm advisories, toolchains, arquitetura e IPC desktop, storage/migrations, isolamento científico, organização de código, testes, configuração Tauri e ausência de workflows CI prévios. Nenhum conteúdo da ROM/save foi lido ou enviado. A ROM e save da raiz não aparecem em `git ls-files` e seguem cobertos pelo `.gitignore`.
+
+## Achados
+
+| ID | Severidade | Achado | Ação/evidência |
+|---|---|---|---|
+| SEC-31-01 | Alta | O status não suporta release completa: PG-08, PG-10..PG-30 parciais e gameplay observado `0/unknown` | Release bloqueada; [checklist](PG-31-release-checklist.md) |
+| SEC-31-02 | Alta | Não havia backup/restore seletivo | CLI PG-31 e teste sintético round-trip; sem backup de dados reais |
+| SEC-31-03 | Alta | Não havia workflow CI no repositório | `.github/workflows/ci.yml` executa Python, scanner Git, UI/E2E, npm audit, lint/build e Rust; resultado remoto depende da execução após push |
+| SEC-31-04 | Média | Auditoria npm inicial encontrou 7 advisories moderados em dependência transitiva `minimatch` | `typescript-eslint` atualizado de 8.72.2 para 8.75.0; `npm audit` final reportou 0 vulnerabilidades |
+| SEC-31-05 | Média | Não há licença própria da aplicação e há dois crates internos sem campo license | sem decisão legal presumida; distribuição bloqueada |
+| SEC-31-06 | Média | SBOMs/lockfiles Python não registram hashes; licença não é declarada em parte dos metadados Python | rastrear versões por lockfile; revisão manual antes de release |
+| SEC-31-07 | Média | `0.0.0` no `package.json` diverge de `0.1.0` em Tauri; falta changelog | manter bloqueio de versionamento até decisão de release |
+| SEC-31-08 | Média | Isolamento atual é ACL da aplicação/processos na mesma conta; CSP permite `style-src 'unsafe-inline'`; não há AppContainer | limite consta no threat model; revisão de IPC/capabilities e sandbox OS pendente |
+| SEC-31-09 | Baixa | Formatter e Ruff global acusaram arquivos preexistentes fora do padrão | 5 arquivos Prettier e 51 diagnósticos Ruff em 16 arquivos corrigidos; lint/revisão completa passou após testes de regressão |
+| SEC-31-10 | Média | Não há ferramenta de varredura de segredos no ambiente | Auditoria cobriu nomes de paths e `.gitignore`, não conteúdo textual/binário de toda a história; secret scan permanece pendente |
+
+## Componentes e fronteiras revisados
+
+- Tauri IPC está restrito ao capability `core:default`; CSP limita scripts e conexões a IPC/loopback, mas estilos inline continuam permitidos.
+- Migrations SQL são append-only por triggers em tabelas de eventos/artefatos; testes cobrem reabertura, integridade, rollback, hash/corrupção e blobs órfãos. Migração em bases de usuário e falha física continuam sem teste de restauração.
+- `.local/` é ignorado; ROM/save e extensões de dumps/savestates possuem regras globais. `.gitignore` não remove itens já rastreados nem limpa história.
+- `apps/desktop/package-lock.json`, dois Cargo locks e dois requirements locks fixam dependências em seus escopos. Não há pyproject/lockfile único que cubra todos os módulos Python.
+- Testes usam fixtures sintéticas; nenhum conteúdo real de jogo foi necessário para a auditoria PG-31.
+
+## Dependências e licenças
+
+O snapshot [CycloneDX](sbom-local.cdx.json) inclui 948 componentes deduplicados de cinco lockfiles: 534 npm, 407 Cargo e 7 Python. O hash do artefato está no run card PG-31. Nove componentes não declaram licença (dois crates internos próprios e sete componentes dos locks Python). `npm audit` inicial encontrou 7 advisories moderados na cadeia transitiva de `minimatch`; após atualizar `typescript-eslint` de 8.72.2 para 8.75.0, a auditoria completa reportou zero vulnerabilidades. `cargo metadata --locked` completou o grafo Tauri após baixar oito crates ausentes do cache; metadata e lockfile identificam 407 packages, mas dois crates próprios não declaram licença. Os requirements Python estão versionados, porém sem hashes; não há `pip-audit` instalado. O SBOM agregado é snapshot, não substitui análise de notices nem parecer de redistribuição.
+
+A varredura [`pg31_audit.py`](../../scripts/pg31_audit.py) lê somente nomes de caminhos Git, não conteúdos: no índice PG-31 staged encontrou zero caminhos privados e confirmou sete probes `.gitignore`. Foram 515 paths no índice e 729 ocorrências de path na história existente no instante pré-commit. A suíte também testa o classificador com nomes sintéticos.
+
+## Próximo gate
+
+Executar o CI remoto após push e revisar seus resultados; fechar licença/branding, decidir versão/changelog, validar instalador offline e desinstalação preservando `.local/`, exercitar restore com conjunto de dados permitido e threat model OS. Enquanto gameplay/benchmark/holdouts e dependências científicas estiverem incompletos, a release permanece BLOCKED.

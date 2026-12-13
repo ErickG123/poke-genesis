@@ -14,9 +14,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from pokegenesis.event_logging import configure_json_logging  # noqa: E402
-from pokegenesis.mgba_adapter import MGBALuaAdapter  # noqa: E402
-from pokegenesis.sessions import SessionManager, SessionMode  # noqa: E402
+from pokegenesis.event_logging import configure_json_logging
+from pokegenesis.mgba_adapter import MGBALuaAdapter
+from pokegenesis.sessions import SessionManager, SessionMode
 
 PROTOCOL_VERSION = "1.0.0"
 MAX_LINE_BYTES = 1024 * 1024
@@ -160,7 +160,7 @@ class DesktopBackend:
                 "started_at_utc": _utc_now(), "backend": "mGBA Lua TCP loopback",
                 "privacy": "private local artifact; not for Git",
             })
-        except BaseException as error:
+        except BaseException as error:  # noqa: BLE001 - always finish the connection state machine on thread failure.
             with self._lock:
                 if self._cancel_connect.is_set():
                     self._state = "STOPPED"

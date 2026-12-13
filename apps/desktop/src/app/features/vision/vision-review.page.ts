@@ -143,7 +143,9 @@ export class VisionReviewPage implements OnDestroy {
   private isReviewQueue(value: unknown): value is { schema_version: string; items: unknown[] } {
     if (!value || typeof value !== 'object') return false;
     const queue = value as { schema_version?: unknown; items?: unknown };
-    return queue.schema_version === '1.0.0' && Array.isArray(queue.items) && queue.items.length <= 10_000;
+    return (
+      queue.schema_version === '1.0.0' && Array.isArray(queue.items) && queue.items.length <= 10_000
+    );
   }
 
   private toReviewCandidate(value: unknown): ReviewCandidate {
@@ -161,15 +163,19 @@ export class VisionReviewPage implements OnDestroy {
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(candidate['frame_id'])) {
       throw new Error(this.i18n.t('vision.invalidQueue'));
     }
-    const rawText = typeof candidate['raw_text'] === 'string'
-      ? candidate['raw_text']
-      : typeof candidate['text'] === 'string'
-        ? candidate['text']
-        : '';
-    const correctedText = typeof candidate['normalized_text'] === 'string' ? candidate['normalized_text'] : rawText;
-    const state = typeof candidate['state'] === 'string' && SCREEN_STATES.includes(candidate['state'] as (typeof SCREEN_STATES)[number])
-      ? candidate['state']
-      : 'unknown';
+    const rawText =
+      typeof candidate['raw_text'] === 'string'
+        ? candidate['raw_text']
+        : typeof candidate['text'] === 'string'
+          ? candidate['text']
+          : '';
+    const correctedText =
+      typeof candidate['normalized_text'] === 'string' ? candidate['normalized_text'] : rawText;
+    const state =
+      typeof candidate['state'] === 'string' &&
+      SCREEN_STATES.includes(candidate['state'] as (typeof SCREEN_STATES)[number])
+        ? candidate['state']
+        : 'unknown';
     return {
       interventionId: item.intervention_id,
       frameId: candidate['frame_id'],

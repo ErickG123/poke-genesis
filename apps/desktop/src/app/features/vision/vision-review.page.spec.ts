@@ -17,19 +17,22 @@ describe('VisionReviewPage', () => {
     const file = {
       name: 'local-review-queue.json',
       size: 100,
-      text: async () => JSON.stringify({
-        schema_version: '1.0.0',
-        items: [{
-          intervention_id: 'review-001',
-          candidate: {
-            frame_id: 'frame-001',
-            raw_text: 'POKEM0N',
-            normalized_text: 'POKEM0N',
-            state: 'unknown',
-            confidence: 0.5,
-          },
-        }],
-      }),
+      text: async () =>
+        JSON.stringify({
+          schema_version: '1.0.0',
+          items: [
+            {
+              intervention_id: 'review-001',
+              candidate: {
+                frame_id: 'frame-001',
+                raw_text: 'POKEM0N',
+                normalized_text: 'POKEM0N',
+                state: 'unknown',
+                confidence: 0.5,
+              },
+            },
+          ],
+        }),
     };
     const input = { files: [file], value: 'local-review-queue.json' };
     await component.loadQueue({ target: input } as unknown as Event);
@@ -46,22 +49,29 @@ describe('VisionReviewPage', () => {
     const createObjectURL = vi.fn(() => 'blob:local-review');
     const revokeObjectURL = vi.fn();
     vi.stubGlobal('URL', { createObjectURL, revokeObjectURL });
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(VisionReviewPage);
     const component = fixture.componentInstance;
     const file = {
       name: 'local-review-queue.json',
       size: 100,
-      text: async () => JSON.stringify({
-        schema_version: '1.0.0',
-        items: [{
-          intervention_id: 'review-002',
-          candidate: { frame_id: 'frame-002', normalized_text: 'POKEM0N', state: 'dialogue' },
-        }],
-      }),
+      text: async () =>
+        JSON.stringify({
+          schema_version: '1.0.0',
+          items: [
+            {
+              intervention_id: 'review-002',
+              candidate: { frame_id: 'frame-002', normalized_text: 'POKEM0N', state: 'dialogue' },
+            },
+          ],
+        }),
     };
     await component.loadQueue({ target: { files: [file], value: '' } } as unknown as Event);
-    component.candidates.update((items) => items.map((item) => ({ ...item, correctedText: 'POKEMON' })));
+    component.candidates.update((items) =>
+      items.map((item) => ({ ...item, correctedText: 'POKEMON' })),
+    );
     component.reviewer.set('reviewer-local');
     component.markReviewed(component.candidates()[0]);
     component.exportReviews();

@@ -11,7 +11,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from pg05_backend import DesktopBackend, MAX_LINE_BYTES, PROTOCOL_VERSION, serve  # noqa: E402
+from pg05_backend import (
+    MAX_LINE_BYTES,
+    PROTOCOL_VERSION,
+    DesktopBackend,
+    serve,
+)
 
 
 class DesktopBackendProtocolTests(unittest.TestCase):

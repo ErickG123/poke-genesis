@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from pokegenesis.emulator import (  # noqa: E402
+from pokegenesis.emulator import (
     FRAME_HEIGHT,
     FRAME_WIDTH,
     EmulatorAdapter,

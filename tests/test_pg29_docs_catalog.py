@@ -4,8 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from pg29_docs_catalog import build_catalog, private_rom_fingerprints  # noqa: E402
-
+from pg29_docs_catalog import build_catalog, private_rom_fingerprints
 
 ROOT = Path(__file__).resolve().parents[1]
 

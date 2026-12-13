@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from pokegenesis.emulator import GbaButton  # noqa: E402
-from pokegenesis.mgba_adapter import MGBALuaAdapter  # noqa: E402
+from pokegenesis.emulator import GbaButton
+from pokegenesis.mgba_adapter import MGBALuaAdapter
 
 
 def main() -> int:
@@ -83,13 +83,13 @@ def main() -> int:
             and report["input_changed_frame_pixels"] is True
             and report["restore_pixels_match_snapshot"] is True
         )
-    except Exception as error:  # Preserve the failure evidence in the private run directory.
+    except Exception as error:  # noqa: BLE001 - preserve all runtime failure evidence in the private run directory.
         report["error"] = f"{type(error).__name__}: {error}"
         report["accepted"] = False
     finally:
         try:
             adapter.close()
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - record close failure after the primary run result.
             report["close_error"] = f"{type(error).__name__}: {error}"
     report["events_file"] = str(runtime_dir / "events.jsonl")
     print(json.dumps(report, ensure_ascii=False, sort_keys=True), flush=True)

@@ -36,20 +36,24 @@
 
   <section class="summary-grid" aria-label="{{ i18n.t('generations.summary') }}">
     <article class="summary-card">
-      <span>{{ i18n.t('generations.generationCount') }}</span
-      ><strong>{{ generationCount() | number }}</strong>
+      <span>{{ i18n.t('generations.generationCount') }}</span><strong>{{
+        generationCount() | number
+      }}</strong>
     </article>
     <article class="summary-card">
-      <span>{{ i18n.t('generations.messageCount') }}</span
-      ><strong>{{ messages().length | number }}</strong>
+      <span>{{ i18n.t('generations.messageCount') }}</span><strong>{{
+        messages().length | number
+      }}</strong>
     </article>
     <article class="summary-card">
-      <span>{{ i18n.t('generations.replicationCount') }}</span
-      ><strong>{{ replications().length | number }}</strong>
+      <span>{{ i18n.t('generations.replicationCount') }}</span><strong>{{
+        replications().length | number
+      }}</strong>
     </article>
     <article class="summary-card">
-      <span>{{ i18n.t('generations.conflictCount') }}</span
-      ><strong>{{ conflicts().length | number }}</strong>
+      <span>{{ i18n.t('generations.conflictCount') }}</span><strong>{{
+        conflicts().length | number
+      }}</strong>
     </article>
   </section>
 
@@ -113,8 +117,7 @@
               [class.rejected]="claim.decision === 'reject' || claim.status === 'rejected'"
             >
               <div class="claim-heading">
-                <strong>{{ claim.status }}</strong
-                ><span>{{ claim.decision }}</span>
+                <strong>{{ claim.status }}</strong><span>{{ claim.decision }}</span>
               </div>
               <p>{{ claim.statement }}</p>
               <small

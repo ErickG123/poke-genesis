@@ -39,6 +39,8 @@ INCLUDED_DIRS = (
     "scientist",
     "oracle",
     "security",
+    "operations",
+    "research",
 )
 EXCLUDED_PATHS = {
     "game/rom-identity.md",
@@ -96,7 +98,7 @@ def phase_statuses(root: Path) -> dict[str, str]:
     if not status_file.is_file():
         return {}
     result: dict[str, str] = {}
-    row = re.compile(r"^\|\s*(PG-\d{2})[^|]*\|\s*(PASS|PARTIAL|IN_PROGRESS|BLOCKED|FAIL|NOT_STARTED)\s*\|", re.I)
+    row = re.compile(r"^\|\s*(PG-\d{2})[^|]*\|\s*(PASS|PARTIAL|IN_PROGRESS|BLOCKED|FAIL|NOT_STARTED)\s*\|", re.IGNORECASE)
     for line in status_file.read_text(encoding="utf-8").splitlines():
         match = row.match(line)
         if match:

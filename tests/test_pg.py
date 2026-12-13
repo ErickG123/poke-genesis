@@ -4,8 +4,8 @@
 
 import json
 import shutil
-import subprocess
 import stat
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -132,9 +132,11 @@ class FoundationTests(unittest.TestCase):
     def test_symlink_guard_branch_with_mocked_path_metadata(self):
         with tempfile.TemporaryDirectory() as temporary:
             link = Path(temporary) / "linked.gba"
-            with patch("pg._is_link_or_junction", side_effect=lambda candidate: candidate.name == "linked.gba"):
-                with self.assertRaisesRegex(ValueError, "symlink or junction"):
-                    pg.validate_rom_path(link)
+            with (
+                patch("pg._is_link_or_junction", side_effect=lambda candidate: candidate.name == "linked.gba"),
+                self.assertRaisesRegex(ValueError, "symlink or junction"),
+            ):
+                pg.validate_rom_path(link)
 
     @unittest.skipUnless(shutil.which("pwsh"), "PowerShell is required to create a Windows junction")
     def test_real_junction_is_rejected(self):

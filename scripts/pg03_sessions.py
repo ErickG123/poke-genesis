@@ -15,8 +15,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from pokegenesis.mgba_adapter import MGBALuaAdapter  # noqa: E402
-from pokegenesis.sessions import SessionManager, SessionMode, replay_session  # noqa: E402
+from pokegenesis.mgba_adapter import MGBALuaAdapter
+from pokegenesis.sessions import (
+    SessionManager,
+    SessionMode,
+    replay_session,
+)
 
 RUNS = ROOT / ".local" / "runs"
 
@@ -161,7 +165,7 @@ def command_record(args: argparse.Namespace) -> int:
     except KeyboardInterrupt:
         manager.emergency_stop("keyboard_interrupt")
         status = 0
-    except BaseException as error:
+    except BaseException as error:  # noqa: BLE001 - transition the session and release input on any interruption.
         manager.fail(error)
         print(json.dumps({"status": "FAILED", "error": type(error).__name__}), file=sys.stderr, flush=True)
         status = 1

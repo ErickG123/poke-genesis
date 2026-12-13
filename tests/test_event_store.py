@@ -15,14 +15,16 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from pokegenesis.event_contracts import ContractError, SCHEMA_VERSION, validate_event, validate_record  # noqa: E402
-from pokegenesis.event_logging import JsonLogFormatter  # noqa: E402
-from pokegenesis.event_store import (  # noqa: E402
-    BlobIntegrityError,
+from pokegenesis.event_contracts import (
+    SCHEMA_VERSION,
+    ContractError,
+    validate_event,
+)
+from pokegenesis.event_logging import JsonLogFormatter
+from pokegenesis.event_store import (
     EventStore,
     IdempotencyConflict,
     StorageBudgetExceeded,
-    sha256_bytes,
 )
 
 
@@ -74,6 +76,16 @@ class EventStoreTests(unittest.TestCase):
         self.assertEqual(reopened._connection.execute("PRAGMA user_version").fetchone()[0], 2)
         self.assertEqual(reopened._connection.execute("PRAGMA journal_mode").fetchone()[0], "delete")
         self.assertEqual(reopened.verify_integrity()["status"], "PASS")
+
+    def test_knowledge_query_distinguishes_invalid_types_from_out_of_range_values(self):
+        with self.assertRaisesRegex(TypeError, "limit must be an integer"):
+            self.store.query_knowledge_nodes(limit="100")
+        with self.assertRaisesRegex(ValueError, "between 1 and 1000"):
+            self.store.query_knowledge_nodes(limit=1001)
+        with self.assertRaisesRegex(TypeError, "explicit boolean"):
+            self.store.query_knowledge_nodes(include_history="true")
+        with self.assertRaisesRegex(TypeError, "opaque ID"):
+            self.store.query_knowledge_nodes(variant_id=123)
 
     def test_event_is_idempotent_ordered_hashed_and_immutable(self):
         self.store.store_record(self.run_record())
@@ -281,9 +293,11 @@ class EventStoreTests(unittest.TestCase):
             self.store.export_run("run-test001", Path(self.temp.name) / "public.jsonl")
 
     def test_export_limit_is_explicit_instead_of_silently_truncating(self):
-        with patch.object(self.store, "event_count", return_value=100_001):
-            with self.assertRaisesRegex(ValueError, "100000-event export limit"):
-                self.store.export_run("run-large001", self.root / "exports/too-large.jsonl")
+        with (
+            patch.object(self.store, "event_count", return_value=100_001),
+            self.assertRaisesRegex(ValueError, "100000-event export limit"),
+        ):
+            self.store.export_run("run-large001", self.root / "exports/too-large.jsonl")
 
     def test_synthetic_pg03_session_ingests_records_events_idempotently_and_redacted(self):
         source = Path(self.temp.name) / "synthetic-session"

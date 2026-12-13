@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from pokegenesis.png import decode_rgb8_png  # noqa: E402
+from pokegenesis.png import decode_rgb8_png
 
 
 def _chunk(kind: bytes, payload: bytes) -> bytes:

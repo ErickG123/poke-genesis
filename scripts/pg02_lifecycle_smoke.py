@@ -12,13 +12,14 @@ import json
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from pokegenesis.mgba_adapter import MGBALuaAdapter  # noqa: E402
+from pokegenesis.mgba_adapter import MGBALuaAdapter
 
 
 def _process_count() -> int | None:
@@ -121,14 +122,14 @@ def main() -> int:
             and report["no_mgba_process_after_close"] is True
             and report["reconnect_passed"] is True
         )
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - preserve all runtime failure details in the run report.
         report["error"] = f"{type(error).__name__}: {error}"
         report["accepted"] = False
     finally:
         for current in (adapter, reconnect):
             try:
                 current.close()
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - record close failures and continue releasing resources.
                 report.setdefault("close_errors", []).append(
                     f"{type(error).__name__}: {error}"
                 )

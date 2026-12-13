@@ -1,0 +1,42 @@
+# SPEC-0031 — Auditoria, backup e release candidate
+
+- **Status/data:** PARTIAL / 2026-12-13.
+- **Dependências:** todas as fases; várias anteriores permanecem PARTIAL e impedem release de produto completo.
+- **Diagnóstico inicial:** há `.gitignore` para artefatos privados e checks locais por fase, porém não existe backup/restore operacional, workflow CI consolidado, inventário SBOM/licenças, release checklist ou procedimento único de auditoria. O app informa `0.0.0`, o README inicial está obsoleto e o desktop publica catálogo documental. ROM e save existem na raiz e não podem ser incluídos em testes/backup/pacote.
+- **Auditoria do checkout:** `firered.gba` e `firered.sav` não são rastreados; ambos são ignorados. A fase não os lerá, copiará ou abrirá.
+
+## Plano
+
+1. Auditar composição Git, dependências/lockfiles, CI, build, installer, logs, migrations, isolamento e afirmações de README; documentar cobertura e lacunas sem inspecionar conteúdo ROM/save.
+2. Implementar backup local seletivo de um diretório privado explícito, manifesto versionado com tamanho/SHA-256 e restore sem sobrescrita para workspace vazio; bloquear symlinks, traversal e extensões ROM/BIOS/save/dump; validar exclusivamente com fixture sintética.
+3. Adicionar testes de corrupção, traversal, duplicidade, symlink, extensões bloqueadas, restore íntegro e não sobrescrita; não criar backup dos dados existentes do usuário.
+4. Adicionar pipeline CI público sem dados de jogo, inventário local de dependências/licenças com limites e checklist de release; sem publicar release/tag.
+5. Atualizar README e guias de operação/segurança, índice de SPEC/ADR, status, cobertura, relatório PG-31 e run card de auditoria.
+6. Rodar suíte e builds locais pertinentes; registrar falhas/limitações e gate de release. Commit/push da fase foram autorizados pelo usuário.
+
+## Requisitos e critérios
+
+| ID | Critério | Evidência esperada |
+|---|---|---|
+| AUD-01 | PARTIAL | Árvore e nomes de paths da história não têm artefatos privados; secret scan de conteúdo não instalado |
+| AUD-02 | PARTIAL | Inventário, SBOM e checks realizados; Python/Rust license audit parcial e tools de advisory ausentes |
+| BKP-01 | PASS (software) | CLI exige diretório privado explícito, manifesto SHA-256 validado por fixture |
+| BKP-02 | PASS (software) | testes round-trip, corruption, traversal, duplicata, colisão, symlink mockado e destino ocupado; sem dados reais |
+| BKP-03 | PASS (software) | extensões de jogo bloqueadas, sem overwrite/delete; inspeção do código/testes |
+| CI-01 | PARTIAL | workflow Windows e validações locais equivalentes; execução remota ainda não observada |
+| REL-01 | PASS (gate fail-closed) | release checklist mantém publicação bloqueada por status, licença, versionamento e installer |
+| DOC-01 | PASS | README, manual, guia pesquisa, backup, auditoria, checklist e run card presentes |
+
+**Estado final:** PARTIAL; release pública BLOCKED.
+
+## Riscos e limites
+
+- SHA-256 detecta corrupção acidental, não autenticidade nem alteração deliberada do manifesto.
+- Backup ZIP não é criptografado. Permissões do usuário/sistema de arquivos protegem os arquivos em repouso; não guardar em local compartilhado. Criptografia de arquivo não será alegada.
+- ACLs Python e processos da mesma conta Windows não constituem sandbox contra processo malicioso com a conta do usuário.
+- Testes sintéticos verificam formato/código, não recuperabilidade dos dados privados atuais nem falha física de disco.
+- Não emitir tag, release, installer distribuível ou claim de produto concluído se os gates de gameplay, benchmark, segurança e dependências permanecerem BLOCKED/PARTIAL.
+
+## Estado final
+
+Será registrado após executar as validações. Estado PASS só é possível se todos os critérios aplicáveis e os gates de produto forem comprovados; caso contrário PARTIAL/BLOCKED com retomada explícita.

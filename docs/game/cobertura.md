@@ -130,3 +130,7 @@ Document Explorer apresenta documentos de protocolo e relatórios versionados a 
 ## PG-30 — benchmark e ablações
 
 PG-30 executou somente um preflight documental do protocolo. Nenhum agente, grupo, jogo, evaluator, holdout ou treinamento foi iniciado; não há resultado, métrica nem episódio para somar. `observed=0/unknown` permanece. Consulte [protocolo](../benchmarks/PG-30-protocol.md), [resultados NOT RUN](../benchmarks/PG-30-results.md) e [relatório PG-30](../reports/PG-30-report.md).
+
+## PG-31 — auditoria e backup
+
+A fase não altera cobertura de jogo: nenhuma ROM/save foi lida e nenhum episódio/frame foi produzido. Restore foi exercitado somente em fixture `synthetic` temporária. `observed=0/unknown` permanece.
