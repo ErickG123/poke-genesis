@@ -57,7 +57,7 @@ class ReferenceAtlasTests(unittest.TestCase):
         self.assertEqual(second["new_versions"], 0)
         self.assertEqual(second["idempotent_versions"], 7)
         with open_namespace(self.root, AccessRole.RESEARCHER, Namespace.REFERENCE_ATLAS, "read") as reference:
-            self.assertEqual(reference._store.database_path.parent, self.root / "atlas" / "reference")
+            self.assertEqual(reference._store.database_path.parent.resolve(), (self.root / "atlas" / "reference").resolve())
             integrity = reference.verify_integrity()
         self.assertEqual(integrity["status"], "PASS")
         verification = verify_catalog(private_root=self.root)

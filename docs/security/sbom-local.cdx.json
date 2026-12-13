@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:7e4d8761-97ef-54cf-bc1f-8e51cf00b0a3",
+  "serialNumber": "urn:uuid:3139c6f1-f3f8-546e-a33a-f080dad2bca1",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-13T07:36:27Z",
+    "timestamp": "2026-12-13T08:13:57Z",
     "tools": {
       "components": [
         {
@@ -22,7 +22,7 @@
     "properties": [
       {
         "name": "pokegenesis:lock-sha256:apps/desktop/package-lock.json",
-        "value": "8ca12cfab356dd50cbbd7cfa89ccb884a9b2605b66e8b3b85dfbfc948aac6e97"
+        "value": "1a2aaf7aa217229b18857deb5ba566133cb3fa1f5fca26bc09296f84586db803"
       },
       {
         "name": "pokegenesis:lock-sha256:apps/desktop/src-tauri/Cargo.lock",
@@ -9132,6 +9132,32 @@
     {
       "type": "library",
       "name": "@emnapi/core",
+      "version": "1.11.3",
+      "purl": "pkg:npm/%40emnapi/core@1.11.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "pokegenesis:ecosystem",
+          "value": "npm"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ccba52e5ab2311bee5abc8d82eadfb37a5ca684e350c87b1958d6b17fcf8fed225df0a35dd2aa6dbc7d1c9f22c2990fe359f263394682a4a56feb05cba84994a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@emnapi/core",
       "version": "2.0.0-alpha.6",
       "purl": "pkg:npm/%40emnapi/core@2.0.0-alpha.6",
       "scope": "required",
@@ -9184,6 +9210,32 @@
     {
       "type": "library",
       "name": "@emnapi/runtime",
+      "version": "1.11.3",
+      "purl": "pkg:npm/%40emnapi/runtime@1.11.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "pokegenesis:ecosystem",
+          "value": "npm"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5f3e13a72922ed7caba5b50ad6347502174075a5f2861638959de778ba1d9a1a6e59fcb63c040de41e3ab00894e2588e5c62e41f2a67fea53e8ef7d64826182c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@emnapi/runtime",
       "version": "2.0.0-alpha.6",
       "purl": "pkg:npm/%40emnapi/runtime@2.0.0-alpha.6",
       "scope": "required",
@@ -9230,6 +9282,32 @@
         {
           "alg": "SHA-512",
           "content": "25cad23f33ef66e359bc9a8f4c5f45c36e4b6ce27c6afcc556569fda0ae61f80a4bb4a063f8eed460a8f65a75c7e3dd8a1930790556709815b40cf08fa2e5013"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@emnapi/wasi-threads",
+      "version": "1.2.3",
+      "purl": "pkg:npm/%40emnapi/wasi-threads@1.2.3",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "pokegenesis:ecosystem",
+          "value": "npm"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "10b1017bc3ec2efbc9e9032bd332edf1f7ef3875bf75cd66dc213334c83b68952fddb31aa03b70d935f20c0c24601baba31c6e1c4c214532c949ee6cc9ae78ee"
         }
       ]
     },

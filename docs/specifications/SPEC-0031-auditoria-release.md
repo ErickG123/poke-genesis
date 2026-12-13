@@ -9,8 +9,8 @@
 
 1. Auditar composição Git, dependências/lockfiles, CI, build, installer, logs, migrations, isolamento e afirmações de README; documentar cobertura e lacunas sem inspecionar conteúdo ROM/save.
 2. Implementar backup local seletivo de um diretório privado explícito, manifesto versionado com tamanho/SHA-256 e restore sem sobrescrita para workspace vazio; bloquear symlinks, traversal e extensões ROM/BIOS/save/dump; validar exclusivamente com fixture sintética.
-3. Adicionar testes de corrupção, traversal, duplicidade, symlink, extensões bloqueadas, restore íntegro e não sobrescrita; não criar backup dos dados existentes do usuário.
-4. Adicionar pipeline CI público sem dados de jogo, inventário local de dependências/licenças com limites e checklist de release; sem publicar release/tag.
+3. Adicionar testes de corrupção, traversal, duplicidade, symlink, extensões bloqueadas, restore íntegro, não sobrescrita e contenção entre caminhos Windows longos/8.3; não criar backup dos dados existentes do usuário.
+4. Adicionar pipeline CI público sem dados de jogo, instalar os lockfiles de dependências necessários à suíte, inventário local de dependências/licenças com limites e checklist de release; sem publicar release/tag.
 5. Atualizar README e guias de operação/segurança, índice de SPEC/ADR, status, cobertura, relatório PG-31 e run card de auditoria.
 6. Rodar suíte e builds locais pertinentes; registrar falhas/limitações e gate de release. Commit/push da fase foram autorizados pelo usuário.
 
@@ -28,6 +28,12 @@
 | DOC-01 | PASS | README, manual, guia pesquisa, backup, auditoria, checklist e run card presentes |
 
 **Estado final:** PARTIAL; release pública BLOCKED.
+
+## Reteste de CI Windows — 2026-12-13
+
+As primeiras execuções remotas mostraram três diferenças do host local: o job Python não instalava NumPy/Gymnasium fixados pelos lockfiles; `Path.resolve()` produzia o alias curto Windows (`RUNNER~1`) enquanto validações usavam o caminho longo; e o npm local tinha `legacy-peer-deps=true`, ocultando peers opcionais ausentes no lockfile. O workflow agora instala `requirements-pg09.lock` e `requirements-pg14.lock`; a contenção de backup compara caminhos canônicos e percorre os componentes lexicais para continuar rejeitando symlinks; o teste PG-07 compara paths resolvidos. O desktop fixa `legacy-peer-deps=false` e as versões peer `@emnapi/core/runtime` 1.11.3 para manter o runtime wasm consistente.
+
+Evidência local após as correções: suíte Python completa com 341 testes e 1 skip; teste de backup com alias curto Windows passou. `npm ci`, `npm audit`, Prettier, lint, 12 testes unitários, build Angular e E2E 6/6 passaram. A CI remota destes commits de correção ainda deve ser executada para avaliar o runner; status permanece PARTIAL até lá.
 
 ## Riscos e limites
 

@@ -63,7 +63,9 @@ def _is_link_or_junction(path: Path) -> bool:
 
 def _within(path: Path, parent: Path) -> bool:
     try:
-        path.relative_to(parent)
+        # Windows may surface a long path in one input and its 8.3 alias in another.
+        # Resolve both for containment; symlink checks remain a separate fail-closed step.
+        path.resolve(strict=False).relative_to(parent.resolve(strict=False))
         return True
     except ValueError:
         return False
@@ -71,9 +73,12 @@ def _within(path: Path, parent: Path) -> bool:
 
 def _require_no_symlink_chain(path: Path, stop: Path) -> None:
     current = path
-    while current != stop:
+    resolved_stop = stop.resolve(strict=False)
+    while True:
         if _is_link_or_junction(current):
             raise BackupError(f"symlinks and reparse points are not accepted: {current.name}")
+        if current.resolve(strict=False) == resolved_stop:
+            break
         if current.parent == current:
             raise BackupError("path is outside the permitted root")
         current = current.parent

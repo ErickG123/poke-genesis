@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 import warnings
@@ -11,6 +12,7 @@ from unittest.mock import patch
 
 from pokegenesis.backups import (
     BackupError,
+    _within,
     create_backup,
     restore_backup,
     verify_backup,
@@ -74,6 +76,25 @@ class LocalBackupTests(unittest.TestCase):
             create_backup(self.root, outside, self.backup, "backup-synthetic")
         with self.assertRaisesRegex(BackupError, "inside .local/backups"):
             create_backup(self.root, self.source, self.root / "export.zip", "backup-synthetic")
+
+    def test_backup_accepts_windows_short_path_alias_for_private_source(self) -> None:
+        if os.name != "nt":
+            self.skipTest("Windows short-path aliases are specific to Windows")
+        import ctypes
+
+        buffer = ctypes.create_unicode_buffer(32768)
+        length = ctypes.windll.kernel32.GetShortPathNameW(
+            str(self.root / ".local"), buffer, len(buffer)
+        )
+        if not length:
+            self.skipTest("Windows short-path alias is unavailable")
+        short_local = Path(buffer.value)
+        if str(short_local).casefold() == str(self.root / ".local").casefold():
+            self.skipTest("filesystem did not provide a distinct short-path alias")
+        short_source = short_local / "runs" / "run-synthetic"
+        self.assertTrue(_within(short_source, self.root / ".local"))
+        created = create_backup(self.root, short_source, self.backup, "backup-short-path")
+        self.assertEqual(created.file_count, 2)
 
     def test_protected_game_files_are_rejected(self) -> None:
         protected = self.source / "fixture.sav"

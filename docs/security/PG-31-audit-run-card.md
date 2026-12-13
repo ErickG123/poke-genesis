@@ -73,6 +73,27 @@ O terceiro run `49083439701` mostrou os casos Python afetados: módulo de demons
 
 O job agora instalará esses lockfiles antes da suíte. A venv completa também passou nos testes de backup e atlas que tinham aparecido entre as falhas remotas; a causa desses casos no runner GitHub ainda requer reteste.
 
+## Reteste completo de CI Windows — run `49084173415`
+
+As anotações sanitizadas mostraram os detalhes que faltavam:
+
+- O job Python não instalava NumPy; os erros de backup/atlas vinham do caminho temporário em forma curta `C:\Users\RUNNER~1` produzido por `Path.resolve()`, comparado ao caminho longo `C:\Users\runneradmin`. A contenção agora canonicaliza os dois caminhos e a verificação de symlink continua inspecionando a cadeia lexical; o teste PG-07 compara paths resolvidos.
+- O npm do host local tinha `legacy-peer-deps=true`; isso ocultava a ausência dos peers `@emnapi/core/runtime@1.11.3` e `@emnapi/wasi-threads@1.2.3` exigidos por `@napi-rs/wasm-runtime`. O app agora fixa `legacy-peer-deps=false` e declara `@emnapi/core`/`@emnapi/runtime` 1.11.3 como dev dependencies; o lockfile foi regenerado sob a configuração estrita.
+- A execução `49084173415` ocorreu antes dessas correções; Python, `npm ci` e o segundo `npm ci` no job Rust falharam. Um novo workflow deve validar o commit que inclui as correções.
+
+| Comando / ação | Exit | Resultado |
+|---|---:|---|
+| suíte completa numa venv temporária com os locks PG-09/PG-14 | 0 | 341 testes, 1 skip, 17,845 s; sem dependências do Python global |
+| `ruff check python scripts tests` | 0 | sem diagnósticos após ordenação dos imports |
+| backup e atlas focados no Windows | 0 | 12 testes de backup e 5 de atlas passaram; teste de alias curto Windows executou e passou |
+| `npm ci` com `.npmrc` `legacy-peer-deps=false` | 0 | 553 pacotes, 0 vulnerabilidades |
+| `npm audit --audit-level=moderate` | 0 | zero vulnerabilidades |
+| `npm run format:check`, lint, Vitest e build | 0 | formatação/lint passaram, 12 testes e build Angular passaram |
+| `npm run test:e2e` | 0 | 6/6 testes Chromium passaram em 10,2 s |
+| `python scripts/pg31_sbom.py` | 0 | CycloneDX 1.5, 951 componentes, 5 lockfiles, 9 licenças ausentes; SHA-256 `335544b15e8df605fd70a33ffbd78a6c5c84cc5c9186c1f978e535eba40e174b` |
+
+O workflow remoto para o commit de correção ainda não foi observado. O estado PG-31/CI permanece PARTIAL até esse reteste; a suíte local não substitui a execução no runner GitHub.
+
 ## Artefatos e limites
 
 - SBOM versionado: [`sbom-local.cdx.json`](sbom-local.cdx.json), vinculado pelos hashes dos cinco lockfiles.

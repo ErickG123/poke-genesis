@@ -18,7 +18,7 @@ Antes da fase havia `.gitignore` defensivo e lockfiles por componente, mas não 
 - `python/pokegenesis/backups.py`, `scripts/pg31_backup.py` e schema `pg31-backup-manifest.schema.json`: archive ZIP local para uma pasta escolhida explicitamente sob `.local/`, manifesto com IDs/UTC/paths relativos/tamanhos/SHA-256, verificação integral e restore apenas em workspace novo/vazio; sem overwrite, expurgo ou rede. ROM, save, BIOS, savestate, dump, symlink/junction, path traversal, colisões, ZIP comprimido, membros duplicados e tamanhos acima dos limites são recusados.
 - `scripts/pg31_audit.py` verifica paths rastreados/históricos e sete probes de `.gitignore` sem ler conteúdos privados.
 - `.github/workflows/ci.yml` configura jobs Windows para Ruff/testes/scanner de paths, npm audit/formatação/lint/Vitest/build/Playwright e Rust fmt/clippy/test/build Tauri sem bundle. Sem upload de artifacts; resultados remotos aguardam push.
-- `scripts/pg31_sbom.py` gera CycloneDX 1.5 dos lockfiles npm/Cargo/Python. O snapshot possui 948 componentes: 534 npm, 407 Cargo e 7 Python; 9 metadados de licença não declarados (2 crates internos e 7 pacotes Python). Os hashes dos cinco lockfiles são calculados após normalizar finais de linha para que o SBOM continue verificável em checkouts Windows CRLF e Unix LF. Snapshot regenerado após a correção: SHA-256 `c638ec8731716829a367f79516eb72de6133b0d834dc6a1fa52ff1e792bffa1f`.
+- `scripts/pg31_sbom.py` gera CycloneDX 1.5 dos lockfiles npm/Cargo/Python. O snapshot atual possui 951 componentes: 537 npm, 407 Cargo e 7 Python; 9 metadados de licença não declarados (2 crates internos e 7 pacotes Python). Os hashes dos cinco lockfiles são calculados após normalizar finais de linha para checkouts Windows CRLF e Unix LF. Snapshot após as correções de lockfile: SHA-256 `335544b15e8df605fd70a33ffbd78a6c5c84cc5c9186c1f978e535eba40e174b`.
 - `typescript-eslint` foi atualizado de 8.72.2 para 8.75.0 após `npm audit` inicial detectar 7 advisories moderados em dependências `minimatch`. A auditoria npm completa após a atualização reportou zero vulnerabilidades.
 - O Ruff global apontou 51 diagnósticos anteriores em 16 arquivos. Foram corrigidos imports/style e tipos; exceções amplas de cleanup/falha foram mantidas com justificativa inline. Testes de regressão passaram.
 - README, manual de usuário, guia de pesquisa, guia backup/restore, release checklist, threat audit, índices, status e cobertura foram atualizados.
@@ -29,11 +29,11 @@ Windows 11, Python 3.12.3, Node 24.18.0/npm 11.5.2, Ruff 0.16.0 e Rust/Cargo 1.9
 
 | Comando | Resultado |
 |---|---|
-| `python scripts/pg.py test` | execução inicial: 333 testes, 2 skips; reteste após correção de portabilidade: 334 testes, 2 skips, exit 0; 16,607 s |
+| `python scripts/pg.py test` | execução inicial: 333 testes, 2 skips; reteste final numa venv com locks: 341 testes, 1 skip, exit 0; 17,845 s |
 | `ruff check python scripts tests` | exit 0, sem diagnósticos |
 | `python -m compileall -q python scripts tests` | exit 0 |
 | 14 testes focados PG-31 | incluídos na suíte completa; backup/restore, integridade, paths, schema e SBOM |
-| `python scripts/pg31_audit.py` | PASS; 515 paths versionados, 780 ocorrências históricas, 0 paths privados; 7/7 ignore probes |
+| `python scripts/pg31_audit.py` | PASS; 515 paths versionados, 797 ocorrências históricas, 0 paths privados; 7/7 ignore probes |
 | `npm audit --audit-level=moderate` | exit 0, zero vulnerabilidades após atualização |
 | Prettier, Angular lint, Vitest | exit 0; 12 testes unitários passaram |
 | Angular build | exit 0; bundle 303,40 kB raw inicial |
@@ -42,7 +42,7 @@ Windows 11, Python 3.12.3, Node 24.18.0/npm 11.5.2, Ruff 0.16.0 e Rust/Cargo 1.9
 | Cargo tests | exit 0; Tauri 0 testes, `pg-logging` 2 testes |
 | `cargo build --locked --release` | exit 0; warning não fatal do linker sobre `.lib/.exp` em stdout |
 | `npm run tauri:build` | exit 0; `.exe` release sem bundle produzido; sem installer |
-| `python scripts/pg31_sbom.py` | exit 0; 948 componentes, 9 licenças ausentes; hashes portáveis LF/CRLF |
+| `python scripts/pg31_sbom.py` | exit 0; 951 componentes, 9 licenças ausentes; hashes portáveis LF/CRLF |
 | backup → verify → restore em fixtures | passou em diretório temporário; origem `synthetic`, nenhum dado privado real |
 | catálogo PG-29 | regenerado após incluir documentação de operações, pesquisa e PG-31; check local e E2E 6/6 do snapshot final validados nesta fase |
 
@@ -55,7 +55,7 @@ O inventário npm e metadata Cargo consultam registries para advisories/pacotes 
 | AUD-01 árvore e história sem artefatos privados | PARTIAL | zero path privado, mas conteúdo histórico não foi submetido a scanner de segredos |
 | AUD-02 dependências/licenças/arquitetura | PARTIAL | npm audit PASS e SBOM gerado; 9 licenças ausentes, sem scanner advisory para Rust/Python |
 | BKP-01/BKP-02/BKP-03 contrato software | PASS (fixtures) | checksums/restore/fail-closed exercitados; sem restore real nem recuperação física |
-| CI-01 | PARTIAL | runs `49081821340`–`49083439701`: Python/desktop falharam; NumPy ausente foi reproduzido e os locks adicionados ao job; backup/atlas e npm ainda pedem reteste com detalhes sanitizados |
+| CI-01 | PARTIAL | runs `49081821340`–`49084173415`: Python/desktop/Rust falharam por ambiente Python sem locks, paths Windows 8.3 e peers npm ausentes. Correções locais passaram; novo run remoto pendente |
 | REL-01 | PASS como gate fail-closed | checklist não autoriza release com gates de gameplay/licença/versionamento em aberto |
 | DOC-01 | PASS | manual, guias, ADR/SPEC, cobertura, relatório e run card criados |
 
@@ -73,6 +73,6 @@ Cobertura observada antes/depois: permanece `0/unknown`. A fase não acessou emu
 
 ## Reteste da CI remota
 
-Após os pushes, as execuções `49081821340`, `49082829697` e `49083439701` reportaram falhas nos jobs Python/desktop; os logs completos são visíveis apenas após login com permissão no repositório e o endpoint de download respondeu 403. O run `49083439701` expôs nomes de falhas: a suíte PG-16 importa NumPy, mas o job só instalava Ruff. Uma venv temporária mínima reproduziu `ModuleNotFoundError: No module named 'numpy'`. Instalar os lockfiles PG-09/PG-14 numa venv temporária fez a suíte passar com 340 testes e 1 skip. O workflow agora instala esses locks e amplia as anotações para incluir exceções resumidas e códigos npm sanitizados; falhas de backup/atlas no runner serão reavaliadas no próximo run. `npm ci` passou numa extração limpa local com Node/npm fixados, mas a causa da falha no runner permanece desconhecida.
+As execuções remotas `49081821340`–`49084173415` foram consultadas pela API pública. O run `49084173415` expôs, via anotações sanitizadas, ausência de NumPy, diferenças entre paths Windows longos/8.3 e divergência de peers npm escondida pela configuração global local `legacy-peer-deps=true`. As correções foram aplicadas: workflow instala os locks Python; backup canonicaliza paths mantendo checagem lexical de symlink e o teste de atlas compara paths resolvidos; `.npmrc` fixa `legacy-peer-deps=false`, dev dependencies explicitam os peers `@emnapi` e o lockfile foi regenerado sem legacy peer resolution. A suíte local completa (341/1 skip), backup/atlas focados, `npm ci`, audit, formatação, lint, Vitest (12), build e E2E (6/6) passaram. SBOM atualizado contém 951 componentes e 9 licenças ausentes. A CI remota do commit final ainda está pendente; por isso CI-01 mantém PARTIAL.
 
 PG-31 termina **PARTIAL** com auditoria, CI, SBOM e backup de software exercitados em fixtures; produto e release permanecem bloqueados pelos gates acima. Nenhum resultado de gameplay, treino ou benchmark foi simulado.
