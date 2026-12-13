@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/pg26-plan.schema.json",
+  "title": "PokéGenesis PG-26 Skill Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status", "mode", "observed_facts", "goal_facts", "skill_ids", "actions", "cost", "predicted_effects", "predicted_effects_are_observed", "simulated"],
+  "properties": {
+    "schema_version": {"const": "pg26-plan-v1"},
+    "status": {"enum": ["plan_ready", "no_plan"]},
+    "mode": {"const": "VISION_ONLY"},
+    "observed_facts": {"type": "array", "items": {"type": "string"}},
+    "goal_facts": {"type": "array", "items": {"type": "string"}},
+    "skill_ids": {"type": "array", "items": {"type": "string"}},
+    "actions": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["buttons", "frames"], "properties": {"buttons": {"type": "integer", "minimum": 0, "maximum": 1023}, "frames": {"type": "integer", "minimum": 1, "maximum": 60000}}}},
+    "cost": {"type": ["integer", "null"], "minimum": 0},
+    "predicted_effects": {"type": "array", "items": {"type": "string"}},
+    "predicted_effects_are_observed": {"const": false},
+    "simulated": {"type": "boolean"},
+    "blocked_reason": {"type": "string"},
+    "blocking_unknown_facts": {"type": "array", "items": {"type": "string"}},
+    "source": {"enum": ["reviewed_skill_card", "test_fixture"]},
+    "replan": {"type": "object", "additionalProperties": false, "required": ["failed_skill_id", "observations_changed"], "properties": {"failed_skill_id": {"type": "string"}, "observations_changed": {"const": false}}}
+  }
+}
