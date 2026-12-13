@@ -38,7 +38,7 @@ export const routes: Routes = [
   {
     path: 'training',
     loadComponent: () =>
-      import('./features/empty-feature.page').then((module) => module.EmptyFeaturePage),
+      import('./features/training/training-arena.page').then((module) => module.TrainingArenaPage),
     data: { titleKey: 'nav.training' },
   },
   {

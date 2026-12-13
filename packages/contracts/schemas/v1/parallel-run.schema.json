@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/parallel-run.schema.json",
+  "title": "PokéGenesis PG-28 parallel run summary",
+  "type": "object",
+  "required": ["schema_version", "run_id", "status", "execution_kind", "simulated", "mode", "mp_start_method", "max_workers", "reserved_cpu_units_peak", "reserved_memory_bytes", "reserved_disk_bytes", "duration_seconds", "worker_results", "resource_snapshot", "journal_verification", "worker_journal_verification", "code_commit", "dirty_tree_sha256", "config_sha256"],
+  "properties": {
+    "schema_version": {"const": "pg28-v1"},
+    "run_id": {"type": "string", "pattern": "^run-pg28-[a-z0-9][a-z0-9-]{0,70}$"},
+    "status": {"enum": ["completed", "completed_with_failures"]},
+    "execution_kind": {"const": "synthetic_process_scheduler_smoke"},
+    "simulated": {"const": true},
+    "mode": {"const": "VISION_ONLY"},
+    "mp_start_method": {"const": "spawn"},
+    "max_workers": {"type": "integer", "minimum": 1, "maximum": 8},
+    "reserved_cpu_units_peak": {"type": "integer", "minimum": 1},
+    "reserved_memory_bytes": {"type": "integer", "minimum": 1},
+    "reserved_disk_bytes": {"type": "integer", "minimum": 1},
+    "duration_seconds": {"type": "number", "minimum": 0},
+    "code_commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "dirty_tree_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "config_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "worker_results": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/workerResult"}},
+    "resource_snapshot": {"$ref": "#/$defs/resourceSnapshot"},
+    "journal_verification": {"$ref": "#/$defs/journalVerification"},
+    "worker_journal_verification": {"type": "object", "additionalProperties": {"$ref": "#/$defs/journalVerification"}}
+  },
+  "$defs": {
+    "journalVerification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["valid", "event_count", "head_sha256"],
+      "properties": {"valid": {"const": true}, "event_count": {"type": "integer", "minimum": 0}, "head_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+    },
+    "workerResult": {
+      "type": "object", "required": ["worker_id", "attempt", "status", "result", "error", "pid"],
+      "properties": {
+        "worker_id": {"type": "string"}, "attempt": {"type": ["integer", "null"]},
+        "status": {"enum": ["completed", "failed", "cancelled", "budget_exceeded", "blocked"]},
+        "result": {"type": ["object", "null"]}, "error": {"type": ["string", "null"]},
+        "pid": {"type": ["integer", "null"]}
+      }
+    },
+    "resourceSnapshot": {
+      "type": "object", "required": ["schema_version", "sampled_at_utc", "cpu", "memory", "disk", "gpu"],
+      "properties": {
+        "schema_version": {"const": "pg28-v1"}, "sampled_at_utc": {"type": "string", "format": "date-time"},
+        "cpu": {"type": "object"}, "memory": {"type": "object"}, "disk": {"type": "object"}, "gpu": {"type": "object"}
+      }
+    }
+  }
+}

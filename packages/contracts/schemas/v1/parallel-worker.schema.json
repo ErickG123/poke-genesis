@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/parallel-worker.schema.json",
+  "title": "PokéGenesis PG-28 isolated worker manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "worker_id", "attempt", "experiment_id", "variant_id", "worker_kind", "mode", "simulated", "rom_sha256", "save_namespace", "seed", "priority", "budget", "code_commit", "config_sha256", "dirty_tree_sha256", "created_at_utc"],
+  "properties": {
+    "schema_version": {"const": "pg28-v1"},
+    "run_id": {"$ref": "#/$defs/id"},
+    "worker_id": {"$ref": "#/$defs/id"},
+    "attempt": {"type": "integer", "minimum": 0},
+    "experiment_id": {"$ref": "#/$defs/id"},
+    "variant_id": {"$ref": "#/$defs/id"},
+    "worker_kind": {"enum": ["synthetic_probe", "synthetic_failure", "synthetic_crash_once"]},
+    "mode": {"const": "VISION_ONLY"},
+    "simulated": {"const": true},
+    "rom_sha256": {"type": "null"},
+    "save_namespace": {"type": "null"},
+    "seed": {"type": "integer", "minimum": 0},
+    "priority": {"type": "integer"},
+    "budget": {"$ref": "#/$defs/budget"},
+    "code_commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "config_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "dirty_tree_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "created_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$"},
+    "budget": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_steps", "wall_seconds", "cpu_units", "memory_bytes", "disk_bytes"],
+      "properties": {
+        "max_steps": {"type": "integer", "minimum": 1, "maximum": 10000},
+        "wall_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 300},
+        "cpu_units": {"type": "integer", "minimum": 1},
+        "memory_bytes": {"type": "integer", "minimum": 1},
+        "disk_bytes": {"type": "integer", "minimum": 1, "maximum": 1073741824}
+      }
+    }
+  }
+}

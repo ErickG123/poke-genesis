@@ -118,3 +118,7 @@ Nenhum candidato/experimento causal FireRed foi gerado ou executado. O motor sin
 ## PG-26 — planejamento híbrido e missão de tutorial
 
 Na sessão real de 2026-12-13, dois comandos A ×1 + neutral ×60 avançaram duas páginas do tutorial. START ×1 + neutral ×60 foi aceito com cue de abertura do menu visível, mas a imagem final repetiu o hash da preflight; não houve menu observado. Em missão separada, A ×1 + neutral ×60 avançou uma página de diálogo introdutório e verificou o helper de autorização atômica em mGBA real; a primeira tentativa de integração, que não carregou o Lua, expirou antes do handshake e não enviou comandos. A revisão visual do diálogo não é anotação humana nem avaliação OCR. Nenhuma dessas transições cria fato de mapa/mecânica, cobertura `observed` ou dado de treino; as contagens ``observed=0/unknown`` permanecem iguais. `.local/runs/` contém traces e imagens privados. Consulte [relatório PG-26](../reports/PG-26-report.md) e [relatório PG-10](../reports/PG-10-report.md).
+
+## PG-28 — infraestrutura de treinamento paralelo
+
+O smoke PG-28 executou workers locais sintéticos em processos Windows `spawn`, com falha e crash injetados, tentativas isoladas e journals verificáveis. Não acessou ROM, save ou jogo, e não treinou modelo. O preflight PG-15 retornou BLOCKED; nenhuma experiência ou episódio de jogo foi adicionado. A cobertura observada permanece `0/unknown`. Consulte [run card](../training/PG-28-parallel-run-card.md), [resource report](../training/PG-28-resource-report.md) e [relatório PG-28](../reports/PG-28-report.md).
