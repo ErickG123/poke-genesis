@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg19-analysis-v1",
+  "title": "PokéGenesis PG-19 experiment analysis",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "hypothesis_id", "protocol_sha256", "predicted_direction", "status", "simulated", "treatment", "control", "risk_difference", "newcombe_wilson_interval", "familywise_alpha", "missing_fraction", "independent_replicates", "run_ids", "evidence_refs", "design_ready", "data_ready", "limitations"],
+  "properties": {
+    "schema_version": {"const": "pg19-v1"},
+    "experiment_id": {"type": "string", "minLength": 1},
+    "hypothesis_id": {"type": "string", "minLength": 1},
+    "protocol_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "predicted_direction": {"enum": ["increase", "decrease", "difference_unknown"]},
+    "status": {"enum": ["supported", "refuted", "inconclusive"]},
+    "simulated": {"type": "boolean"},
+    "treatment": {"$ref": "#/$defs/arm"},
+    "control": {"$ref": "#/$defs/arm"},
+    "risk_difference": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
+    "newcombe_wilson_interval": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -1, "maximum": 1}},
+    "familywise_alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+    "missing_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+    "independent_replicates": {"type": "integer", "minimum": 0},
+    "run_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "design_ready": {"type": "boolean"},
+    "data_ready": {"type": "boolean"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "arm": {
+      "type": "object",
+      "required": ["successes", "failures", "missing", "n_observed", "rate", "wilson_interval"],
+      "properties": {
+        "successes": {"type": "integer", "minimum": 0},
+        "failures": {"type": "integer", "minimum": 0},
+        "missing": {"type": "integer", "minimum": 0},
+        "n_observed": {"type": "integer", "minimum": 0},
+        "rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "wilson_interval": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 1}}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

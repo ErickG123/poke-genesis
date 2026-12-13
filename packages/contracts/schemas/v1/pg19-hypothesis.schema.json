@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg19-hypothesis-v1",
+  "title": "PokéGenesis PG-19 proposed hypothesis",
+  "type": "object",
+  "required": ["schema_version", "hypothesis_id", "context", "antecedent", "intervention", "outcome", "predicted_direction", "alternative", "null_hypothesis", "status", "evidence_kind", "evidence_refs", "source_event_ids", "causal_claim", "simulated", "association_summary"],
+  "properties": {
+    "schema_version": {"const": "pg19-v1"},
+    "hypothesis_id": {"type": "string", "minLength": 1},
+    "context": {"type": "string", "minLength": 1},
+    "antecedent": {"type": "string", "minLength": 1},
+    "intervention": {"type": "string", "minLength": 1},
+    "outcome": {"type": "string", "minLength": 1},
+    "predicted_direction": {"enum": ["increase", "decrease", "difference_unknown"]},
+    "alternative": {"type": "string", "minLength": 1},
+    "null_hypothesis": {"type": "string", "minLength": 1},
+    "status": {"const": "proposed"},
+    "evidence_kind": {"const": "association_candidate"},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "source_event_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "causal_claim": {"const": false},
+    "simulated": {"type": "boolean"},
+    "association_summary": {"type": "object"}
+  },
+  "additionalProperties": false
+}

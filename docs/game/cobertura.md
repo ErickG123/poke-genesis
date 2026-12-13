@@ -94,3 +94,7 @@ Nenhuma observação de jogo foi acrescentada. Snapshots sintéticos e hashes de
 ## PG-18 — memória científica e experimento de tela título
 
 PG-18 adicionou sete nós versionados a `agent_knowledge` (`observation`, `claim`, `hypothesis`, `experiment`, dois `evidence_link` e `rule_revision`). A captura real privada do mGBA observa somente a tela título e o prompt PRESS START. A tentativa única com Return não comprovou entrada no menu/gameplay; a variação visual do prompt e ausência de telemetry deixam a hipótese inconclusiva. Os dados estão no namespace privado, `simulated=false`, com PNGs, hashes e cadeia de 7 arestas em `.local/runs/run-pg18-vision-observation-20261212/real-observation-manifest.json`. Nenhum fato de mapa/mecânica foi promovido ao namespace `observed`, que permanece 0/unknown. Testes e fixtures continuam synthetic. Veja [SPEC-0018](../specifications/SPEC-0018-memoria-cientifica.md), [timeline PG-18](../knowledge/PG-18-timeline.md), [rule card](../knowledge/PG-18-rule-card-title-start.md) e [relatório](../reports/PG-18-report.md).
+
+## PG-19 — hipóteses causais
+
+Nenhum candidato/experimento causal FireRed foi gerado ou executado. O motor sintético exige VISION_ONLY/proveniência explícita e marca fixtures; associação não é causalidade. `observed=0/unknown`, sem mudança de coverage. Veja [SPEC-0019](../specifications/SPEC-0019-descoberta-causal.md), [protocolo](../causal/PG-19-experiment-protocol.md), [análise](../causal/PG-19-statistical-analysis.md) e [relatório](../reports/PG-19-report.md).

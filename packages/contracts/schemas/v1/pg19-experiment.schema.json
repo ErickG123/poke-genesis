@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg19-experiment-v1",
+  "title": "PokéGenesis PG-19 preregistered experiment",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "hypothesis_id", "status", "mode", "simulated", "context", "intervention", "control", "outcome", "predicted_direction", "confounders", "randomized", "assignment_seed_sha256", "assignment_order", "assignments_by_replicate", "sample_size_per_arm", "independent_replicates_required", "budget", "analysis", "stopping_rule", "execution_started", "protocol_sha256"],
+  "properties": {
+    "schema_version": {"const": "pg19-v1"},
+    "experiment_id": {"type": "string", "minLength": 1},
+    "hypothesis_id": {"type": "string", "minLength": 1},
+    "status": {"const": "planned"},
+    "mode": {"const": "VISION_ONLY"},
+    "simulated": {"type": "boolean"},
+    "context": {"type": "string", "minLength": 1},
+    "intervention": {"type": "string", "minLength": 1},
+    "control": {"type": "string", "minLength": 1},
+    "outcome": {"type": "string", "minLength": 1},
+    "predicted_direction": {"enum": ["increase", "decrease", "difference_unknown"]},
+    "confounders": {"type": "array", "items": {"type": "string"}},
+    "randomized": {"const": true},
+    "assignment_seed_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "assignment_order": {"type": "array", "items": {"enum": ["treatment", "control"]}, "minItems": 2},
+    "assignments_by_replicate": {"type": "array", "items": {"type": "object", "required": ["replicate", "assignment_order"]}},
+    "sample_size_per_arm": {"type": "integer", "minimum": 1},
+    "independent_replicates_required": {"type": "integer", "minimum": 1},
+    "budget": {"type": "object", "required": ["max_steps", "max_wall_seconds"]},
+    "analysis": {"type": "object", "required": ["alpha", "minimum_effect", "maximum_missing_fraction", "comparison_family_size", "multiple_comparison_adjustment"]},
+    "stopping_rule": {"type": "string", "minLength": 1},
+    "execution_started": {"const": false},
+    "protocol_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false
+}

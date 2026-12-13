@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-08 e PG-10 a PG-18 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação.
+PG-08 e PG-10 a PG-18 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -27,6 +27,7 @@ PG-08 e PG-10 a PG-18 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | `docs/reports/PG-16-report.md`; 190 testes/1 skip; sem demonstração elegível, BC real BLOCKED |
 | PG-17 Multiverso e experimentação contrafactual | PARTIAL | PG-03, PG-04, PG-06 PASS | 14 testes focados e suíte workspace 190 passou/1 skip; movimento real BLOCKED; `docs/reports/PG-17-report.md` |
 | PG-18 Memória científica e grafo de conhecimento | PARTIAL | PG-04/06/09 PASS; PG-13 PARTIAL | 11 testes focados; suíte workspace 190 passou/1 skip; integridade real PASS (7 nós/7 arestas); observação real de título, hipótese/experimento/regra inconclusivos; `docs/reports/PG-18-report.md` |
+| PG-19 Hipóteses e descoberta causal | PARTIAL | PG-17/18 PARTIAL | 16 testes focados, suíte 206/1 skip; protocolos/estatística testados sinteticamente; GAME-01 BLOCKED |
 
 ## Índice de fases
 
@@ -51,7 +52,7 @@ PG-08 e PG-10 a PG-18 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | SPEC-0016/ADR-0015; 190 testes/1 skip; sem RGB demos ou treino BC |
 | PG-17 Multiverso e experimentação contrafactual | PARTIAL | PG-03, PG-04, PG-06 PASS | SPEC-0017/ADR-0016; 190 testes/1 skip; snapshot store, branches LAB, A/B/no-op sintéticos; movimento real BLOCKED |
 | PG-18 Memória científica e grafo de conhecimento | PARTIAL | PG-04, PG-06, PG-09 PASS, PG-13 PARTIAL | SPEC-0018/ADR-0017; suíte 190/1 skip, captura real de título e cadeia inconclusiva; PG-13 e validação de gameplay pendentes; relatório PG-18 |
-| PG-19 Hipóteses e descoberta causal | NOT_STARTED | PG-17, PG-18 |
+| PG-19 Hipóteses e descoberta causal | PARTIAL | PG-17/18 PARTIAL | SPEC-0019/ADR-0018; 16 testes focados, suíte 206/1 skip; GAME-01 sem execução real |
 | PG-20 Agente cientista autônomo | NOT_STARTED | PG-12, PG-17, PG-18, PG-19 |
 | PG-21 Mecânicas de terreno e encontros | NOT_STARTED | PG-20 |
 | PG-22 Descoberta de mecânicas de batalha | NOT_STARTED | PG-13, PG-17, PG-20 |
