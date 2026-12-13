@@ -112,7 +112,14 @@ def evaluate_campaign(plan: Mapping[str, Any], results: Sequence[Mapping[str, An
         frame_count = row.get("frames_consumed")
         commands = row.get("commands_sent")
         steps = row.get("effective_steps")
+        effective_steps_provenance = row.get("effective_steps_provenance")
         refs = row.get("evidence_refs")
+        effective_steps_valid = (
+            steps is None and effective_steps_provenance == "unknown"
+        ) or (
+            isinstance(steps, int) and not isinstance(steps, bool) and steps >= 0
+            and effective_steps_provenance in {"agent_observation", "human_review"}
+        )
         valid = (
             row.get("simulated") is False and row.get("mode") == "VISION_ONLY"
             and row.get("closed") is True and row.get("branch_id") == assignment["branch_id"]
@@ -120,12 +127,14 @@ def evaluate_campaign(plan: Mapping[str, Any], results: Sequence[Mapping[str, An
             and isinstance(refs, list) and bool(refs) and all(isinstance(ref, str) and ref.strip() for ref in refs)
             and isinstance(frame_count, int) and not isinstance(frame_count, bool) and frame_count == assignment["frame_budget"]
             and isinstance(commands, int) and commands >= 0 and not isinstance(commands, bool)
-            and isinstance(steps, int) and steps >= 0 and not isinstance(steps, bool)
+            and effective_steps_valid
         )
         if valid:
             accepted.append({"assignment_id": assignment_id, "strategy": assignment["strategy"], "context_id": assignment["context_id"],
                              "frames_consumed": frame_count, "commands_sent": commands,
-                             "effective_steps": steps, "evidence_refs": refs})
+                             "effective_steps": steps,
+                             "effective_steps_provenance": effective_steps_provenance,
+                             "evidence_refs": refs})
         else:
             rejected.append({"assignment_id": assignment_id, "reason": "missing_or_inconsistent_real_evidence"})
     by_strategy = {strategy: sum(item["strategy"] == strategy for item in accepted) for strategy in STRATEGIES}

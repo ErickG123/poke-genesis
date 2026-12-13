@@ -50,7 +50,8 @@ class PG21CampaignTests(unittest.TestCase):
         assignment = plan["assignments"][0]
         result = evaluate_campaign(plan, [{"assignment_id": assignment["assignment_id"], "branch_id": assignment["branch_id"],
             "mode": "VISION_ONLY", "simulated": True, "closed": True, "protocol_sha256": plan["protocol_sha256"],
-            "evidence_refs": ["fixture"], "frames_consumed": 300, "commands_sent": 1, "effective_steps": 1}])
+            "evidence_refs": ["fixture"], "frames_consumed": 300, "commands_sent": 1,
+            "effective_steps": 1, "effective_steps_provenance": "human_review"}])
         self.assertEqual(result["accepted_assignments"], 0)
         self.assertEqual(result["rejected"][0]["reason"], "missing_or_inconsistent_real_evidence")
 
@@ -59,7 +60,8 @@ class PG21CampaignTests(unittest.TestCase):
         assignment = plan["assignments"][0]
         result_row = {"assignment_id": assignment["assignment_id"], "branch_id": assignment["branch_id"],
             "mode": "VISION_ONLY", "simulated": False, "closed": True, "protocol_sha256": plan["protocol_sha256"],
-            "evidence_refs": ["ev-1"], "frames_consumed": 300, "commands_sent": 20, "effective_steps": 5}
+            "evidence_refs": ["ev-1"], "frames_consumed": 300, "commands_sent": 20,
+            "effective_steps": 5, "effective_steps_provenance": "human_review"}
         result = evaluate_campaign(plan, [result_row])
         self.assertEqual(result["accepted_assignments"], 1)
         result_row["frames_consumed"] = 299
@@ -70,10 +72,24 @@ class PG21CampaignTests(unittest.TestCase):
         assignment = plan["assignments"][0]
         row = {"assignment_id": assignment["assignment_id"], "branch_id": assignment["branch_id"],
             "mode": "VISION_ONLY", "simulated": False, "closed": True, "protocol_sha256": plan["protocol_sha256"],
-            "evidence_refs": ["ev-1"], "frames_consumed": 300, "commands_sent": 20, "effective_steps": 5}
+            "evidence_refs": ["ev-1"], "frames_consumed": 300, "commands_sent": 20,
+            "effective_steps": 5, "effective_steps_provenance": "human_review"}
         result = evaluate_campaign(plan, [row, copy.deepcopy(row)])
         self.assertEqual(result["accepted_assignments"], 1)
         self.assertEqual(result["rejected"][0]["reason"], "unknown_or_duplicate_assignment")
+
+    def test_unknown_effective_steps_remain_null_and_are_accepted_as_manifest_only(self):
+        plan = self.plan()
+        assignment = plan["assignments"][0]
+        row = {"assignment_id": assignment["assignment_id"], "branch_id": assignment["branch_id"],
+            "mode": "VISION_ONLY", "simulated": False, "closed": True,
+            "protocol_sha256": plan["protocol_sha256"], "evidence_refs": ["ev-unknown"],
+            "frames_consumed": 300, "commands_sent": 20, "effective_steps": None,
+            "effective_steps_provenance": "unknown"}
+        result = evaluate_campaign(plan, [row])
+        self.assertEqual(result["accepted_assignments"], 1)
+        self.assertIsNone(result["assignments"][0]["effective_steps"])
+        self.assertEqual(result["assignments"][0]["effective_steps_provenance"], "unknown")
 
     def test_run_requires_explicit_vision_only_and_real_intent(self):
         plan = self.plan()
