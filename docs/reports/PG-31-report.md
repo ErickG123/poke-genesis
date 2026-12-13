@@ -18,7 +18,7 @@ Antes da fase havia `.gitignore` defensivo e lockfiles por componente, mas não 
 - `python/pokegenesis/backups.py`, `scripts/pg31_backup.py` e schema `pg31-backup-manifest.schema.json`: archive ZIP local para uma pasta escolhida explicitamente sob `.local/`, manifesto com IDs/UTC/paths relativos/tamanhos/SHA-256, verificação integral e restore apenas em workspace novo/vazio; sem overwrite, expurgo ou rede. ROM, save, BIOS, savestate, dump, symlink/junction, path traversal, colisões, ZIP comprimido, membros duplicados e tamanhos acima dos limites são recusados.
 - `scripts/pg31_audit.py` verifica paths rastreados/históricos e sete probes de `.gitignore` sem ler conteúdos privados.
 - `.github/workflows/ci.yml` configura jobs Windows para Ruff/testes/scanner de paths, npm audit/formatação/lint/Vitest/build/Playwright e Rust fmt/clippy/test/build Tauri sem bundle. Sem upload de artifacts; resultados remotos aguardam push.
-- `scripts/pg31_sbom.py` gera CycloneDX 1.5 dos lockfiles npm/Cargo/Python. O snapshot possui 948 componentes: 534 npm, 407 Cargo e 7 Python; 9 metadados de licença não declarados (2 crates internos e 7 pacotes Python). Hash SHA-256 `97064ebd8b6dc541868c2eb208422d1a6a508b27800638f33351c429cece26c2`, ancorado aos hashes dos cinco lockfiles.
+- `scripts/pg31_sbom.py` gera CycloneDX 1.5 dos lockfiles npm/Cargo/Python. O snapshot possui 948 componentes: 534 npm, 407 Cargo e 7 Python; 9 metadados de licença não declarados (2 crates internos e 7 pacotes Python). Os hashes dos cinco lockfiles são calculados após normalizar finais de linha para que o SBOM continue verificável em checkouts Windows CRLF e Unix LF. Snapshot regenerado após a correção: SHA-256 `c638ec8731716829a367f79516eb72de6133b0d834dc6a1fa52ff1e792bffa1f`.
 - `typescript-eslint` foi atualizado de 8.72.2 para 8.75.0 após `npm audit` inicial detectar 7 advisories moderados em dependências `minimatch`. A auditoria npm completa após a atualização reportou zero vulnerabilidades.
 - O Ruff global apontou 51 diagnósticos anteriores em 16 arquivos. Foram corrigidos imports/style e tipos; exceções amplas de cleanup/falha foram mantidas com justificativa inline. Testes de regressão passaram.
 - README, manual de usuário, guia de pesquisa, guia backup/restore, release checklist, threat audit, índices, status e cobertura foram atualizados.
@@ -29,11 +29,11 @@ Windows 11, Python 3.12.3, Node 24.18.0/npm 11.5.2, Ruff 0.16.0 e Rust/Cargo 1.9
 
 | Comando | Resultado |
 |---|---|
-| `python scripts/pg.py test` | 333 testes, 2 skips, exit 0; 10,513 s |
+| `python scripts/pg.py test` | execução inicial: 333 testes, 2 skips; reteste após correção de portabilidade: 334 testes, 2 skips, exit 0; 16,607 s |
 | `ruff check python scripts tests` | exit 0, sem diagnósticos |
 | `python -m compileall -q python scripts tests` | exit 0 |
 | 14 testes focados PG-31 | incluídos na suíte completa; backup/restore, integridade, paths, schema e SBOM |
-| `python scripts/pg31_audit.py` | PASS; 496 paths no índice e 729 ocorrências históricas, 0 paths privados; 7/7 ignore probes |
+| `python scripts/pg31_audit.py` | PASS; 515 paths versionados, 780 ocorrências históricas, 0 paths privados; 7/7 ignore probes |
 | `npm audit --audit-level=moderate` | exit 0, zero vulnerabilidades após atualização |
 | Prettier, Angular lint, Vitest | exit 0; 12 testes unitários passaram |
 | Angular build | exit 0; bundle 303,40 kB raw inicial |
@@ -42,7 +42,7 @@ Windows 11, Python 3.12.3, Node 24.18.0/npm 11.5.2, Ruff 0.16.0 e Rust/Cargo 1.9
 | Cargo tests | exit 0; Tauri 0 testes, `pg-logging` 2 testes |
 | `cargo build --locked --release` | exit 0; warning não fatal do linker sobre `.lib/.exp` em stdout |
 | `npm run tauri:build` | exit 0; `.exe` release sem bundle produzido; sem installer |
-| `python scripts/pg31_sbom.py` | exit 0; 948 componentes, 9 licenças ausentes |
+| `python scripts/pg31_sbom.py` | exit 0; 948 componentes, 9 licenças ausentes; hashes portáveis LF/CRLF |
 | backup → verify → restore em fixtures | passou em diretório temporário; origem `synthetic`, nenhum dado privado real |
 | catálogo PG-29 | regenerado após incluir documentação de operações, pesquisa e PG-31; check local e E2E 6/6 do snapshot final validados nesta fase |
 
@@ -55,7 +55,7 @@ O inventário npm e metadata Cargo consultam registries para advisories/pacotes 
 | AUD-01 árvore e história sem artefatos privados | PARTIAL | zero path privado, mas conteúdo histórico não foi submetido a scanner de segredos |
 | AUD-02 dependências/licenças/arquitetura | PARTIAL | npm audit PASS e SBOM gerado; 9 licenças ausentes, sem scanner advisory para Rust/Python |
 | BKP-01/BKP-02/BKP-03 contrato software | PASS (fixtures) | checksums/restore/fail-closed exercitados; sem restore real nem recuperação física |
-| CI-01 | PARTIAL | workflow e checks locais preparados; CI remoto pendente após push |
+| CI-01 | PARTIAL | execução remota `49081821340`: jobs Python/desktop falharam e Rust ficou em execução; logs protegidos por autenticação. Reteste limpo local passou; correção do hash LF/CRLF segue para nova CI |
 | REL-01 | PASS como gate fail-closed | checklist não autoriza release com gates de gameplay/licença/versionamento em aberto |
 | DOC-01 | PASS | manual, guias, ADR/SPEC, cobertura, relatório e run card criados |
 
@@ -70,5 +70,9 @@ Cobertura observada antes/depois: permanece `0/unknown`. A fase não acessou emu
 - Backup não é criptografado, não tem assinatura/rotação, e round-trip real de dados privados não foi executado.
 - Threat model permanece na fronteira da aplicação/conta local; AppContainer/ACL OS e sandbox de processo não foram verificados.
 - CI GitHub remoto deve ser revisado depois que o push disparar o workflow. Não foi criada tag nem release.
+
+## Reteste da CI remota
+
+Após o push, a execução `49081821340` foi consultada pela API pública: Python e desktop falharam; Rust continuava `in_progress`. Os logs são visíveis apenas após login com permissão no repositório, e o download de job logs retornou 403. O comando local de CI Python em checkout real continuou passando. Uma extração sem `.git` inicialmente produziu falsos negativos nos probes de ignore e revelou a sensibilidade real do hash de lockfiles a CRLF/LF. A normalização portátil e um teste de regressão foram adicionados; a suíte local passou com 334 testes e 2 skips. `npm ci` foi repetido numa extração limpa com Node/npm idênticos e passou. O resultado remoto dessa correção permanece pendente.
 
 PG-31 termina **PARTIAL** com auditoria, CI, SBOM e backup de software exercitados em fixtures; produto e release permanecem bloqueados pelos gates acima. Nenhum resultado de gameplay, treino ou benchmark foi simulado.

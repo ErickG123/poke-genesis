@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:9f151715-fafe-5ea6-8a01-06b13e0d7fb0",
+  "serialNumber": "urn:uuid:7e4d8761-97ef-54cf-bc1f-8e51cf00b0a3",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-13T07:11:21Z",
+    "timestamp": "2026-12-13T07:36:27Z",
     "tools": {
       "components": [
         {
@@ -34,11 +34,11 @@
       },
       {
         "name": "pokegenesis:lock-sha256:requirements-pg09.lock",
-        "value": "541e074d3ff5eb53ac1220312aa485ee823a1493a604432a412c375fc3c02915"
+        "value": "628fe169775dcc7491e219d32418a575d2a0938cf4ca418b1a0a2efce20d52ed"
       },
       {
         "name": "pokegenesis:lock-sha256:requirements-pg14.lock",
-        "value": "727c269f4b758fbca5389d78dba940b3272b728a02a7d83813e54f53aec93380"
+        "value": "9e8aef271d80e1e207bc7234668b7ade405c58cc3d4e7b742f2ba3f6d500d91e"
       }
     ]
   },

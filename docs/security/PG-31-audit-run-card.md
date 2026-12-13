@@ -1,7 +1,7 @@
 # Run card PG-31 — auditoria local e backup sintético
 
 - **Run ID:** `run-pg31-audit-20261213`.
-- **Data:** 2026-12-13; consolidação final às 07:25 UTC.
+- **Data:** 2026-12-13; consolidação inicial às 07:25 UTC, reteste de portabilidade depois do primeiro push.
 - **Checkout base:** `0ff7dd2ae0be26409ad2a9695f22ecf771288962` (PG-30); alterações PG-31 ainda não commitadas no preflight.
 - **Ambiente:** Windows 11, Python 3.12.3, Node 24.18.0/npm 11.5.2, Ruff 0.16.0, Rust/Cargo 1.98.1, Chromium/Playwright local.
 - **Dados do jogo:** ROM/save não lidos, copiados, abertos, empacotados ou enviados. Testes de backup usaram fixtures `synthetic` em diretório temporário e o runner limpou a fixture temporária de teste.
@@ -16,7 +16,7 @@
 | `npm run docs:catalog:check` (`apps/desktop/`) | 0 | 179 documentos; hash final registrado no run card PG-29 |
 | `ruff check python scripts tests` | 0 | 51 avisos preexistentes foram corrigidos em 16 arquivos; 6 capturas amplas preservadas com racional; saída final limpa |
 | `python -m compileall -q python scripts tests` | 0 | compilação sintática de pacotes, scripts e testes |
-| `python scripts/pg.py test` | 0 | 333 testes, 2 skips, 10,513 s; fixtures/suítes locais, sem ROM |
+| `python scripts/pg.py test` (antes do push inicial) | 0 | 333 testes, 2 skips, 10,513 s; fixtures/suítes locais, sem ROM |
 | `python -m unittest tests.test_pg31_backup tests.test_pg31_audit tests.test_pg31_sbom -v` | — | 14 testes focados fazem parte da suíte final; round-trip, checksum, traversal, duplicatas, colisões, paths privados, schema e SBOM |
 | `npm run format:check` | 0 | 5 arquivos preexistentes formatados; todos os alvos passaram |
 | `npm run lint` / `npm test -- --watch=false` | 0 / 0 | lint passou; 5 arquivos e 12 testes passaram em 2,19 s |
@@ -25,8 +25,9 @@
 | Cargo fmt / clippy desktop e `pg-logging` | 0 | formatação e lints sem erro com toolchain pinada |
 | `cargo test` desktop e `pg-logging` | 0 | desktop: 0 testes Rust; logging: 2 testes passaram |
 | `cargo build --locked --release` / `npm run tauri:build` | 0 / 0 | executável Windows sem bundle produzido; linker emitiu aviso stdout não fatal; nenhum installer foi criado |
-| `python scripts/pg31_sbom.py` | 0 | CycloneDX 1.5, 948 componentes, 5 lockfiles, 9 licenças não declaradas; artefato SHA-256 `97064ebd8b6dc541868c2eb208422d1a6a508b27800638f33351c429cece26c2` |
+| `python scripts/pg31_sbom.py` (snapshot inicial) | 0 | CycloneDX 1.5, 948 componentes, 5 lockfiles, 9 licenças não declaradas; artefato SHA-256 `97064ebd8b6dc541868c2eb208422d1a6a508b27800638f33351c429cece26c2` |
 | `python scripts/pg31_audit.py` | 0 | 515 paths no índice staged, 729 ocorrências de paths na história pré-commit; 0 paths privados e 7/7 probes de ignore aprovados; não lê conteúdos |
+| `npm run docs:catalog` / `npm run docs:catalog:check` (`apps/desktop/`) | 0 / 0 | 179 documentos; novo SHA-256 `2a1ce9c5c3d3557a39f71e1b12fe05a6dc93ccade180c89aceaa5224b1cace47` |
 | `python scripts/pg31_backup.py` API em testes unitários | 0 | backup → verificação → restore íntegro em workspace sintético temporário; não exercita dados privados atuais |
 
 O SBOM agrega 534 componentes npm, 407 Cargo e 7 Python. Duas crates locais e sete entradas Python não declaram licença nos metadados usados. Cargo metadata não estava disponível offline inicialmente e baixou oito crates fixados no lockfile; dados de jogo não foram enviados.
@@ -43,9 +44,26 @@ O SBOM agrega 534 componentes npm, 407 Cargo e 7 Python. Duas crates locais e se
 - Uma guarda PowerShell de paths staged leu `$LASTEXITCODE` residual após `Select-String` e sinalizou falsamente um path privado; a inspeção direta não mostrou correspondências e a repetição por contagem da coleção confirmou zero.
 - Cargo metadata offline falhou por crates ausentes no cache; a chamada online respeitou lockfile e completou o inventário. Auditoria npm inicial encontrou advisories e foi corrigida.
 
+## Reteste remoto de portabilidade — commit inicial `2a4710c`
+
+O push inicial iniciou a execução GitHub Actions `49081821340`. A API pública mostrou `python` e `desktop` com falha; `rust` seguia `in_progress` na última consulta. A interface pública exige login para abrir os logs e o endpoint de download respondeu HTTP 403 (`Must have admin rights to Repository`), então as mensagens detalhadas não foram obtidas.
+
+Reprodução sem `.git` em uma extração temporária de `git archive` identificou que o teste de ignore falha ali por falta do repositório Git (exit 128; não representa checkout de CI) e encontrou três falhas reais no teste do SBOM: os hashes dos cinco lockfiles foram calculados a partir dos bytes originais, sensíveis à conversão CRLF/LF do checkout Windows. A correção normaliza finais de linha para LF antes de gerar/verificar o hash. O novo teste cobre equivalência LF/CRLF.
+
+| Comando / ação | Exit | Resultado |
+|---|---:|---|
+| `npm ci` em extração temporária limpa; Node 24.18.0/npm 11.5.2 | 0 | 550 pacotes instalados, zero vulnerabilidades; falha remota não reproduzida localmente, provável dependência de rede/runner ainda não confirmada |
+| `python -m unittest tests.test_pg31_sbom -v` | 0 | 2 testes passaram, incluindo estabilidade entre finais LF/CRLF |
+| `python scripts/pg.py test` | 0 | 334 testes, 2 skips, 16,607 s; fixtures e validação local, sem ROM |
+| `ruff check python scripts tests` | 0 | sem diagnósticos |
+| `python scripts/pg31_audit.py` | 0 | PASS; 515 paths versionados, 780 ocorrências históricas, 0 paths privados, 7/7 probes |
+| `python scripts/pg31_sbom.py` | 0 | 948 componentes, 5 lockfiles, 9 licenças ausentes; novo snapshot SHA-256 `c638ec8731716829a367f79516eb72de6133b0d834dc6a1fa52ff1e792bffa1f` |
+
+O snapshot foi regenerado após a correção. A repetição remota do workflow no commit de correção é necessária para confirmar a hipótese de CRLF e reavaliar o erro de rede em `npm ci`.
+
 ## Artefatos e limites
 
 - SBOM versionado: [`sbom-local.cdx.json`](sbom-local.cdx.json), vinculado pelos hashes dos cinco lockfiles.
 - Diagnóstico Ruff inicial e pós-correção: `.local/runs/run-pg31-audit-20261213/ruff-initial.json` e `ruff-after-auto.json` (privados/ignorados pelo Git).
 - O runner unittest usa diretórios sintéticos temporários removidos ao terminar; não existe backup de usuário persistido.
-- CI remoto ainda não foi executado neste card. Secret scanner, cargo-audit, pip-audit, licença própria, installer, restore de dados reais e release continuam pendentes.
+- Secret scanner, cargo-audit, pip-audit, licença própria, installer, restore de dados reais e release continuam pendentes.

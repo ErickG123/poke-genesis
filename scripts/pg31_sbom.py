@@ -45,6 +45,11 @@ def _component_license(expression: str | None) -> list[dict[str, Any]]:
     return [{"license": {"expression": expression}}]
 
 
+def _canonical_lockfile_bytes(content: bytes) -> bytes:
+    """Normalize checkout line endings before deriving a portable lock digest."""
+    return content.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
 def _npm_components() -> list[dict[str, Any]]:
     npm_command = "npm.cmd" if sys.platform == "win32" else "npm"
     sbom = _run_json(
@@ -141,7 +146,8 @@ def build_sbom() -> dict[str, Any]:
                 current["licenses"] = component["licenses"]
 
     lock_hashes = {
-        path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in LOCKFILES
+        path.relative_to(ROOT).as_posix(): hashlib.sha256(_canonical_lockfile_bytes(path.read_bytes())).hexdigest()
+        for path in LOCKFILES
     }
     tauri_config = json.loads((ROOT / "apps/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
     digest_seed = json.dumps(lock_hashes, sort_keys=True, separators=(",", ":"))
