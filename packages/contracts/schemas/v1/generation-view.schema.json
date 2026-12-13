@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/generation-view.schema.json",
+  "title": "PokéGenesis local generation lineage view",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "created_at_utc", "access_mode", "generations", "events", "privacy"],
+  "properties": {
+    "schema_version": {"const": "pg27-view-v1"},
+    "created_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "access_mode": {"const": "VISION_ONLY"},
+    "generations": {"type": "array", "items": {"$ref": "generation-manifest.schema.json"}},
+    "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+    "privacy": {"const": "local_file_only_no_upload"}
+  },
+  "$defs": {
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "event_id", "sequence", "created_at_utc", "source", "event_type", "access_mode", "payload", "previous_hash", "event_hash"],
+      "properties": {
+        "schema_version": {"const": "pg27-v1"}, "event_id": {"type": "string", "minLength": 1},
+        "sequence": {"type": "integer", "minimum": 1}, "created_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+        "source": {"const": "pg27_generation_ledger"},
+        "event_type": {"enum": ["generation_created", "agent_message", "inheritance_decision", "claim_replication_review", "claim_conflict_recorded", "generation_outcome"]},
+        "access_mode": {"const": "VISION_ONLY"}, "payload": {"type": "object"},
+        "previous_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "event_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/generation-message.schema.json",
+  "title": "PokéGenesis structured generation message",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "message_id", "created_at_utc", "generation_id", "sender_id", "role", "access_mode", "proposal_kind", "claim_refs", "evidence_refs", "body", "rights", "critic_test"],
+  "properties": {
+    "schema_version": {"const": "pg27-v1"},
+    "message_id": {"$ref": "#/$defs/id"}, "created_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "generation_id": {"$ref": "#/$defs/id"}, "sender_id": {"$ref": "#/$defs/id"},
+    "role": {"enum": ["explorer", "scientist", "critic", "teacher", "strategist"]},
+    "access_mode": {"const": "VISION_ONLY"},
+    "proposal_kind": {"enum": ["observation_question", "claim_proposal", "hypothesis", "experiment_proposal", "falsifiable_test", "inheritance_note", "task_plan"]},
+    "claim_refs": {"type": "array", "items": {"$ref": "#/$defs/ref"}},
+    "evidence_refs": {"type": "array", "items": {"$ref": "#/$defs/ref"}},
+    "body": {"type": "string", "minLength": 1, "maxLength": 8000},
+    "rights": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "critic_test": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/criticTest"}]}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "ref": {"type": "object", "additionalProperties": false, "required": ["id", "version"], "properties": {"id": {"$ref": "#/$defs/id"}, "version": {"type": "integer", "minimum": 1}}},
+    "criticTest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["null_hypothesis", "alternative_hypothesis", "intervention", "control", "refuting_outcome", "budget"],
+      "properties": {
+        "null_hypothesis": {"type": "string", "minLength": 1}, "alternative_hypothesis": {"type": "string", "minLength": 1},
+        "intervention": {"type": "string", "minLength": 1}, "control": {"type": "string", "minLength": 1},
+        "refuting_outcome": {"type": "string", "minLength": 1},
+        "budget": {
+          "type": "object", "additionalProperties": false,
+          "required": ["steps", "frames", "branches", "wall_seconds", "tokens"],
+          "properties": {
+            "steps": {"type": "integer", "minimum": 0}, "frames": {"type": "integer", "minimum": 0},
+            "branches": {"type": "integer", "minimum": 0}, "wall_seconds": {"type": "number", "exclusiveMinimum": 0},
+            "tokens": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    }
+  }
+}

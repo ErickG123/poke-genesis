@@ -1,0 +1,203 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">{{ i18n.t('generations.eyebrow') }}</p>
+    <h1>{{ i18n.t('generations.title') }}</h1>
+    <p class="page-description">{{ i18n.t('generations.description') }}</p>
+  </div>
+</section>
+
+<section class="import-panel" aria-labelledby="generation-import-title">
+  <div>
+    <h2 id="generation-import-title">{{ i18n.t('generations.importTitle') }}</h2>
+    <p>{{ i18n.t('generations.localNotice') }}</p>
+  </div>
+  <label class="import-button">
+    <span>{{ i18n.t('generations.importButton') }}</span>
+    <input type="file" accept="application/json,.json" (change)="loadExport($event)" />
+  </label>
+</section>
+
+@if (error()) {
+  <p class="error-banner" role="alert">{{ error() }}</p>
+}
+
+@if (!view()) {
+  <section class="empty-state">
+    <h2>{{ i18n.t('generations.emptyTitle') }}</h2>
+    <p>{{ i18n.t('generations.emptyBody') }}</p>
+  </section>
+} @else {
+  <div class="loaded-source">
+    <span
+      >{{ i18n.t('generations.loadedFile') }}: <strong>{{ sourceName() }}</strong></span
+    >
+    <span class="status-pill">VISION_ONLY</span>
+  </div>
+
+  <section class="summary-grid" aria-label="{{ i18n.t('generations.summary') }}">
+    <article class="summary-card">
+      <span>{{ i18n.t('generations.generationCount') }}</span
+      ><strong>{{ generationCount() | number }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>{{ i18n.t('generations.messageCount') }}</span
+      ><strong>{{ messages().length | number }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>{{ i18n.t('generations.replicationCount') }}</span
+      ><strong>{{ replications().length | number }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>{{ i18n.t('generations.conflictCount') }}</span
+      ><strong>{{ conflicts().length | number }}</strong>
+    </article>
+  </section>
+
+  <section class="content-section" aria-labelledby="lineage-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">{{ i18n.t('generations.lineageEyebrow') }}</p>
+        <h2 id="lineage-title">{{ i18n.t('generations.lineageTitle') }}</h2>
+      </div>
+      <p>{{ i18n.t('generations.lineageNote') }}</p>
+    </div>
+    <div class="generation-list">
+      @for (generation of view()?.generations; track generation.generation_id) {
+        <article class="generation-card" id="generation-{{ generation.generation_id }}">
+          <div class="generation-card-heading">
+            <div>
+              <span class="role-label">{{ generation.role }}</span>
+              <h3>{{ generation.generation_id }}</h3>
+            </div>
+            <span class="status-pill">{{
+              generationStatus(generation.generation_id, generation.status)
+            }}</span>
+          </div>
+          <dl>
+            <div>
+              <dt>{{ i18n.t('generations.parents') }}</dt>
+              <dd>
+                @for (parentId of generation.parent_ids; track parentId) {
+                  <a href="#generation-{{ parentId }}">{{ parentId }}</a>
+                } @empty {
+                  <span>{{ i18n.t('generations.root') }}</span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ i18n.t('generations.sources') }}</dt>
+              <dd>
+                @for (
+                  source of generation.source_refs;
+                  track source.run_id + ':' + source.record_id + ':' + source.version
+                ) {
+                  <span>{{ source.run_id }} / {{ source.record_id }} v{{ source.version }} </span>
+                } @empty {
+                  <span>—</span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ i18n.t('generations.inheritance') }}</dt>
+              <dd>{{ generation.inheritance.join(', ') }}</dd>
+            </div>
+            <div>
+              <dt>{{ i18n.t('generations.model') }}</dt>
+              <dd>{{ generation.model_id }}</dd>
+            </div>
+          </dl>
+          @for (claim of generation.inherited_claims; track claim.claim_id + ':' + claim.version) {
+            <div
+              class="claim-card"
+              [class.uncertain]="claim.status === 'inconclusive' || claim.status === 'proposed'"
+              [class.rejected]="claim.decision === 'reject' || claim.status === 'rejected'"
+            >
+              <div class="claim-heading">
+                <strong>{{ claim.status }}</strong
+                ><span>{{ claim.decision }}</span>
+              </div>
+              <p>{{ claim.statement }}</p>
+              <small
+                >{{ i18n.t('generations.source') }}: {{ claim.claim_id }} v{{ claim.version }} ·
+                {{ claim.context_id }} · {{ claim.namespace }}</small
+              >
+              <small
+                >{{ i18n.t('generations.evidence') }}: {{ claim.evidence_refs.join(', ') }}</small
+              >
+              <small>{{ i18n.t('generations.decisionReason') }}: {{ claim.decision_reason }}</small>
+            </div>
+          }
+        </article>
+      } @empty {
+        <p class="empty-inline">{{ i18n.t('generations.noGenerations') }}</p>
+      }
+    </div>
+  </section>
+
+  <section class="two-column">
+    <article class="content-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">{{ i18n.t('generations.messagesEyebrow') }}</p>
+          <h2>{{ i18n.t('generations.messagesTitle') }}</h2>
+        </div>
+      </div>
+      @for (event of messages(); track event.sequence) {
+        <div class="message-card">
+          <span class="role-label">{{ $any(event.payload['message'])?.['role'] }}</span>
+          <p>{{ $any(event.payload['message'])?.['body'] }}</p>
+          <small
+            >{{ i18n.t('generations.messageKind') }}:
+            {{ $any(event.payload['message'])?.['proposal_kind'] }} ·
+            {{ event.created_at_utc | date: 'medium' }}</small
+          >
+        </div>
+      } @empty {
+        <p class="empty-inline">{{ i18n.t('generations.noMessages') }}</p>
+      }
+    </article>
+    <article class="content-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">{{ i18n.t('generations.reviewEyebrow') }}</p>
+          <h2>{{ i18n.t('generations.reviewTitle') }}</h2>
+        </div>
+      </div>
+      @for (event of replications(); track event.sequence) {
+        <div class="review-card">
+          <strong
+            >{{ i18n.t('generations.replication') }} · {{ $any(event.payload)['relation'] }}</strong
+          >
+          <p>{{ $any(event.payload)['rationale'] }}</p>
+          <small
+            >{{ i18n.t('generations.sourceStatus') }}:
+            {{ $any(event.payload)['source_status_preserved'] }} ·
+            {{ i18n.t('generations.proposedStatus') }}:
+            {{ $any(event.payload)['new_rule_status'] }}</small
+          >
+        </div>
+      }
+      @for (event of conflicts(); track event.sequence) {
+        <div class="review-card conflict">
+          <strong
+            >{{ i18n.t('generations.conflict') }} · {{ $any(event.payload)['resolution'] }}</strong
+          >
+          <p>{{ $any(event.payload)['rationale'] }}</p>
+          <small
+            >{{ i18n.t('generations.context') }}: {{ $any(event.payload)['context_id'] }}</small
+          >
+        </div>
+      }
+      @for (claim of rejected(); track claim.claim_id + ':' + claim.version) {
+        <div class="review-card conflict">
+          <strong>{{ i18n.t('generations.rejectedBelief') }} · {{ claim.status }}</strong>
+          <p>{{ claim.statement }}</p>
+          <small>{{ claim.decision_reason }}</small>
+        </div>
+      }
+      @if (!replications().length && !conflicts().length && !rejected().length) {
+        <p class="empty-inline">{{ i18n.t('generations.noReviews') }}</p>
+      }
+    </article>
+  </section>
+}

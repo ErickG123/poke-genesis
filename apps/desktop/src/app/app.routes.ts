@@ -26,7 +26,7 @@ export const routes: Routes = [
   {
     path: 'knowledge',
     loadComponent: () =>
-      import('./features/empty-feature.page').then((module) => module.EmptyFeaturePage),
+      import('./features/knowledge/generations.page').then((module) => module.GenerationsPage),
     data: { titleKey: 'nav.knowledge' },
   },
   {

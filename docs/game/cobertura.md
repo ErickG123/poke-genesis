@@ -31,6 +31,8 @@ Os denominadores permanecem `unknown`; portanto não há fração de cobertura. 
 
 PG-01 inspecionou e registrou uma ROM local (`rom-575ba876bc795f23`), mas sua assinatura não corresponde aos perfis FireRed Rev 0/1 consultados; status `unknown/unmatched`. Esse registro técnico não conta como entidade/mapa observado nem altera os contadores acima. Ver [rom-identity.md](rom-identity.md).
 
+PG-27 executou três chamadas locais de protocolo com herança ausente, textual e estruturada. Elas mantiveram o status `unknown` e as referências fornecidas, sem captura ou ação de jogo. A execução não constitui observação, transmissão comportamental ou descoberta: `observed=0/unknown` e as claims PG-18 permanecem inalteradas. Veja [generation cards](../generations/PG-27-generation-cards.md), [relatório de transferência](../generations/PG-27-cultural-transfer-report.md) e [relatório PG-27](../reports/PG-27-report.md).
+
 ## PG-08 — campos privilegiados do oráculo
 
 O índice oracle de produção possui zero perfis e todos os campos privilegiados seguem `unsupported`; a ROM `unknown/unmatched` não habilita offsets. Não houve coleta de estado real. A infraestrutura de contrato está pronta, mas a validação real permanece bloqueada. Veja o [catálogo de campos](../oracle/privileged-fields.md), o [status técnico](../STATUS.md) e o [relatório PG-08](../reports/PG-08-report.md).
@@ -79,11 +81,11 @@ Dois frames reais da tela de título e quatro frames de diálogo introdutório, 
 
 ## PG-11 — mapas, tiles e tracking observado
 
-Nenhuma captura FireRed nem bbox/track humano foi importado. `observed=0/unknown`; as fixtures de grid e translação são synthetic e não incrementam coverage. Occupancy guarda appearance desconhecida; não há terreno walkable/blocked, NPC, porta, item, warp ou colisão confirmada. Consulte [SPEC-0011](../specifications/SPEC-0011-percepcao-espacial.md), [tiles](../spatial/PG-11-tiles-observed.md) e [relatório](../reports/PG-11-report.md).
+Nenhuma captura FireRed nem bbox/track humano foi importado. ``observed=0/unknown``; as fixtures de grid e translação são synthetic e não incrementam coverage. Occupancy guarda appearance desconhecida; não há terreno walkable/blocked, NPC, porta, item, warp ou colisão confirmada. Consulte [SPEC-0011](../specifications/SPEC-0011-percepcao-espacial.md), [tiles](../spatial/PG-11-tiles-observed.md) e [relatório](../reports/PG-11-report.md).
 
 ## PG-12 — atlas observado e navegação
 
-O atlas observado, grafo direcional e frontier foram testados somente com fixtures sintéticas. Nenhuma área real foi explorada e nenhum retorno por edge observado em FireRed foi verificado; portanto `observed=0/unknown`, sem denominador. A implementação mantém propostas e rotas separadas da verdade de referência. Consulte [SPEC-0012](../specifications/SPEC-0012-atlas-observado.md), [dataset card](../datasets/PG-12-dataset-card.md), [relatório de exploração](../spatial/PG-12-exploration-report.md) e [relatório PG-12](../reports/PG-12-report.md).
+O atlas observado, grafo direcional e frontier foram testados somente com fixtures sintéticas. Nenhuma área real foi explorada e nenhum retorno por edge observado em FireRed foi verificado; portanto ``observed=0/unknown``, sem denominador. A implementação mantém propostas e rotas separadas da verdade de referência. Consulte [SPEC-0012](../specifications/SPEC-0012-atlas-observado.md), [dataset card](../datasets/PG-12-dataset-card.md), [relatório de exploração](../spatial/PG-12-exploration-report.md) e [relatório PG-12](../reports/PG-12-report.md).
 
 ## PG-13 — batalha e enciclopédia observadas
 
@@ -111,8 +113,8 @@ PG-18 adicionou sete nós versionados a `agent_knowledge` (`observation`, `claim
 
 ## PG-19 — hipóteses causais
 
-Nenhum candidato/experimento causal FireRed foi gerado ou executado. O motor sintético exige VISION_ONLY/proveniência explícita e marca fixtures; associação não é causalidade. `observed=0/unknown`, sem mudança de coverage. Veja [SPEC-0019](../specifications/SPEC-0019-descoberta-causal.md), [protocolo](../causal/PG-19-experiment-protocol.md), [análise](../causal/PG-19-statistical-analysis.md) e [relatório](../reports/PG-19-report.md).
+Nenhum candidato/experimento causal FireRed foi gerado ou executado. O motor sintético exige VISION_ONLY/proveniência explícita e marca fixtures; associação não é causalidade. ``observed=0/unknown``, sem mudança de coverage. Veja [SPEC-0019](../specifications/SPEC-0019-descoberta-causal.md), [protocolo](../causal/PG-19-experiment-protocol.md), [análise](../causal/PG-19-statistical-analysis.md) e [relatório](../reports/PG-19-report.md).
 
 ## PG-26 — planejamento híbrido e missão de tutorial
 
-Na sessão real de 2026-12-13, dois comandos A ×1 + neutral ×60 avançaram duas páginas do tutorial. START ×1 + neutral ×60 foi aceito com cue de abertura do menu visível, mas a imagem final repetiu o hash da preflight; não houve menu observado. Em missão separada, A ×1 + neutral ×60 avançou uma página de diálogo introdutório e verificou o helper de autorização atômica em mGBA real; a primeira tentativa de integração, que não carregou o Lua, expirou antes do handshake e não enviou comandos. A revisão visual do diálogo não é anotação humana nem avaliação OCR. Nenhuma dessas transições cria fato de mapa/mecânica, cobertura `observed` ou dado de treino; as contagens `observed=0/unknown` permanecem iguais. `.local/runs/` contém traces e imagens privados. Consulte [relatório PG-26](../reports/PG-26-report.md) e [relatório PG-10](../reports/PG-10-report.md).
+Na sessão real de 2026-12-13, dois comandos A ×1 + neutral ×60 avançaram duas páginas do tutorial. START ×1 + neutral ×60 foi aceito com cue de abertura do menu visível, mas a imagem final repetiu o hash da preflight; não houve menu observado. Em missão separada, A ×1 + neutral ×60 avançou uma página de diálogo introdutório e verificou o helper de autorização atômica em mGBA real; a primeira tentativa de integração, que não carregou o Lua, expirou antes do handshake e não enviou comandos. A revisão visual do diálogo não é anotação humana nem avaliação OCR. Nenhuma dessas transições cria fato de mapa/mecânica, cobertura `observed` ou dado de treino; as contagens ``observed=0/unknown`` permanecem iguais. `.local/runs/` contém traces e imagens privados. Consulte [relatório PG-26](../reports/PG-26-report.md) e [relatório PG-10](../reports/PG-10-report.md).
