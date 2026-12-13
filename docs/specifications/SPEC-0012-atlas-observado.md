@@ -51,3 +51,4 @@ Armazenar eventos observados não equivale à descoberta correta. IDs temporári
 - 2026-12-12: diagnóstico antes da implementação; PG-11 parcial documentado; gate real e escopo sintético explicitados.
 - 2026-12-12: implementação e validação de contratos finalizadas como PARTIAL; evidência de jogo real continua bloqueada.
 - 2026-12-12: revalidação no Python 3.12.3 do `.venv`; 7 testes PG-12 e suíte com 190 testes (1 skip) passaram. Revisão da UI encontrou sessão mGBA aberta com script antigo sem host conectado; ROM/save carregados não foram identificados, então a sessão não foi usada como evidência de navegação.
+- 2026-12-13: após PG-11 diagnosticar somente dois frames da tela de título (grid unknown; translation zero candidate), PG-12 permanece sem entrada espacial de gameplay. Revalidação: 7 testes PG-12 e suíte workspace 336/2 skips passaram. Nenhuma exploração foi iniciada; GAME-01 continua BLOCKED. Run privado `run-pg12-followup-20261213`.

@@ -59,3 +59,9 @@ Para fechar GAME-01: executar sessão manual privada com frames sequenciais em P
 ## Nota de rastreabilidade
 
 Correção editorial do relatório PG-11: a frase “validações finais previstas” foi atualizada para refletir a suíte e os comandos já executados e registrados naquele run; nenhuma evidência de jogo foi acrescentada retroativamente.
+
+## Revalidação após diagnóstico PG-11 — 2026-12-13
+
+O diagnóstico PG-11 executou dois frames privados da tela de título e confirmou `grid=unknown/ambiguous_grid_alignment`, `translation dx=0,dy=0 candidate`; não há sequência de área jogável, pose, célula ou edge observada. Esses frames não fornecem entrada válida para reconstruir atlas ou testar exploração/retorno, então nenhum run de jogo foi iniciado e `GAME-01` continua BLOCKED. Nenhuma informação do atlas de referência/oráculo foi consultada nesta retomada.
+
+Revalidação de software no Python 3.12.3, registrada em `.local/runs/run-pg12-followup-20261213/validation.json`: `python -m unittest tests.test_pg12_observed_atlas -v` exit 0, 7 testes (0,139 s); `python scripts/pg.py test` exit 0, 336 testes e 2 skips (17,607 s). Os logs privados preservam saída completa. Trata-se de validação de código/contrato, sem exploração FireRed, mapa, retorno, cobertura ou treino. Status continua PARTIAL.
