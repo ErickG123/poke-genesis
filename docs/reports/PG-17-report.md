@@ -54,3 +54,9 @@ Cobertura do jogo antes/depois: `observed=0/unknown`, `agent_knowledge=0/unknown
 Não há isolamento de processo/arquivo real fornecido pelo adapter PG-02/03, nem sincronização interprocesso para dois managers concorrentes usando a mesma raiz de branches. A atestação de isolamento real é um contrato exigido do adapter, não uma prova independente do sistema operacional. `branch_tree()` pode agregar runs no mesmo root e inclui `run_id` por nó. O cliente tem que garantir reset do estado externo. A comparação RGB/hash, sozinha, não prova resultado da mecânica.
 
 Para desbloquear REAL-01, implementar/adquirir worker mGBA que inicie um processo por branch com ROM runtime e save privados, ofereça metadados verificáveis (runtime path, PID, hash ROM, save isolation), e obter estado inicial e pares de movimentos aprovados. Preservar ROM/save originais e não alegar o experimento até executar e guardar traces, hashes, logs e desyncs. jsonschema local ou equivalente também deve validar os três schemas antes de considerá-los validados contra o draft.
+
+## Revalidação de contratos — 2026-12-13
+
+Não há worker PG-17 isolado por processo/ROM runtime/save privado; a janela mGBA GUI compartilhada e tentativas de input não substituem esse isolamento nem geram comparação A/B válida. Nenhum branch real, movimento bloqueado/livre ou medição de desync foi executado. `REAL-01` permanece BLOCKED e cobertura `observed=0/unknown` não muda.
+
+Validação no `.venv` Python 3.12.3, run privado `.local/runs/run-pg17-followup-20261213/validation.json`: 14 testes focados (2,380 s) e suíte workspace 343/1 skip (10,583 s); Ruff focado, compileall, pip check e parse dos 3 schemas JSON saíram 0. Os testes exercitam contratos/snapshots sintéticos; não são resultado contrafactual de jogo. PG-17 continua PARTIAL.

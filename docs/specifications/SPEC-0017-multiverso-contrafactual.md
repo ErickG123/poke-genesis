@@ -48,3 +48,4 @@ Snapshots do emulador contêm estado privado do jogo e nunca entram no Git/expor
 
 - 2026-12-12: inspeção do contrato de eventos/blobs, sessões, mGBA, modos e status; nenhuma ROM/save lida; plano e gates registrados antes de implementação.
 - 2026-12-12: revalidação no `.venv` Python 3.12.3: 14 testes PG-17 e suíte workspace 190 testes (1 skip) passaram; REAL-01 permanece BLOCKED sem worker com isolamento real verificável.
+- 2026-12-13: contratos revalidados (14 testes PG-17, suíte 343/1 skip, Ruff/compileall/pip check e schemas JSON). Sem worker/processo com ROM/save isolados, nenhum A/B real ou movimento executado; REAL-01 continua BLOCKED. Run privado `run-pg17-followup-20261213`.
