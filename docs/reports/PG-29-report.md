@@ -25,7 +25,7 @@ A primeira leitura do prompt usou nome incorreto; `prompts/PG-29-laboratorio-ui.
 ## Execução do catálogo
 
 - **Run ID:** `pg29-doc-catalog-final-20261213`; consulte hash e manifesto no [run card](../desktop/PG-29-document-catalog-run.md).
-- **Comando:** `npm run docs:catalog`; exit 0; 158 documentos versionados e allowlisted no catálogo final.
+- **Comando:** `npm run docs:catalog`; exit 0; 157 documentos versionados e allowlisted no catálogo final.
 - **Validação:** `python scripts/pg29_docs_catalog.py --root . --output apps/desktop/public/docs/catalog.json --check`; exit 0 no snapshot validado. Teste reproduzível com timestamp fixo confirma igualdade de saída.
 - **Testes específicos:** `python -m unittest tests.test_pg29_docs_catalog -v`; 2/2, exit 0. Parse sintático JSON do catálogo e schema passou. `jsonschema` não está instalado, então o metaschema não foi executado.
 
