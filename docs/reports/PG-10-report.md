@@ -124,3 +124,20 @@ O primeiro output contém `No mundo que voc� est� prestes a...` e `Fala com 
 | OCR-03 | Idioma `por`, PSM 6 e upscale 3 explícitos | Sem detecção automática nem estabilidade temporal |
 | EVA-01 | Nenhuma métrica calculada | Sem referência humana independente |
 | GAME-01 | Duas páginas de diálogo observadas | Não demonstra menu/cursor nem gameplay; gate permanece BLOCKED |
+
+## Estudo de sensibilidade a configuração OCR — 2026-12-13
+
+Foi executado um estudo local em dois frames privados já existentes (`pg18-title-capture-0` e `pg18-title-capture-1`), sem descobrir novos arquivos, ler a ROM/memória ou consultar atlas/oráculo. Tesseract CLI `5.5.3.20260724`, upscale 3: `eng`/PSM 6, `por`/PSM 6, `eng+por`/PSM 6 e `eng`/PSM 11. As oito chamadas finalizaram com exit code 0. Em cada frame, as quatro configurações produziram quatro hipóteses textuais normalizadas distintas; somente a hipótese baseline coincide consigo mesma. Isso demonstra sensibilidade à configuração nesta amostra pequena, não qual hipótese está correta nem confiança calibrada.
+
+O estudo está marcado `real_private_frame_robustness_study`, `simulated=false`, `VISION_ONLY`, sem rótulos humanos independentes, sem holdout e sem alegação de acurácia. Não foram calculados CER/WER, precisão, recall, F1 ou matriz de confusão. As médias de confiança por palavra registradas no manifesto de análise são apenas saídas do engine, não estimativas de qualidade validadas. A evidência reproduzível e hashes estão no [run card do estudo](../ocr/PG-10-config-study-run.md); todos os inputs/outputs detalhados continuam privados sob `.local/runs/`.
+
+A primeira tentativa (`run-pg10-ocr-config-study-20261213`) executou as oito chamadas, mas terminou com exit 1 ao serializar o manifesto porque o objeto PowerShell usava tokens `false` em vez de `$false`. Os oito outputs foram preservados. A repetição (`run-pg10-ocr-config-study-retry1-20261213`) corrigiu a serialização e gerou manifesto/análise válidos; a falha original permanece registrada e não foi apagada. Essa falha de registro não altera a validade das chamadas OCR concluídas nem converte seus resultados em benchmark.
+
+| Gate | Efeito do estudo | Estado após estudo |
+|---|---|---|
+| OCR-01/02 | Oito execuções reais e saída serializada confirmadas | PASS de execução; leitura não validada |
+| OCR-03 | Quatro combinações explícitas de idioma/PSM comparadas | PARTIAL; sem detector de idioma/tracker temporal |
+| EVA-01 | Divergência entre configurações registrada | PARTIAL; sem referência independente/métricas de acurácia |
+| GAME-01 | Nenhuma nova navegação ou classe rotulada | BLOCKED |
+
+Validações desta atualização documental: `python -m unittest tests.test_pg10_ocr_menus -v` exit 0 (7 testes, 0,033 s); `python scripts/pg.py test` exit 0 (336 testes, 2 skips, 17,662 s); `python scripts/pg29_docs_catalog.py --root . --output apps/desktop/public/docs/catalog.json --check` exit 0 (179 documentos); `git diff --check` exit 0, com avisos Git de conversão LF/CRLF sem erro de whitespace. Manifesto/análise e oito JSONs privados foram parseados; contagens/assertions conferem e os hashes dos manifests/análise/falha foram verificados. `.local/` permanece ignorado pelo Git. Nenhum código de OCR mudou nesta retomada, portanto não foi necessário rebuild da UI nem lint de código.

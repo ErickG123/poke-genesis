@@ -63,7 +63,7 @@ PG-08 e PG-10 a PG-29 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-07 Atlas de referência de FireRed | PASS | PG-01, PG-04, PG-06 | `SPEC-0007`, `ADR-0006`, atlas e relatório; compatibilidade com ROM continua não verificada |
 | PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | SPEC-0008/ADR-0007; passos para desbloqueio no relatório |
 | PG-09 Pipeline visual e dataset studio | PASS | PG-02, PG-04, PG-06 | SPEC-0009/ADR-0008; 2 capturas reais privadas verificadas e gates VIS-01..07 PASS |
-| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; título e diálogo real processados; erros OCR documentados, sem label/métrica ou menu confirmado |
+| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; título e diálogo reais processados; estudo de 8 OCRs mostrou 4 hipóteses/configurações por frame, sem labels/métrica ou menu confirmado |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09 PASS, PG-10 PARTIAL | `SPEC-0011`, `ADR-0010`, dataset/tiles/tracking reports; 190 testes/1 skip; validação real bloqueada |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 (PARTIAL), PG-06 PASS | `docs/reports/PG-12-report.md`; contratos sintéticos, 190 testes/1 skip, sem mapa observado real |
 | PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | SPEC-0013/ADR-0012; 190 testes/1 skip; sem trace/entidades reais |

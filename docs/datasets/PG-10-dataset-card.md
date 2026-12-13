@@ -11,6 +11,7 @@
 - **Usos proibidos:** apresentar fixture como screenshot ou score de FireRed; calibrar threshold de estado de tela nesse único exemplo; misturar rótulos de avaliação com treino.
 
 - **Run OCR real:** `run-pg10-real-20261212`, saída privada em `.local/runs/run-pg10-real-20261212/`; Tesseract local `eng`, PSM 6, upscale 3. Os outputs diferiram e não foram comparados com transcrição humana; não produziram métricas de acurácia.
+- **Estudo de configuração:** `run-pg10-ocr-config-study-retry1-20261213`, oito outputs nos mesmos dois frames `train`, quatro configurações por frame. Cada frame teve quatro hipóteses distintas; isso mede desacordo entre configurações, não acurácia. Nenhum frame/label novo foi adicionado ao dataset.
 - **Capturas de diagnóstico posteriores:** boot/logo/animação de introdução e demonstração foram preservados nos runs privados PG-10; não foram importadas ao dataset nem anotadas. Hashes e interpretação estão em `.local/runs/run-pg10-navigation-20261212/navigation-evidence.json`.
 
 Não foi criado corpus público, export COCO/YOLO ou modelo treinado.

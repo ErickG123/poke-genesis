@@ -72,6 +72,7 @@ Capturas, OCR raw, exports e anotações só em `.local/`/path local configurado
 - 2026-12-12: probes contínuos após reset em 700/730/760/900 frames documentaram frames de boot, logo, floresta e batalha de demonstração; START continuou sem transição de menu verificável.
 - 2026-12-13: uma caixa de diálogo introdutória foi capturada em RGB8 real via neutral frame. Tesseract `por`/PSM 6/upscale 3 processou dois frames, mas errou palavras/acentos. Não há transcrição independente; nenhuma métrica, label ou classe calibrada foi produzida. `GAME-01` permanece BLOCKED.
 - 2026-12-13: dois frames de páginas distintas de diálogo, antes/depois de uma ação A autorizada em missão PG-26 real, foram processados pelo CLI OCR local (por/PSM 6/upscale 3; ambos exit 0). Outputs, hashes e duração: `.local/runs/run-pg10-dialogue-pages-ocr-20261213/ocr-run.json`. Saída observavelmente ruidosa (`aquadando`, `Az vezes`, `=w`); revisão visual do agente não equivale a label humana. Sem CER/WER ou promoção de texto; `GAME-01` segue BLOCKED.
+- 2026-12-13: estudo privado de sensibilidade em dois frames title, quatro configurações Tesseract (eng/por/eng+por, PSM 6/11, upscale 3), oito execuções exit 0; cada frame produziu quatro hipóteses distintas. Não há ground truth ou inferência de acurácia. Primeira tentativa de serialização de manifesto falhou após as chamadas OCR e foi preservada; repetição corrigida validou os artefatos. Run card `../ocr/PG-10-config-study-run.md`; detalhes privados permanecem em `.local/runs/`.
 
 ## Evidência real complementar — 2026-12-12
 
