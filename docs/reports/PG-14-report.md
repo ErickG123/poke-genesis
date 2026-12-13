@@ -4,7 +4,7 @@
 - **ADR:** [ADR-0013](../adr/ADR-0013-gym-env-e-reward-observavel.md)
 - **Status:** **PARTIAL**. API/env checker e baseline sintético passaram; tarefa FireRed/reward de progresso e baseline real permanecem BLOCKED.
 - **Data:** 2026-12-12.
-- **Base:** `06ebbea` PG-13, `main`.
+- **Base da implementação:** `06ebbea` PG-13. **Base da revalidação:** `e77d08f` PG-13, `main` sincronizada.
 - **Run final:** `run-pg14-final-validation-20261212`; manifest/logs em `.local/runs/run-pg14-final-validation-20261212/validation-run.json`.
 - **Baseline:** `run-pg14-synthetic-random-final-20261212`; ação por ação em `.local/runs/run-pg14-final-validation-20261212/synthetic-random-baseline.json`.
 
@@ -38,6 +38,8 @@ Ambiente: Windows 11, Python 3.12.3, Gymnasium 1.4.0, NumPy 2.5.5, Ruff 0.16.0, 
 O comando `python scripts/pg14_synthetic_baseline.py --seeds 11 22 33 --steps 5 --action-frames 4` registrou três episódios (seeds 11, 22, 33), cinco passos, quatro frames/ação, reward neutro zero, três encerramentos externos por orçamento e zero sucesso de tarefa alegado. O JSON completo inclui action trace, action masks, frames, reward components, timestamps e provenance `simulated=true`. Não é score, navegação nem desempenho FireRed.
 
 Resultados negativos preservados em `.local/runs/run-pg14-validation-20261212/development-notes.json`: checker import inicial incorreto; checker encontrou nondeterminism no `action_id`; descoberta/full baseline sem `PYTHONPATH`; e primeira tentativa de tee antes da criação do diretório privado. Correções aplicadas e comandos finais reproduzidos com sucesso. Esses erros intermediários não foram classificados como validação aprovada.
+
+Revalidação em 2026-12-12, Python 3.12.3/Gymnasium 1.4.0/Ruff 0.16.0: 7 testes focados passaram; suíte workspace 190 testes, 1 skip; `pip check`, Ruff e `compileall` passaram. O baseline foi repetido com sementes 11/22/33 e registrou 3 episódios sintéticos de 5 passos, 3 truncamentos e nenhum sucesso alegado. Logs/manifest: `.local/runs/run-pg14-revalidation-20261212/validation-run.json`; dados do baseline e logs permanecem privados e `simulated=true`.
 
 ## Critérios e cobertura
 

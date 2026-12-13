@@ -1,7 +1,7 @@
 # SPEC-0014 — Ambientes Gymnasium e agentes baseline
 
 - **Fase:** PG-14
-- **Status:** IN_PROGRESS
+- **Status:** PARTIAL
 - **Data:** 2026-12-12
 - **Base:** PG-13 `06ebbea`, branch `main` sincronizada e limpa.
 - **Dependências:** PG-02/04/06 PASS; PG-10 PARTIAL. Não há template visual de produção, objetivo FireRed ou checkpoint real de tarefa.
@@ -47,6 +47,7 @@ Env checker prova compatibilidade de API, não qualidade da observação/reward,
 
 - 2026-12-12: diagnóstico antes da edição; Gymnasium ausente no Python global e sem lockfile; escopo privado local especificado.
 - 2026-12-12: Gymnasium 1.4.0 instalado no `.venv`, env/checker, reward spec e baselines sintéticos implementados; sem checkpoint/reward real.
+- 2026-12-12: revalidação Python 3.12.3/Gymnasium 1.4.0: 7 testes PG-14, 190 testes workspace (1 skip), pip check, Ruff/compileall e baseline sintético passaram; tarefa FireRed e gate real continuam bloqueados.
 
 ## Execução e aceite
 
