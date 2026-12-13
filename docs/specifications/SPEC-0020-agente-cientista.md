@@ -32,3 +32,4 @@
 - 2026-12-12: escopo e plano registrados antes da implementação; PG-12/17/18/19 continuam parciais; nenhuma ROM/save/atlas/oracle consultada.
 - 2026-12-12: state machine, persistência hash-linked, heurística caller-supplied, limites e export local implementados. 11 testes cobrem contratos por diretório temporário; nenhuma execução de jogo ou treinamento.
 - 2026-12-12: status PARTIAL mantido: integração PG-19, avaliação cega, comparação com explorador random sob budget pareado e sessão FireRed real continuam BLOCKED por dependências/dados ausentes.
+- 2026-12-13: teste de budget de wall-time tornou-se determinístico: a janela antes da chamada usa 30 s, e o teste avança `_active_started` em 31 s para simular a expiração após consumir frames/branches. Uma suíte completa anterior falhou porque um limite de 10 ms era menor que o overhead de operações locais; teste focado e suíte subsequente passaram. Nenhuma mudança de comportamento de runtime nem evidência de jogo.

@@ -90,9 +90,9 @@ class ScientistRunTests(unittest.TestCase):
         self.assertEqual(run.events[-1]["event_type"], "budget_exhausted")
 
     def test_frame_branch_and_elapsed_wall_budgets_are_enforced(self):
-        run = ScientistRun.create(self.root, "resource-run", budget(frames=5, branches=2, wall_seconds=0.01), simulated=True)
+        run = ScientistRun.create(self.root, "resource-run", budget(frames=5, branches=2, wall_seconds=30.0), simulated=True)
         run.consume(frames=5, branches=2)
-        run._active_started -= 1
+        run._active_started -= 31
         with self.assertRaisesRegex(ScientistError, "wall_seconds"):
             run.consume()
         self.assertEqual(run.card["state"], "stopped")
