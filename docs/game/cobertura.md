@@ -103,7 +103,7 @@ PG-15 está PARTIAL. Não existem datasets/episódios reais aprovados, modelos o
 
 ## PG-16 — demonstrações e curriculum
 
-Nenhuma demonstração real foi importada/revisada; nenhum split, treino BC, promoção ou skill FireRed foi executado. As sessões de teste são sintéticas e mantêm training_eligible=false; PG-03 contém hashes de frames, sem dataset de observações RGB emparelhadas. Estágios de curriculum são propostas, sem tarefa verificada, budget ou resultados. Fixtures não alteram coverage. Consulte [SPEC-0016](../specifications/SPEC-0016-demonstracoes-curriculum.md), [demonstrações](../training/PG-16-demonstrations.md), [curriculum](../curriculum/PG-16-curriculum.md), [skills](../skills/PG-16-skill-card.md), [comparação](../training/PG-16-comparison.md) e [relatório](../reports/PG-16-report.md).
+Nenhuma demonstração real foi importada/revisada; o split revalidado em 2026-12-13 retornou BLOCKED com zero grupos. Nenhum treino BC, promoção ou skill FireRed foi executado. As sessões de teste são sintéticas e mantêm training_eligible=false; PG-03 contém hashes de frames, sem dataset de observações RGB emparelhadas. Estágios de curriculum são propostas, sem tarefa verificada, budget ou resultados. Fixtures não alteram coverage. Consulte [SPEC-0016](../specifications/SPEC-0016-demonstracoes-curriculum.md), [demonstrações](../training/PG-16-demonstrations.md), [curriculum](../curriculum/PG-16-curriculum.md), [skills](../skills/PG-16-skill-card.md), [comparação](../training/PG-16-comparison.md) e [relatório PG-16](../reports/PG-16-report.md).
 
 ## PG-17 — multiverso e contrafactuais
 

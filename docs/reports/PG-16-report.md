@@ -58,3 +58,9 @@ Antes/depois: coverage do jogo observed=0/unknown, agent_knowledge=0/unknown, or
 ## Retomada
 
 Gravar via PG-03/desktop uma sessão manual real em cópia privada, obter revisão do operador/tarefa, vincular cada ação a RGB pré/pós correspondente em dataset PG-09, formar pelo menos três grupos sessão+tarefa sem leakage e validar success detector e checks independentes. Só então rodar pequeno fit/holdout BC com orçamento explícito e reportar acurácia de imitação, covariate shift, falhas e correções; comparar com random/RL na mesma tarefa. Até esses gates, sem métrica ou checkpoint de política. Conforme o gate de fase, não iniciou PG-17.
+
+## Revalidação do registry vazio — 2026-12-13
+
+Nenhuma demonstração humana elegível foi encontrada; o gate ainda requer RGB pré/pós vinculado à ação, revisão independente, tarefa aprovada e grupos independentes. O CLI `split` foi executado contra um registry vazio e retornou `BLOCKED`, `group_count=0`, train/validation/test vazios, `split_manifest_sha256=null`, exit 3 esperado. Não houve criação de split nem treino BC.
+
+Validações no `.venv` Python 3.12.3: `python -m unittest tests.test_pg16_demonstrations -v` passou 9/9 (0,103 s); `python scripts/pg.py test` passou 343 testes, 1 skip (10,536 s); Ruff focado, `compileall` e parse dos quatro schemas JSON saíram 0. O split negativo durou 0,229 s. O primeiro harness de validação falhou por esperar o campo não definido `eligible=false`; a saída correta da CLI foi preservada e o retry passou usando `status=BLOCKED`/`group_count=0`. Detalhes em `.local/runs/run-pg16-followup-retry1-20261213/validation.json`; a tentativa do harness está em `.local/runs/run-pg16-followup-20261213/failed-attempt.json`. PG-16 continua PARTIAL, sem demonstração real ou comportamento BC mensurado.
