@@ -11,7 +11,11 @@
 3. Dataset exige provenance, anotador, confiança, revisão e evidência; oracle label exige ClosedEpisode e referência de captura. Desconhecido é classe literal `unknown`.
 4. Split é estável por hash sobre grupos opacos session/checkpoint/variant; grupo conectado a splits conflitantes bloqueia cadastro. Exports COCO/YOLO só são feitos em novo diretório dentro do dataset local.
 5. Preferir APIs e CLI locais até existir UI de anotação; nenhuma imagem, screenshot, label ou dataset será versionado. Nenhum treinamento faz parte desta fase.
-6. Não adicionar dependência global nem instalar OpenCV. Sem `cv2`, a comparação OpenCV e throughput de captura real permanecem bloqueados; microbenchmark sintético do baseline próprio é apenas um diagnóstico local.
+6. Não instalar dependências globalmente. Para completar VIS-07, a retomada PG-09 pode instalar uma versão exata de `opencv-python-headless` no ambiente virtual local, registrada em `requirements-pg09.lock`; instalar somente esse pacote OpenCV (o namespace `cv2` é compartilhado por variantes). O binding headless desativa dependências de GUI que esta comparação não usa. A comparação deve usar a mesma entrada RGB8 e registrar versão/licença/operações/duração; medições de duas capturas pequenas são diagnóstico local, não estimativa geral de throughput.
+
+## Aditivo de execução — 2026-12-12
+
+A autorização do usuário para executar testes e alterar configurações no PC permite reabrir a decisão operacional bloqueada acima, mantendo a regra de nenhuma instalação global. O `.venv` usa Python 3.12.3 e NumPy 2.5.5; `cv2` estava ausente na revalidação. Será usado `opencv-python-headless==5.1.0.95` somente no `.venv`, com pin no lockfile da PG-09. Fonte de distribuição e documentação: https://pypi.org/project/opencv-python-headless/ e https://github.com/opencv/opencv-python (consultadas em 2026-12-12); wrapper MIT, OpenCV Apache-2.0, conforme metadados/licenças do projeto upstream. Nenhum conteúdo de ROM/captura será enviado; somente o pacote público será baixado.
 
 ## Consequências
 

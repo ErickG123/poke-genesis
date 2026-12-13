@@ -23,7 +23,7 @@ O índice oracle de produção possui zero perfis e todos os campos privilegiado
 
 ## PG-09 — pipeline visual e datasets
 
-Nenhuma captura real ou label de jogo foi acrescentada; `observed` e `agent_knowledge` continuam 0/unknown. Os testes e o microbenchmark usam pixels RGB8 sintéticos, não preenchem cobertura. Não há dataset real registrado; ver [lineage](../datasets/PG-09-data-lineage.md), [dataset card template](../datasets/PG-09-dataset-card-template.md) e [relatório PG-09](../reports/PG-09-report.md).
+Em 2026-12-12 duas capturas reais da tela de título mGBA foram adicionadas a dataset privado PG-09 com provenance e preview (`simulated=false`; detalhes e hashes no [lineage](../datasets/PG-09-data-lineage.md)). Elas não contêm mapa, mecânica ou label revisado; os namespaces `observed` e `agent_knowledge` de fatos estruturados continuam 0/unknown nesta fase. Não se infere transição para gameplay. Testes e demais fixtures continuam sintéticos. Consulte também [dataset card template](../datasets/PG-09-dataset-card-template.md) e [relatório PG-09](../reports/PG-09-report.md).
 
 ## Infraestrutura PG-02 — cobertura do contrato de emulador
 
@@ -61,7 +61,7 @@ Fase PASS para contratos e boundaries locais: projectors por modo, provenance de
 
 ## PG-10 — telas, OCR e menus
 
-Nenhuma screenshot real nem anotação de tela foi selecionada para PG-10. As contagens de `observed` e `agent_knowledge` continuam 0/unknown; as duas palavras reconhecidas em imagem sintética não representam cobertura do jogo. O baseline de tela não possui template FireRed calibrado. Consulte [SPEC-0010](../specifications/SPEC-0010-ocr-menus.md), [benchmark sintético](../ocr/PG-10-benchmark.md) e [relatório](../reports/PG-10-report.md).
+Dois frames reais da tela de título foram processados pelo Tesseract como smoke, sem transcrição humana independente; a saída foi ruidosa/divergente e não constitui label nem métrica. A exploração complementar enviou START/A/neutral pela ponte real e capturou logos, título e páginas de demonstração; animações e fades impediram verificar uma transição controlada. Não há template calibrado. `observed` e `agent_knowledge` continuam sem entidades estruturadas de estado/texto do jogo (denominador unknown); screenshot não promove por si só fatos de mapa/mecânica. Consulte [SPEC-0010](../specifications/SPEC-0010-ocr-menus.md), [benchmark](../ocr/PG-10-benchmark.md) e [relatório](../reports/PG-10-report.md).
 
 ## PG-11 — mapas, tiles e tracking observado
 

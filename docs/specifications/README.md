@@ -11,7 +11,7 @@
 | SPEC-0006 | PG-06 Isolamento científico e modos de acesso | [SPEC-0006-isolamento.md](SPEC-0006-isolamento.md) | PASS |
 | SPEC-0007 | PG-07 Atlas de referência FireRed | [SPEC-0007-atlas-referencia.md](SPEC-0007-atlas-referencia.md) | PASS |
 | SPEC-0008 | PG-08 Oráculo técnico de avaliação | [SPEC-0008-oraculo-tecnico.md](SPEC-0008-oraculo-tecnico.md) | PARTIAL |
-| SPEC-0009 | PG-09 Pipeline visual e dataset studio | [SPEC-0009-pipeline-visual-datasets.md](SPEC-0009-pipeline-visual-datasets.md) | PARTIAL |
+| SPEC-0009 | PG-09 Pipeline visual e dataset studio | [SPEC-0009-pipeline-visual-datasets.md](SPEC-0009-pipeline-visual-datasets.md) | PASS |
 | SPEC-0010 | PG-10 OCR e menus | [SPEC-0010-ocr-menus.md](SPEC-0010-ocr-menus.md) | PARTIAL |
 | SPEC-0011 | PG-11 Percepção espacial | [SPEC-0011-percepcao-espacial.md](SPEC-0011-percepcao-espacial.md) | PARTIAL |
 | SPEC-0012 | PG-12 Atlas observado e navegação | [SPEC-0012-atlas-observado.md](SPEC-0012-atlas-observado.md) | PARTIAL |

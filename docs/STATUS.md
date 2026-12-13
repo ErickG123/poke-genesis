@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-08 a PG-17 foram finalizadas como PARTIAL em 2026-12-12. PG-18 foi implementada e fechada como PARTIAL: grafo íntegro, captura real da tela título e cadeia científica versionada concluída com resultado inconclusivo; dependências PG-09/13 e regra de gameplay permanecem sem validação.
+PG-08 e PG-10 a PG-18 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -17,8 +17,8 @@ PG-08 a PG-17 foram finalizadas como PARTIAL em 2026-12-12. PG-18 foi implementa
 | PG-06 Isolamento científico e modos de acesso | PASS | PG-02, PG-04 | 84 testes (1 skip); relatório `docs/reports/PG-06-report.md`; workers são somente receptores sintéticos de protocolo |
 | PG-07 Atlas de referência de FireRed | PASS | PG-01, PG-04, PG-06 | `docs/reports/PG-07-report.md`; 7 fatos atribuídos, sync idempotente, 90 testes passaram (1 skip); ROM alvo sem revisão |
 | PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | `docs/reports/PG-08-report.md`; contrato sintético PASS; avaliação real BLOCKED, zero perfis de produção |
-| PG-09 Pipeline visual e dataset studio | PARTIAL | PG-02, PG-04, PG-06 | `docs/reports/PG-09-report.md`; 112 testes passam (1 skip); fixtures sintéticas; captura real/OpenCV BLOCKED |
-| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 | `docs/reports/PG-10-report.md`; OCR sintético; telas reais BLOCKED |
+| PG-09 Pipeline visual e dataset studio | PASS | PG-02, PG-04, PG-06 | `docs/reports/PG-09-report.md`; 184 testes workspace (2 skips); 2 capturas reais privadas e OpenCV headless com paridade RGB/zoom/crop |
+| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; OCR real ruidoso; comandos START/A exatos via mGBA, sem transição de menu verificada |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09, PG-10 | `docs/reports/PG-11-report.md`; grid/tracking sintéticos; GAME-01 BLOCKED |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11, PG-06 | `docs/reports/PG-12-report.md`; contratos sintéticos; exploração real BLOCKED |
 | PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | `docs/reports/PG-13-report.md`; sete testes sintéticos; batalha real BLOCKED |
@@ -41,8 +41,8 @@ PG-08 a PG-17 foram finalizadas como PARTIAL em 2026-12-12. PG-18 foi implementa
 | PG-06 Isolamento científico e modos de acesso | PASS | PG-02, PG-04 | `SPEC-0006`, `ADR-0005`, threat model, matriz e relatório PG-06 |
 | PG-07 Atlas de referência de FireRed | PASS | PG-01, PG-04, PG-06 | `SPEC-0007`, `ADR-0006`, atlas e relatório; compatibilidade com ROM continua não verificada |
 | PG-08 Oráculo técnico de avaliação | PARTIAL | PG-01, PG-06, PG-07 | SPEC-0008/ADR-0007; passos para desbloqueio no relatório |
-| PG-09 Pipeline visual e dataset studio | PARTIAL | PG-02, PG-04, PG-06 | SPEC-0009/ADR-0008; gates reais e próximos passos no relatório |
-| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 (PARTIAL) | `docs/reports/PG-10-report.md`; OCR Tesseract sintético, suíte Python (1 skip), 4 testes UI; telas reais BLOCKED |
+| PG-09 Pipeline visual e dataset studio | PASS | PG-02, PG-04, PG-06 | SPEC-0009/ADR-0008; 2 capturas reais privadas verificadas e gates VIS-01..07 PASS |
+| PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; OCR real ruidoso, comandos exatos START/A sem transição confirmada; 190 testes workspace (1 skip) |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09, PG-10 | `SPEC-0011`, `ADR-0010`, dataset/tiles/tracking reports; validação real bloqueada |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 (PARTIAL), PG-06 | `docs/reports/PG-12-report.md`; contratos sintéticos, sem mapa observado real |
 | PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | SPEC-0013/ADR-0012; sem trace/entidades reais |
@@ -50,7 +50,7 @@ PG-08 a PG-17 foram finalizadas como PARTIAL em 2026-12-12. PG-18 foi implementa
 | PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 (PARTIAL) | SPEC-0015/ADR-0014; contratos registry implementados, treino/eval real BLOCKED |
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | SPEC-0016/ADR-0015; importer/splits/curriculum/skills contracts; sem RGB demos ou treino BC |
 | PG-17 Multiverso e experimentação contrafactual | PARTIAL | PG-03, PG-04, PG-06 PASS | SPEC-0017/ADR-0016; snapshot store, branches LAB, A/B/no-op sintéticos; movimento real BLOCKED |
-| PG-18 Memória científica e grafo de conhecimento | PARTIAL | PG-04, PG-06, PG-09, PG-13 | SPEC-0018/ADR-0017; captura real título e cadeia inconclusiva; PG-09/13 e validação de gameplay pendentes; relatório PG-18 |
+| PG-18 Memória científica e grafo de conhecimento | PARTIAL | PG-04, PG-06, PG-09 PASS, PG-13 PARTIAL | SPEC-0018/ADR-0017; captura real título e cadeia inconclusiva; PG-13 e validação de gameplay pendentes; relatório PG-18 |
 | PG-19 Hipóteses e descoberta causal | NOT_STARTED | PG-17, PG-18 |
 | PG-20 Agente cientista autônomo | NOT_STARTED | PG-12, PG-17, PG-18, PG-19 |
 | PG-21 Mecânicas de terreno e encontros | NOT_STARTED | PG-20 |
@@ -79,3 +79,4 @@ PG-08 a PG-17 foram finalizadas como PARTIAL em 2026-12-12. PG-18 foi implementa
 - Relatórios: `docs/reports/PG-00-report.md` a `docs/reports/PG-18-report.md`.
 - Inventário: `docs/operations/inventario-ambiente.md`.
 - Artefatos privados: `.local/` (ignorado pelo Git).
+- Dataset PG-09 contém somente duas capturas correlacionadas da tela título, sem labels e ambas no split train; não servem como avaliação independente nem justificam classificação ou treino.

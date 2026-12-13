@@ -1,66 +1,59 @@
 # Relatório PG-09 — Pipeline visual e dataset studio
 
+- **Status:** PASS para os critérios da fase; nenhum detector/treino ou cobertura de gameplay foi validado.
 - **SPEC:** [SPEC-0009](../specifications/SPEC-0009-pipeline-visual-datasets.md)
 - **ADR:** [ADR-0008](../adr/ADR-0008-pipeline-visual-local.md)
-- **Status:** PARTIAL — infraestrutura de pipeline/dataset pronta para uso local; captura real e OpenCV bloqueados.
-- **Data:** 2026-12-12.
-- **Dependências:** PG-02, PG-04, PG-06 PASS. PG-08 segue PARTIAL e nenhum dado oracle foi usado.
-- **Base:** `292c27f` (correção documental PG-08; `main` estava sincronizada e limpa no início).
-- **Run de validação:** `run-pg09-validation-60c2b2cb2f75` (software_validation, `simulated=true`, nenhum frame de jogo capturado).
+- **Data da retomada:** 2026-12-12.
+- **Dependências de runtime:** PG-02, PG-04, PG-06 PASS. PG-08 permanece PARTIAL; nenhum oracle nem atlas foi consultado.
+- **Run anterior preservado:** `run-pg09-validation-60c2b2cb2f75`, com 112 testes/1 skip e VIS-06/07 bloqueados no diagnóstico inicial.
+- **Run real desta retomada:** `run-pg09-real-20261212`; manifest e comparação OpenCV privados em `.local/runs/run-pg09-real-20261212/`.
 
-## Diagnóstico e decisão
+## O que foi concluído
 
-`RGBFrame` PG-02 entrega RGB8 240×160; havia decoder PNG stdlib, sem encoder ou registry de datasets, e a UI PG-05 não persiste screenshot. Diagnóstico local: Python 3.12.3, NumPy e Pillow presentes, `cv2`/OpenCV e `jsonschema` ausentes; nenhum processo mGBA estava ativo. Não instalei dependências globais nem abri ROM/saves/screenshots existentes. Foram criados debugger e registry em Python stdlib. Imagens, previews e exports ficam em `.local/datasets`; nenhum frame foi adicionado ao Git.
+A retomada usou duas capturas já existentes da execução real PG-18 em mGBA 0.10.5. O manifesto de origem identifica o run/session `run-pg18-vision-observation-20261212`, modo `VISION_ONLY`, variante/revisão da ROM como desconhecida, tela de título e input sem delivery independentemente verificado. Não foi aberta nem modificada ROM/save original nesta fase; foi conferido que `firered.gba` na raiz ainda tem o SHA-256 conhecido do arquivo fonte registrado previamente. Capturas e imagens derivadas permaneceram em `.local`.
 
-Sem processo de captura mGBA ativo ou PNG real de sessão disponível, a integração de captura real permanece BLOCKED. O uso de PNG importado localmente está implementado, mas nenhuma imagem de jogo foi importada ou anotada nesta fase. Sem `cv2`, não foi possível comparar o baseline OpenCV requerido; o microbenchmark abaixo mede somente o pipeline próprio sobre fixture sintética.
+O dataset privado `firered-visual-20261212` foi criado sem alterar datasets anteriores. Foram importados dois PNGs 240×160 RGB8 com `simulated=false`, origem `imported_image`, IDs opacos de sessão/variante e sem labels. Os SHA-256 dos PNGs importados conferem com o manifesto PG-18; hashes dos buffers RGB registrados também conferem com os manifests de importação. Para cada imagem foi gerado preview nativo e zoom nearest. `dataset verify` e `dataset audit` retornaram PASS. Os dois frames foram alocados em `train`, com grupos sessão e variante compartilhados; são observações correlacionadas e não constituem treino elegível ou avaliação independente.
 
-## Implementação
+OpenCV headless `5.1.0.95` e NumPy `2.5.5` foram fixados em `requirements-pg09.lock` e instalados somente no `.venv`. Os metadados instalados indicam Apache 2.0 para o pacote OpenCV. Foi adicionado o script reprodutível [pg09_opencv_compare.py](../../scripts/pg09_opencv_compare.py). Em duas capturas reais, OpenCV e PG-09 tiveram paridade exata em decodificação RGB8, zoom nearest 3× e crop interior. Os tempos medianos medidos em 50 iterações por operação/frame estão no JSON privado; para estes inputs, medianas foram 33,36–33,55 ms no decoder Python e 0,283–0,296 ms em decode OpenCV+BGR→RGB; 83,96–84,60 ms no zoom Python e 0,252–0,253 ms em OpenCV nearest. São medições locais em dois PNGs pequenos, não generalizam throughput e não medem detector.
 
-- `FrameObservation` v1: ID/index, SHA-256, shape, RGB8, source, `simulated`, transforms, ROIs e versão do pipeline.
-- Encoder RGB8 PNG stdlib e decoder com limite de 16 megapixels; crop e zoom nearest-neighbor inteiro, máscaras, diferenças, ROI/detection overlays e confidence no manifesto de preview.
-- Hash perceptual dHash64; SHA-256 para duplicata exata. Threshold Hamming configurável e registrado; near match é apenas candidato, a origem não é removida.
-- `DatasetRegistry` em raiz privada: blobs raw RGB e PNG lossless por hash, dataset card, lineage, label history manual/visual/oracle, confidence, geometry, reviewer e estado `unknown`. Oracle label exige `ClosedEpisode` e referência de capture.
-- Split determinístico por grupos opacos session/checkpoint/variant; conexão que une grupos de splits diferentes é rejeitada. `verify` confere SHA, PNG/RGB, dHash e splits.
-- Export local COCO com bbox/polígono e YOLO bbox. Export rejeita caminho fora do dataset, diretório existente e polígonos YOLO para evitar perda silenciosa.
-- CLI: `dataset create`, `import-png`, `preview`, `annotate`, `audit`, `verify`, `export`; documentação de uso em `docs/datasets/README.md`.
+Nenhuma classe de jogo foi atribuída: dataset possui zero labels, porque não houve revisão humana explícita. A captura é evidência de tela de título; não prova que Return foi entregue nem que houve transição ao gameplay. Sem labels, conjunto independente e ground truth, não há métrica de OCR/detector, treino, acurácia ou cobertura de mapa/mecânica.
 
-## Aceite
+## Critérios de aceite
 
 | Critério | Status | Evidência |
 |---|---|---|
-| VIS-01 Observation RGB8 rastreável | PASS | hash/shape/source/transforms/ROI e round-trip PNG nos testes |
-| VIS-02 debugger visual | PASS (fixture sintética) | native/zoom nearest/overlay/mask/difference, confidence e classe default unknown |
-| VIS-03 dataset registry/labels/lineage | PASS (API) | manifesto privado, histórico de labels, IDs/evidence; oracle capability-gated |
-| VIS-04 dedup e split sem leakage de grupos | PASS | SHA/dHash threshold, candidato não destrutivo, grupo conflitante rejeitado |
-| VIS-05 COCO/YOLO local | PASS (fixture sintética) | bbox/polygon COCO, YOLO bbox, path privado e recusa de overwrite/perda polygon |
-| VIS-06 captura real com preview/split | BLOCKED | nenhum mGBA em execução nem arquivo de captura real selecionado/importado; 0 observações reais nesta fase |
-| VIS-07 OpenCV baseline antes de treino | BLOCKED | `cv2` ausente; nenhuma instalação feita e nenhum treinamento realizado |
+| VIS-01 Observation RGB8 rastreável | PASS | 14 testes focados; verificações reais de hashes, dimensões e source/provenance |
+| VIS-02 debugger visual | PASS | previews locais native/zoom nearest para ambas as capturas; detecções vazias, sem inferência inventada |
+| VIS-03 registry, lineage e labels tipados | PASS | dataset card/manifest local v1, provenance, histórico vazio de labels não revisadas |
+| VIS-04 dedup e split sem leakage de grupos | PASS | auditoria PASS; sessão/variante comuns atribuídos a train; nenhuma amostra cruzada entre splits |
+| VIS-05 exports COCO/YOLO locais | PASS (contrato) | testes sintéticos existentes cobrem formato, path local, overwrite e perda de polígono; export real sem labels não foi necessário |
+| VIS-06 captura real com provenance/preview/split | PASS | 2 PNGs reais, hashes conferidos, previews locais, `verify` e `audit` PASS |
+| VIS-07 comparação OpenCV antes de treino | PASS | pin headless local; duas entradas reais com igualdade exata RGB/crop/nearest e tempos registrados |
 
-## Execução e evidências
+## Execução, ambiente e evidências
 
-Ambiente: Windows PowerShell, Python 3.12.3. Todos os testes de imagem/dataset criam buffers 2×2 e PNGs sintéticos em diretórios temporários; a suíte não lê dados do jogo.
+Ambiente: Windows PowerShell, Python 3.12.3, NumPy 2.5.5, OpenCV 5.1.0 (distribuição `opencv-python-headless==5.1.0.95`), Ruff local disponível. Detalhes dos comandos, hashes, versões, resultados e durações estão no manifesto privado `.local/runs/run-pg09-real-20261212/validation-manifest.json`; comparação detalhada em `opencv-comparison.json`. Dataset card, manifesto, blobs e previews ficam sob `.local/datasets/firered-visual-20261212/`. Nenhum deles entra no Git.
 
-| Comando | Exit code | Duração/resultado |
+| Comando/validação | Exit code | Resultado/duração |
 |---|---:|---|
-| `python -m unittest tests.test_pg09_vision_datasets -v` | 0 | 14 testes passaram em 0,405 s |
-| `pwsh -NoProfile -File scripts/pg.ps1 test` | 0 | 112 passaram, 1 skip; 4,964 s na suíte; log completo em `.local/runs/run-pg09-validation-60c2b2cb2f75/test-output.log` e metadata em `validation-run.json` (5,534 s wall time) |
-| `ruff check --output-format concise python/pokegenesis/vision.py python/pokegenesis/datasets.py python/pokegenesis/png.py tests/test_pg09_vision_datasets.py scripts/pg.py` | 0 | `All checks passed!` |
-| `python -m py_compile python/pokegenesis/vision.py python/pokegenesis/datasets.py python/pokegenesis/png.py tests/test_pg09_vision_datasets.py scripts/pg.py` | 0 | compilação sintática local |
-| Parse PowerShell dos schemas FrameObservation/label/manifest | 0 | JSON válido; `jsonschema` indisponível, então não houve validação externa Draft 2020-12 |
-| `python scripts/pg.py dataset --help` e `... dataset create --help` | 0 | parser CLI e opções exibidos |
-| `python -c "import sys,json; sys.path.insert(0,'python'); from pokegenesis.vision import benchmark_synthetic_pipeline; p=bytes((i*17+3)%256 for i in range(240*160*3)); print(json.dumps(benchmark_synthetic_pipeline(240,160,p,iterations=25),sort_keys=True))"` | 0 | 19,3146 ms; 1294,36 frames/s; `simulated=true`, operações SHA-256/dHash64/PNG encode |
-| `git diff --check` | 0 | sem erros de whitespace; Git emitiu avisos normais LF/CRLF |
+| `python scripts/pg.py dataset create firered-visual-20261212 --license-status unknown` | 0 | dataset privado v1 criado |
+| Dois comandos `dataset import-png` com IDs da sessão/variante | 0 | 2 PNGs registrados; cada um 240×160 RGB8, `simulated=false` |
+| Dois comandos `dataset preview` | 0 | native/zoom/overlay privados gerados |
+| `dataset audit`, `verify`, `inspect` | 0 | split PASS, integridade PASS, 2 frames; execução agrupada ~2,1 s |
+| `.venv\Scripts\python.exe -m pip install --dry-run -r requirements-pg09.lock` | 0 | compatibilidade Win amd64 confirmada; NumPy já satisfaz requisito; 3,2 s |
+| `.venv\Scripts\python.exe -m pip install -r requirements-pg09.lock` | 0 | somente `.venv`, pacote headless 47,8 MB, ~2,4 s; NumPy permaneceu 2.5.5 |
+| `.venv\Scripts\python.exe scripts\pg09_opencv_compare.py ... --iterations 50` | 0 | igualdade exata; ~13,83 s total; relatório JSON privado |
+| `python -m unittest tests.test_pg09_vision_datasets -v` | 0 | 14/14 passaram em 0,235 s de suíte (0,394 s wall) |
+| `pwsh -NoProfile -File scripts/pg.ps1 test` | 0 | 184 passaram, 2 ignorados; suíte 6,419 s (7,618 s wall) |
+| `ruff check --output-format concise ... scripts/pg09_opencv_compare.py` | 0 | `All checks passed!` |
+| `python -m py_compile ... scripts/pg09_opencv_compare.py` | 0 | compilação sintática PASS |
+| `.venv\Scripts\python.exe -m pip check` | 0 | `No broken requirements found` |
+| `git diff --check` | 0 | sem erros; avisos normais LF/CRLF |
 
-O primeiro teste do debugger comparou `bytes` diretamente com tupla; a asserção foi corrigida e a suíte focada passou. Ruff sinalizou ordenação de imports e tipo de exceção, corrigidos. A primeira execução `python -c "import json; from pokegenesis.vision import benchmark_synthetic_pipeline; ..."` terminou `ModuleNotFoundError` porque o comando omitiu `python/` do path; repetido com `sys.path.insert(0, 'python')`, produziu o número sintético acima. Nenhuma imagem/dataset foi criada no diretório de produção durante os testes; não houve resultado perdido de jogo nem treino.
+Falhas preservadas: o primeiro harness apontou Ruff para um caminho inexistente dentro de `.venv`; corrigido para o executável disponível no PATH. Ruff então identificou quatro problemas no script de comparação (import, `noqa` e símbolo não usado), corrigidos antes da execução final. Uma execução Ruff subsequente identificou ordem de imports, corrigida automaticamente; a verificação final passou. Nenhuma dessas falhas alterou capturas ou arquivos do jogo.
 
-## Cobertura e limites
+## Limitações e próximo gate
 
-Contagem de conhecimento anterior e posterior: `reference_atlas` 7 source-only, `observed` 0, `agent_knowledge` 0 e `oracle_eval` 0; todos os denominadores permanecem unknown. Test fixtures e o microbenchmark não incrementam cobertura. Nenhum dataset real, screenshot, modelo ou métrica de jogo foi criado.
+PG-09 agora fecha os requisitos de infraestrutura visual/dataset. As duas imagens são da mesma sessão e variante; ambos os frames caíram no split `train`, e `validation`/`test` ficaram vazios. Não usar estes dois frames para alegar capacidade de generalização, treino ou benchmark de visão. Não existe annotation humana nem detector. O resultado de paridade OpenCV só se aplica aos dois PNGs e às operações descritas.
 
-Os valores de throughput são apenas deste computador e fixture gerada; não são comparação com OpenCV, medição de mGBA, throughput de captura, nem benchmark de detector. O debugger gera overlays geométricos e registra confidence fornecida; não executa OCR/detector nem infere classe. Preview/export são derivados e locais; o raw RGB fica preservado.
-
-## Próximo gate e desbloqueio
-
-- Para VIS-06: iniciar sessão/captura local mGBA autorizada em PG-03/05, guardar PNG em local privado, importar com IDs opaque de session/variant, gerar preview, label e split; verificar hash e não versionar a imagem.
-- Para VIS-07: adicionar OpenCV Python em ambiente local/lockfile aprovado, registrar versão/licença, então comparar os mesmos bytes RGB8/operations/time e registrar protocolo/resultado; isso deve anteceder qualquer treinamento.
-- Próxima fase dependente: PG-10 (OCR/menus) usa pipeline visual sintético disponível; nenhuma inferência real deve ser alegada enquanto não houver uma captura privada utilizável.
+PG-10 pode prosseguir como fase dependente, começando por documentação de escopo e avaliação fail-closed. Para reconhecer texto/telas reais, será necessário coletar e revisar exemplos de cada estado e rótulos independentes. A captura de título não deve ser usada como truth de gameplay nem como evidência de OCR sem teste.

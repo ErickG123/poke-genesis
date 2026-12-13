@@ -9,5 +9,5 @@
 | ADR-0005 | [Isolamento científico](ADR-0005-isolamento-cientifico.md) | Aceita e validada em PG-06 |
 | ADR-0006 | [Curadoria e armazenamento do atlas de referência](ADR-0006-curadoria-atlas-referencia.md) | Aceita e validada em PG-07 |
 | ADR-0007 | [Oráculo read-only e pós-episódio](ADR-0007-oraculo-pos-episodio.md) | Aceita e validada em PG-08 |
-| ADR-0008 | [Pipeline visual local e RGB8](ADR-0008-pipeline-visual-local.md) | Aceita para implementação/validação em PG-09 |
+| ADR-0008 | [Pipeline visual local e RGB8](ADR-0008-pipeline-visual-local.md) | Aceita; OpenCV headless local restrito ao `.venv` |
 | ADR-0017 | [Índices relacionais para conhecimento versionado](ADR-0017-grafo-conhecimento-relacional.md) | Aceita e validada em PG-18 (evidência real inconclusiva) |
