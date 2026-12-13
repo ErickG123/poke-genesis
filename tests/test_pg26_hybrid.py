@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
+from pokegenesis.emulator import SyntheticEmulatorAdapter
 from pokegenesis.hybrid import (
     AgentPolicy,
     HybridPlanningError,
+    SkillExecutor,
     create_action_request,
     ollama_skill_prior,
     plan_skills,
@@ -56,6 +60,24 @@ class HybridPlannerTests(unittest.TestCase):
         self.assertFalse(request["executor_called"])
         with self.assertRaises(HybridPlanningError):
             create_action_request(plan, request_id="req-2", max_frames=2)
+
+    def test_executor_runs_only_pending_request_and_keeps_observed_separate(self):
+        plan = plan_skills(observed_facts=["start"], goal_facts=["goal"],
+                           skills=[skill("done", ["start"], "goal", 1, 3)])
+        request = create_action_request(plan, request_id="req-exec")
+        adapter = SyntheticEmulatorAdapter()
+        adapter.open()
+        executor = SkillExecutor()
+        with tempfile.TemporaryDirectory() as root:
+            result = executor.execute(request, adapter, evidence_dir=Path(root) / "capture")
+            self.assertEqual(result["status"], "completed")
+            self.assertTrue(result["simulated"])
+            self.assertFalse(result["writes_observed_namespace"])
+            self.assertTrue((Path(root) / "capture" / "before.png").exists())
+            self.assertTrue((Path(root) / "capture" / "action-00.png").exists())
+        with self.assertRaises(HybridPlanningError):
+            executor.execute(request, adapter)
+        adapter.close()
 
     def test_rejects_invalid_masks_opposing_directions_and_frames(self):
         for buttons, frames in ((1 << 12, 1), ((1 << 6) | (1 << 7), 1), (1, 60_001)):

@@ -19,7 +19,7 @@
     "simulated": {"type": "boolean"},
     "blocked_reason": {"type": "string"},
     "blocking_unknown_facts": {"type": "array", "items": {"type": "string"}},
-    "source": {"enum": ["reviewed_skill_card", "test_fixture"]},
+    "source": {"enum": ["reviewed_skill_card", "experimental_skill_card", "test_fixture"]},
     "replan": {"type": "object", "additionalProperties": false, "required": ["failed_skill_id", "observations_changed"], "properties": {"failed_skill_id": {"type": "string"}, "observations_changed": {"const": false}}}
   }
 }

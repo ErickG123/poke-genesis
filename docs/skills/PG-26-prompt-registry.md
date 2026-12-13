@@ -10,4 +10,4 @@
 - **Output JSON Schema:** exactly `chosen_skill_ids[]` and enum `rationale_code`; selected values must be unique candidate IDs. No buttons, new skills, facts, or free prose are accepted.
 - **Budgets:** 20 s default / 60 s hard maximum, 128 output tokens default / 512 maximum, temperature 0. Timeout or malformed output records `NO_LLM_PRIOR` and leaves symbolic planner available.
 - **Audit:** trace captures model, prompt version/hash, allowed context IDs, OCR hash, structured response, validated decision, empty tool call list, latency, token counts, errors, simulated flag and external-data flag. No private reasoning is requested or logged.
-- **Current gate:** one synthetic software-only local smoke; no gameplay mission and no benchmark claim. See private run manifest referenced in the PG-26 report.
+- **Current gate:** a synthetic software-only local model smoke plus one real mGBA START attempt with private pre/post captures. The menu goal was not observed, and no benchmark claim is made. See private run manifests referenced in the PG-26 report.

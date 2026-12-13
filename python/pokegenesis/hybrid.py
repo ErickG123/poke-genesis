@@ -12,9 +12,11 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 from .emulator import GbaButton, validate_frame_count, validate_input
+from .png import encode_rgb8_png
 
 PROMPT_VERSION = "pg26-skill-selector-v1"
 MAX_OCR_CHARS = 2_000
@@ -76,10 +78,10 @@ def validate_skill(skill: Mapping[str, Any]) -> dict[str, Any]:
         safe_actions.append({"buttons": mask, "frames": frames})
     if isinstance(skill["cost"], bool) or not isinstance(skill["cost"], int) or not 1 <= skill["cost"] <= 60_000:
         raise HybridPlanningError("skill cost must be an integer from 1 to 60000")
-    if skill["source"] not in {"reviewed_skill_card", "test_fixture"}:
-        raise HybridPlanningError("skill source must identify reviewed card or test fixture")
+    if skill["source"] not in {"reviewed_skill_card", "experimental_skill_card", "test_fixture"}:
+        raise HybridPlanningError("skill source must identify reviewed, experimental, or test fixture card")
     if not isinstance(skill["simulated"], bool) or (skill["source"] == "test_fixture") != skill["simulated"]:
-        raise HybridPlanningError("test fixtures must be simulated and reviewed cards must not be")
+        raise HybridPlanningError("only test_fixture skills are simulated")
     return {"skill_id": sid, "preconditions": pre, "effects": effects,
             "actions": safe_actions, "cost": skill["cost"], "source": skill["source"],
             "simulated": skill["simulated"]}
@@ -137,7 +139,9 @@ def plan_skills(*, observed_facts: Sequence[str], goal_facts: Sequence[str], ski
                         "skill_ids": list(path), "actions": actions, "cost": cost,
                         "predicted_effects": sorted(set().union(*(set(card["effects"]) for card in chosen))),
                         "predicted_effects_are_observed": False, "simulated": any(c["simulated"] for c in chosen),
-                        "source": "test_fixture" if any(c["simulated"] for c in chosen) else "reviewed_skill_card"}
+                        "source": "test_fixture" if any(c["simulated"] for c in chosen) else
+                                  "experimental_skill_card" if any(c["source"] == "experimental_skill_card" for c in chosen) else
+                                  "reviewed_skill_card"}
         if len(path) >= max_depth:
             continue
         for card in cards:
@@ -188,7 +192,8 @@ def create_action_request(plan: Mapping[str, Any], *, request_id: str, max_frame
     if not isinstance(actions, list) or not actions:
         raise HybridPlanningError("action request requires non-empty planned actions")
     checked = validate_skill({"skill_id": "request", "preconditions": [], "effects": [], "actions": actions,
-                              "cost": 1, "source": "test_fixture" if plan.get("simulated") else "reviewed_skill_card",
+                              "cost": 1, "source": "test_fixture" if plan.get("simulated") else
+                                      plan.get("source", "reviewed_skill_card"),
                               "simulated": bool(plan.get("simulated"))})["actions"]
     total = sum(action["frames"] for action in checked)
     if isinstance(max_frames, bool) or not isinstance(max_frames, int) or total > max_frames:
@@ -329,7 +334,102 @@ class Planner:
 
 
 class SkillExecutor:
-    """Safe proposal boundary. Execution is delegated and deliberately absent."""
+    """Validated executor for pending skill requests and an emulator adapter."""
+
+    def __init__(self) -> None:
+        self._executed_requests: set[str] = set()
 
     def prepare(self, plan: Mapping[str, Any], *, request_id: str, max_frames: int = 60_000) -> dict[str, Any]:
         return create_action_request(plan, request_id=request_id, max_frames=max_frames)
+
+    def execute(self, request: Mapping[str, Any], adapter: Any, *, evidence_dir: Path | None = None,
+                max_frames: int = 60_000) -> dict[str, Any]:
+        """Execute a pending request through the adapter and return frame evidence.
+
+        This method never updates observed facts. An evidence directory, when
+        supplied, must be new; PNG and JSON data remain private at the caller's
+        configured location.
+        """
+        if not isinstance(request, Mapping) or request.get("schema_version") != "pg26-action-request-v1":
+            raise HybridPlanningError("request must match pg26-action-request-v1")
+        if request.get("status") != "pending_external_execution" or request.get("executor_called") is not False:
+            raise HybridPlanningError("only a pending, never-executed request can be submitted")
+        request_id = _opaque_id(request.get("request_id"), "request_id")
+        if request_id in self._executed_requests:
+            raise HybridPlanningError("request_id has already been submitted to this executor")
+        if not isinstance(max_frames, int) or isinstance(max_frames, bool) or not 1 <= max_frames <= 60_000:
+            raise HybridPlanningError("max_frames must be between 1 and 60000")
+        if not isinstance(request.get("actions"), list) or not request["actions"]:
+            raise HybridPlanningError("request actions must be a non-empty list")
+        actions = []
+        for action in request["actions"]:
+            if not isinstance(action, Mapping) or set(action) != {"buttons", "frames"}:
+                raise HybridPlanningError("request action must contain buttons and frames only")
+            try:
+                mask = validate_input(action["buttons"])
+                frames = validate_frame_count(action["frames"])
+            except (TypeError, ValueError) as exc:
+                raise HybridPlanningError(str(exc)) from exc
+            if any(mask & pair == pair for pair in _OPPOSITES):
+                raise HybridPlanningError("request includes opposing directional buttons")
+            actions.append({"buttons": mask, "frames": frames})
+        frame_total = sum(action["frames"] for action in actions)
+        if frame_total != request.get("frame_total") or frame_total > max_frames:
+            raise HybridPlanningError("request frame total is inconsistent or exceeds executor budget")
+        capabilities = getattr(adapter, "capabilities", None)
+        if capabilities is None or getattr(capabilities, "frame_advance", False) is not True or getattr(capabilities, "frame_capture", False) is not True:
+            raise HybridPlanningError("adapter must support frame advance and capture")
+        if request.get("simulated") is not getattr(capabilities, "simulated", None):
+            raise HybridPlanningError("request and adapter simulation provenance must match")
+        evidence_path = Path(evidence_dir) if evidence_dir is not None else None
+        if evidence_path is not None:
+            evidence_path.mkdir(parents=True, exist_ok=False)
+        self._executed_requests.add(request_id)
+
+        report: dict[str, Any] = {
+            "schema_version": "pg26-execution-v1", "request_id": request_id,
+            "status": "executing", "mode": "VISION_ONLY", "simulated": request["simulated"],
+            "actions": [], "frame_total_requested": frame_total,
+            "writes_observed_namespace": False, "executor_called": True,
+            "evidence_dir": str(evidence_path) if evidence_path is not None else None,
+        }
+
+        def add_evidence(label: str, frame: Any) -> dict[str, Any]:
+            pixels = frame.pixels
+            digest = hashlib.sha256(pixels).hexdigest()
+            record: dict[str, Any] = {"label": label, "frame_index": frame.frame_index,
+                                      "pixels_sha256": digest, "width": frame.width,
+                                      "height": frame.height, "simulated": frame.simulated}
+            if evidence_path is not None:
+                filename = f"{label}.png"
+                with (evidence_path / filename).open("xb") as stream:
+                    stream.write(encode_rgb8_png(frame.width, frame.height, pixels))
+                record["file"] = filename
+            return record
+
+        try:
+            initial = adapter.get_frame()
+            report["initial_observation"] = add_evidence("before", initial)
+            for index, action in enumerate(actions):
+                started = time.perf_counter()
+                output = adapter.step(action["buttons"], action["frames"])
+                record = {"index": index, "buttons": action["buttons"], "frames_requested": action["frames"],
+                          "accepted_range": list(adapter.last_step_range) if getattr(adapter, "last_step_range", None) else None,
+                          "wall_ms": round((time.perf_counter() - started) * 1000, 3),
+                          "output_observation": add_evidence(f"action-{index:02d}", output)}
+                report["actions"].append(record)
+            report["status"] = "completed"
+            report["final_frame_index"] = report["actions"][-1]["output_observation"]["frame_index"]
+        except (OSError, RuntimeError, ValueError, TypeError, AttributeError) as exc:
+            report["status"] = "failed"
+            report["error"] = f"{type(exc).__name__}: {exc}"
+            try:
+                partial = adapter.get_frame()
+                report["partial_observation"] = add_evidence("partial", partial)
+            except (OSError, RuntimeError, ValueError, TypeError, AttributeError) as capture_error:
+                report["capture_error"] = f"{type(capture_error).__name__}: {capture_error}"
+        if evidence_path is not None:
+            with (evidence_path / "execution-report.json").open("x", encoding="utf-8") as stream:
+                json.dump(report, stream, ensure_ascii=False, indent=2, allow_nan=False)
+                stream.write("\n")
+        return report

@@ -14,4 +14,4 @@ PG-24 (`variants.py`) define manifests privados, compromisso de split e allowlis
 
 PG-25 (`world_model.py`) fits discrete one-step transition counts with persistence/nearest baselines and disjoint episode/variant holdout scoring. Predicted outputs never enter observed. No real transition dataset or FireRed metric exists.
 
-PG-26 (`hybrid.py`) adds bounded hierarchical skill planning, replan after failure, strict GBA action validation, pending-only SkillExecutor requests, and an optional loopback Ollama skill-ID prior. Model output cannot create facts/actions and OCR is untrusted data. Skills and current smoke are synthetic; no emulator action or FireRed mission is executed. See `docs/skills/PG-26-planner-card.md`.
+PG-26 (`hybrid.py`) adds bounded hierarchical skill planning, replan after failure, strict GBA action validation, adapter-backed SkillExecutor requests with private frame evidence, and an optional loopback Ollama skill-ID prior. Model output cannot create facts/actions and OCR is untrusted data. One real START attempt was recorded; menu success and RL comparison remain unverified/blocked. See `docs/skills/PG-26-planner-card.md`.

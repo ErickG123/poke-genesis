@@ -21,7 +21,7 @@ PG-24 não criou variant, não alterou a ROM e não mediu adaptação. Contratos
 
 PG-25 não adicionou predições ou estados ao namespace observed; não existem transições de gameplay nem holdout. As fixtures não são métrica FireRed. Consulte [model card](../world-model/PG-25-model-card.md) e [relatório](../reports/PG-25-report.md).
 
-PG-26 adiciona somente contratos de planejamento e pedido de ação pendente. Nenhuma skill real foi registrada, nenhuma ação foi enviada ao jogo e nenhum fato entrou em `observed`; os contadores e denominadores permanecem inalterados. Consulte [planner card](../skills/PG-26-planner-card.md), [mission run report](../skills/PG-26-mission-run-report.md) e [relatório](../reports/PG-26-report.md).
+PG-26 enviou uma sequência START+neutral ao mGBA real por meio do executor auditado e capturou frames privados antes e depois. O menu não apareceu nos frames pós-ação revisados; nenhuma skill foi promovida e nenhum fato entrou em `observed`, então contadores e denominadores permanecem inalterados. Consulte [planner card](../skills/PG-26-planner-card.md), [mission run report](../skills/PG-26-mission-run-report.md) e [relatório](../reports/PG-26-report.md).
 
 PG-07 adicionou sete fatos estruturais curados do perfil-fonte inglês `pret/pokefirered`, commit `ce6406d8c2eaf46d543c8a2606de0c3cb1951982`: três IDs/tipos de mapa e quatro conexões dirigidas. Eles são `VERIFIED` somente nas linhas citadas da fonte upstream; compatibilidade com a ROM local permanece não verificada. O catálogo não cobre o jogo completo e não é memória do agente. Consulte o [atlas de referência](reference-atlas.md) e o [relatório PG-07](../reports/PG-07-report.md).
 

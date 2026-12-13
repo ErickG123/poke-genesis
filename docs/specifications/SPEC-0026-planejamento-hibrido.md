@@ -1,34 +1,34 @@
 # SPEC-0026 — Planejamento local e agentes híbridos
 
-- **Status/data:** PARTIAL / 2026-12-12.
-- **Dependências:** PG-16/18/20/25 PARTIAL. Não há skill demonstrada, memória de gameplay suficiente, transições reais de PG-25 ou policy hybrid allowlisted.
-- **Diagnóstico:** config hybrid atual tem allowlist vazia, default deny; não há runtime LLM local verificado ou missão FireRed reproduzível. Nenhum executor real ou skill FireRed será acionado nesta fase.
-- **Escopo:** planner simbólico local de skill cards opacas, checagem de preconditions, replan após falha, limites, action requests GBA allowlisted, boundary estruturado para proposta de LLM opcional. Nenhum modelo de linguagem é chamado e nenhum request de ação executa.
+- **Status/data:** PARTIAL / 2026-12-13.
+- **Dependências:** PG-16/18/20/25 PARTIAL. Não há skill de gameplay aceita, transições reais de PG-25 nem policy RL elegível para comparação.
+- **Diagnóstico:** configuração HYBRID de produção permanece default deny. Runtime Ollama foi verificado apenas com fixture sintética. Executor local agora encaminha pedidos validados por adapter e possui uma tentativa real inconclusiva.
+- **Escopo:** planner simbólico local, checagem de preconditions, replan após falha, limites de ação, executor com provenance/artefatos e boundary estruturado opcional para proposta LLM. Nenhum modelo pode gerar ações ou gravar observed.
 
 ## Plano e critérios
 
 1. Implementar skill registry factual proveniente do chamador, estado facts `observed` e efeito futuro marcado `predicted`.
 2. Selecionar plano de custo baixo por busca determinística em grafo de skills; bloquear se facts/prerequisites estão unknown.
-3. Validar cada ação contra GBA button mask, frames e budget; executor produz request auditável, não chama adapter.
+3. Validar cada ação contra GBA button mask, frames e budget; executor chama capacidades compatíveis do adapter e registra frames/hash sem alterar observed.
 4. Replanejar após failure removendo a skill tentada; reconhecer effects só por evidence refs VISION_ONLY revisadas.
-5. Validar proposta JSON estruturada de modelo local em allowlist de skills; LLM nunca injeta fatos/ações, não chamado enquanto runtime ausente.
-6. Testar falhas, OCR injection como dado não executável, budgets e prov provenance com fixtures sintéticas.
+5. Validar proposta JSON estruturada de modelo local em allowlist de skills; LLM nunca injeta fatos/ações; smoke executado só com IDs sintéticos.
+6. Testar falhas, OCR injection como dado não executável, budgets e provenance com fixtures sintéticas.
 
 | Critério | Estado |
 |---|---|
 | PLAN-01 | PASS de software — busca hierárquica limitada, deterministic tie-break e replan testados |
-| SAFE-01 | PASS de contrato — masks/frame/budget e GBA direcional oposto rejeitados; executor pending-only |
+| SAFE-01 | PASS de contrato e execução — masks/frame/budget validados; adapter registrou ação real e evidência sem escrita em observed |
 | LLM-01 | PASS de integração local sintética — Ollama 0.34.2 / qwen2.5:3b, JSON validado, IDs sintéticos, timeout fallback unit-tested |
 | PROV-01 | PASS de contrato — predicted effects não entram em observed; LLM não pode criar facts/actions |
 | OCR-INJECTION | PASS de contrato/integration smoke — OCR classificado como dado não confiável, sem tools; sem garantia contra ataques semânticos em missões reais |
 | COMPARE-RL | BLOCKED — não há política RL elegível ou missão comum com critérios pareados |
-| MISSION-REAL | BLOCKED — sem skills FireRed revisadas, worker isolado elegível, preconditions verificadas e critério de sucesso |
+| MISSION-REAL | PARTIAL — precondition revisada e START executado em mGBA real; menu não observado nos frames pós-ação. Skill não promovida |
 
 ## Validação executada
 
-Artefatos e comandos, versões, durações, códigos de saída e falhas preservadas em `.local/runs/run-pg26-validation-20261212/validation-run.json` e `development-attempts.md`. O smoke real local de modelo foi software-only/sintético; não é a missão do jogo exigida pelo prompt.
+Artefatos e comandos, versões, durações, códigos de saída e falhas de software estão em `.local/runs/run-pg26-validation-20261212/validation-run.json` e `development-attempts.md`. A execução mGBA e revisão visual estão em `.local/runs/run-pg26-live-title-menu-retry1-20261212/mission-report-reconciled.json` e `mission-visual-review-final.json`. A tentativa seguinte foi abortada antes de input porque a UI de scripting não permitiu carregar o bridge.
 
 ## Histórico
 
-- 2026-12-12: diagnóstico pré-edits; ROM, save, mGBA, OCR atlas e oracle não acessados.
-- 2026-12-12: planner, políticas e boundary pending-only implementados; 13 testes focados e suíte final 289 testes (1 skip); Ruff/py_compile OK; inferência local estruturada com Qwen concluída em fixture, sem dados externos. Missão FireRed e comparação RL continuam BLOCKED.
+- 2026-12-12: planner, políticas e boundary pending-only implementados; 13 testes focados e suíte final 289 testes (1 skip); inferência local estruturada com Qwen concluída em fixture, sem dados externos.
+- 2026-12-13: executor auditado via adapter adicionado; teste de execução sintética e tentativa mGBA real registrados. START foi aceito em 15 frames, seguido de 2 frames neutral; menu não observado. 14 testes focados e suíte workspace 282/2 skips passaram; MISSION-REAL segue PARTIAL e COMPARE-RL BLOCKED.
