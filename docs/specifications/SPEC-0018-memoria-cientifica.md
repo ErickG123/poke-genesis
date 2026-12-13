@@ -57,3 +57,4 @@ A SPEC mantém status geral PARTIAL: PG-09 e PG-13 continuam parciais e não exi
 ## Histórico
 
 - 2026-12-12: observação real de tela título; experimento único de Start sem transição confirmada; cadeia registrada e revisada como inconclusiva. Detalhes e hashes em relatório e manifest privado.
+- 2026-12-13: integridade somente leitura confirmou DB ok, 12 eventos/versões, 7 nós e 7 arestas; sem escrita nova, consulta de atlas/oracle ou promoção de regra. 11 testes PG-18 e suíte 343/1 skip passaram. Hipótese de título continua inconclusiva, sem novo fato de gameplay. Run privado `run-pg18-followup-20261213`.

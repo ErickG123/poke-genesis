@@ -88,3 +88,9 @@ Cobertura anterior: `agent_knowledge=0`, `observed=0`, denominadores `unknown`. 
 - Cobertura do jogo, batalhas, terreno, mapas e movimento continua não mapeada; não houve treino.
 
 Próximo passo: usar captura/loop de input rastreável PG-02/05 e dados visuais humanos revisados PG-09 para repetir o experimento em VISION_ONLY; reabrir PG-18 para nova versão da regra somente com evidência suficiente. Não avançar para descoberta causal autônoma dependente de PG-17/18 enquanto os gates correspondentes estiverem abertos.
+
+## Revalidação de integridade — 2026-12-13
+
+O grafo privado foi verificado em modo leitura pela CLI `integrity`: SQLite `ok`, 12 eventos, 12 record versions, 7 nós e 7 arestas, sem erros; nenhum registro foi adicionado/revisado. Essa verificação confirma consistência do índice, não veracidade das claims. Não consultei atlas de referência nem oracle e não promovi a hipótese inconclusiva.
+
+No `.venv` Python 3.12.3/SQLite 3.45.1: `python -m unittest tests.test_pg18_knowledge -v` passou 11/11 (0,379 s); `python scripts/pg.py test` 343 testes, 1 skip (10,763 s); Ruff focado, compileall, pip check e parse JSON do schema saíram 0. Integridade levou 0,156 s. Logs privados em `.local/runs/run-pg18-followup-20261213/validation.json`. A revalidação não acrescentou evidência de jogo; PG-18 segue PARTIAL.
