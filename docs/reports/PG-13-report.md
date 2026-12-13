@@ -26,14 +26,14 @@ Ambiente: Windows 11, Python 3.12.3, Ruff 0.16.0.
 
 | Comando | Resultado |
 |---|---|
-| `python -m unittest tests.test_pg13_battle -v` | exit 0; 7 testes sintéticos passaram |
+| `.venv\Scripts\python.exe -m unittest tests.test_pg13_battle -v` | exit 0; 7 testes sintéticos passaram |
 | suíte: `python -m unittest discover -s tests -v` com `PYTHONPATH=scripts;python` | exit 0; 141 passaram, 1 skip |
 | Ruff focado em módulo e testes PG-13 | exit 0 |
 | `python -m compileall -q python tests` | exit 0 |
 | Parse dos schemas JSON | exit 0; não foi executado engine externo de JSON Schema |
 | `git diff --check` | exit 0 |
 
-Durações de parede e logs por comando estão junto do JSON do run privado; a suíte completa levou 4,58 s e os testes PG-13 focados 0,159 s. Todo teste usou pixels, eventos, textos e labels construídos para teste com `simulated=true`; esses valores não representam resultado de batalha real.
+Durações de parede e logs por comando do run original estão junto do JSON privado; todos os fixtures e labels são sintéticos com `simulated=true`, sem resultado de batalha real. Revalidação em 2026-12-12, com `.venv` Python 3.12.3 e Ruff 0.16.0: 7 testes PG-13 passaram; suíte workspace 190 testes, 1 skip; Ruff focado e `compileall` passaram. Logs, durações e exit codes em `.local/runs/run-pg13-revalidation-20261212/validation-run.json`.
 
 ## Critérios e cobertura
 

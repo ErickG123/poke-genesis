@@ -1,7 +1,7 @@
 # SPEC-0013 — Percepção de batalhas e enciclopédia observada
 
 - **Fase:** PG-13
-- **Status:** IN_PROGRESS
+- **Status:** PARTIAL
 - **Data:** 2026-12-12
 - **Base:** PG-12 `e432476`; `main` sincronizada após commit/push.
 - **Dependências:** PG-10 PARTIAL e PG-11 PARTIAL. `ScreenState.BATTLE`/`MOVE_SELECTION`, OCR e EventEnvelope existem, mas não há template FireRed, OCR visual de batalha calibrado, anotação de criaturas nem captura de batalha disponível.
@@ -42,6 +42,7 @@ Sem glyphs/templates calibrados, as labels reais dependem de OCR/manual. Segment
 
 - 2026-12-12: diagnóstico PG-10/11; gates reais ausentes; implementação iniciada após PG-12 finalizada e enviada.
 - 2026-12-12: contratos de trace/enciclopédia, estimador genérico de proporção, avaliador pós-run e testes sintéticos finalizados como PARTIAL; GAME-01 bloqueado.
+- 2026-12-12: revalidação Python 3.12.3 no `.venv`: 7 testes PG-13 e suíte de 190 testes (1 skip) passaram; fase permanece PARTIAL por ausência de trace e labels reais de batalha.
 
 ## Execução e aceite
 

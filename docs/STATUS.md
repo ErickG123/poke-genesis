@@ -21,7 +21,7 @@ PG-08 e PG-10 a PG-18 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; OCR real ruidoso; comandos START/A exatos via mGBA, sem transição de menu verificada |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09 PASS, PG-10 PARTIAL | `docs/reports/PG-11-report.md`; grid/tracking sintéticos, 190 testes workspace (1 skip); GAME-01 BLOCKED |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 PARTIAL, PG-06 PASS | `docs/reports/PG-12-report.md`; 190 testes/1 skip; exploração real BLOCKED |
-| PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | `docs/reports/PG-13-report.md`; sete testes sintéticos; batalha real BLOCKED |
+| PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | `docs/reports/PG-13-report.md`; sete testes sintéticos e suíte atual de 190/1 skip; batalha real BLOCKED |
 | PG-14 Ambientes Gymnasium e agentes baseline | PARTIAL | PG-02, PG-04, PG-06, PG-10 | `docs/reports/PG-14-report.md`; Gym checker sintético e baseline simulado; GAME-01 BLOCKED |
 | PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 | `docs/reports/PG-15-report.md`; registry/preflight sintéticos; treino real BLOCKED |
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | `docs/reports/PG-16-report.md`; contratos e gates sintéticos; BC real BLOCKED |
@@ -45,7 +45,7 @@ PG-08 e PG-10 a PG-18 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-10 Reconhecimento de telas, OCR e menus | PARTIAL | PG-09 PASS | `docs/reports/PG-10-report.md`; OCR real ruidoso, comandos exatos START/A sem transição confirmada; 190 testes workspace (1 skip) |
 | PG-11 Percepção de mapa e objetos | PARTIAL | PG-09 PASS, PG-10 PARTIAL | `SPEC-0011`, `ADR-0010`, dataset/tiles/tracking reports; 190 testes/1 skip; validação real bloqueada |
 | PG-12 Atlas observado e navegação | PARTIAL | PG-11 (PARTIAL), PG-06 PASS | `docs/reports/PG-12-report.md`; contratos sintéticos, 190 testes/1 skip, sem mapa observado real |
-| PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | SPEC-0013/ADR-0012; sem trace/entidades reais |
+| PG-13 Percepção de batalhas e enciclopédia observada | PARTIAL | PG-10, PG-11 | SPEC-0013/ADR-0012; 190 testes/1 skip; sem trace/entidades reais |
 | PG-14 Ambientes Gymnasium e agentes baseline | PARTIAL | PG-02, PG-04, PG-06, PG-10 | SPEC-0014/ADR-0013; env checker sintético; tarefas reais pendentes |
 | PG-15 Treinamento RL e registro de modelos | PARTIAL | PG-14 (PARTIAL) | SPEC-0015/ADR-0014; contratos registry implementados, treino/eval real BLOCKED |
 | PG-16 Demonstração humana e curriculum | PARTIAL | PG-03 PASS; PG-14/15 PARTIAL | SPEC-0016/ADR-0015; importer/splits/curriculum/skills contracts; sem RGB demos ou treino BC |
