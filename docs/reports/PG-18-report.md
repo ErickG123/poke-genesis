@@ -2,14 +2,14 @@
 
 - **Status:** PARTIAL. Grafo implementado, validado, e cadeia real vision-only observação→hipótese→experimento→revisão inconclusiva registrada. Não há regra de mecânica de jogo confirmada.
 - **Data:** 2026-12-12.
-- **Base:** PG-17 `04f0d1f`; alterações PG-18 ainda não commitadas na emissão deste relatório.
-- **Dependências:** PG-04 PASS, PG-06 PASS, PG-09 PARTIAL, PG-13 PARTIAL.
+- **Base da implementação:** PG-17 `04f0d1f`. **Base da revalidação:** PG-17 `dd54d97`, `main` sincronizada.
+- **Dependências:** PG-04 PASS, PG-06 PASS, PG-09 PASS, PG-13 PARTIAL.
 - **Run de validação:** `.local/runs/run-pg18-validation-final-20261212/validation-run.json`.
 - **Run visual real privado:** `.local/runs/run-pg18-vision-observation-20261212/real-observation-manifest.json`.
 
 ## Antes da implementação
 
-O diagnóstico e plano foram registrados na [SPEC-0018](../specifications/SPEC-0018-memoria-cientifica.md) antes das alterações. O EventStore tinha records append-only, mas sem índices relacionais próprios para entidades/arestas científicas. PG-09/13 eram parciais, sem RGB/demonstrações revisadas nem trace real de batalha. A solução mantém o EventStore como fonte append-only e adiciona índices no mesmo DB/namespace. Nenhum atlas de referência ou dado de oráculo foi consultado pelo agente.
+O diagnóstico e plano foram registrados na [SPEC-0018](../specifications/SPEC-0018-memoria-cientifica.md) antes das alterações. O EventStore tinha records append-only, mas sem índices relacionais próprios para entidades/arestas científicas. PG-09/13 eram parciais, sem RGB/demonstrações revisadas nem trace real de batalha. PG-09 foi posteriormente revalidada como PASS com duas capturas privadas apenas da tela de título; PG-13 continua parcial. A solução mantém o EventStore como fonte append-only e adiciona índices no mesmo DB/namespace. Nenhum atlas de referência ou dado de oráculo foi consultado pelo agente.
 
 ## Implementação
 
@@ -62,6 +62,8 @@ Ambiente: Windows PowerShell, Python 3.12.3, SQLite 3.45.1, Ruff 0.16.0; `jsonsc
 
 Resultados e logs estruturados completos, versões, comandos, durações, exit codes e tentativas corrigidas estão em `.local/runs/run-pg18-validation-final-20261212/`. Um Ruff abrangente incluiu E501 e apontou linhas longas preexistentes em arquivos legados; os arquivos PG-18 novos passam Ruff completo, e F-check nos legados passa. Dois erros iniciais de fixture foram corrigidos antes da execução final.
 
+Revalidação em 2026-12-12: `.venv` Python 3.12.3, SQLite 3.45.1 e Ruff 0.16.0; 11 testes focados e 190 testes workspace (1 skip) passaram; Ruff/compileall passaram. A consulta somente leitura de integridade privada retornou `PASS`: DB `ok`, 12 eventos, 12 record versions, 7 nós e 7 arestas; blobs checked=0. Manifest/logs em `.local/runs/run-pg18-revalidation-20261212/validation-run.json`. Esta revalidação não acrescentou nós, labels ou conclusões de gameplay.
+
 ## Critérios e cobertura
 
 | Critério | Estado | Evidência/limite |
@@ -79,7 +81,7 @@ Cobertura anterior: `agent_knowledge=0`, `observed=0`, denominadores `unknown`. 
 
 ## Limitações e retomada
 
-- PG-09 e PG-13 continuam PARTIAL; capturas de tela inicial não substituem dataset revisado, ground truth, battle trace nem experiência de gameplay. Por isso status global da PG-18 é PARTIAL.
+- PG-09 é PASS para o pipeline/título capturado; isso não substitui dataset revisado, ground truth, battle trace nem experiência de gameplay. PG-13 segue PARTIAL. Por isso status global da PG-18 continua PARTIAL.
 - A ROM continua identificação local de variante/revisão desconhecida; tela de título sozinha não valida header, região nem compatibilidade.
 - Teste de Start é uma única interação manual sem confirmação independente do input ou frame timing. Para transformar em regra aceita, instrumentar input e frames pelo bridge mGBA, conduzir série repetida com controle no-op alinhado, e revisar independentemente a transição.
 - `jsonschema` não instalado; schema foi parseado como JSON, sem validar draft metaschema.

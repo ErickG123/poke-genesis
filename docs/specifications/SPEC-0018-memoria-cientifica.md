@@ -2,7 +2,7 @@
 
 - **Fase/status/data:** PG-18 / PARTIAL / 2026-12-12
 - **Base:** PG-17 `04f0d1f` commitada e enviada a `origin/main`; árvore limpa no início.
-- **Dependências:** PG-04 PASS, PG-06 PASS, PG-09 PARTIAL, PG-13 PARTIAL. Implementação validada; observação visual real restrita à tela título foi obtida, mas o experimento de input é inconclusivo e PG-09/13 seguem PARTIAL.
+- **Dependências:** PG-04 PASS, PG-06 PASS, PG-09 PASS, PG-13 PARTIAL. Implementação validada; observação visual real restrita à tela título foi obtida, mas o experimento de input é inconclusivo e PG-13 permanece PARTIAL.
 
 ## Diagnóstico antes da implementação
 
