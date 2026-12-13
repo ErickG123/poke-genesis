@@ -17,7 +17,7 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.brand strong')?.textContent).toContain('PokéGenesis');
-    expect(compiled.querySelectorAll('.nav-link').length).toBe(10);
+    expect(compiled.querySelectorAll('.nav-link').length).toBe(11);
     expect(compiled.querySelector('.skip-link')).toBeTruthy();
     expect(compiled.querySelector('#main-content')).toBeTruthy();
   });

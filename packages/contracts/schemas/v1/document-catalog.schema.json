@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pokegenesis.local/schemas/v1/document-catalog.schema.json",
+  "title": "PokéGenesis local documentation catalog",
+  "type": "object",
+  "required": ["schema_version", "generated_at_utc", "document_count", "catalog_sha256", "documents"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "generated_at_utc": { "type": "string", "format": "date-time" },
+    "source_root": { "type": "string" },
+    "document_count": { "type": "integer", "minimum": 0 },
+    "catalog_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "path", "title", "category", "namespace", "sha256", "content", "references"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "pattern": "^[a-zA-Z0-9_./-]+\\.md$" },
+          "title": { "type": "string" },
+          "category": { "type": "string" },
+          "namespace": { "enum": ["reference_atlas", "observed_atlas", "agent_knowledge_protocol", "training_and_evaluation", "security_contract", "project_documentation", "oracle_protocol"] },
+          "phase": { "type": ["string", "null"] },
+          "status": { "type": ["string", "null"] },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "content": { "type": "string" },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["label", "target_id"],
+              "properties": { "label": { "type": "string" }, "target_id": { "type": "string" } },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

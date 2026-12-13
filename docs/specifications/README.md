@@ -21,3 +21,14 @@
 | SPEC-0016 | PG-16 Demonstrações humanas e curriculum | [SPEC-0016-demonstracoes-curriculum.md](SPEC-0016-demonstracoes-curriculum.md) | PARTIAL |
 | SPEC-0017 | PG-17 Multiverso e experimentação contrafactual | [SPEC-0017-multiverso-contrafactual.md](SPEC-0017-multiverso-contrafactual.md) | PARTIAL |
 | SPEC-0018 | PG-18 Memória científica e grafo de conhecimento | [SPEC-0018-memoria-cientifica.md](SPEC-0018-memoria-cientifica.md) | PARTIAL |
+| SPEC-0019 | PG-19 Hipóteses e descoberta causal | [SPEC-0019-descoberta-causal.md](SPEC-0019-descoberta-causal.md) | PARTIAL |
+| SPEC-0020 | PG-20 Agente cientista autônomo | [SPEC-0020-agente-cientista.md](SPEC-0020-agente-cientista.md) | PARTIAL |
+| SPEC-0021 | PG-21 Terreno e encontros | [SPEC-0021-campanha-terrenos.md](SPEC-0021-campanha-terrenos.md) | PARTIAL |
+| SPEC-0022 | PG-22 Mecânicas de batalha | [SPEC-0022-ciencia-batalhas.md](SPEC-0022-ciencia-batalhas.md) | PARTIAL |
+| SPEC-0023 | PG-23 Campanhas de progressão | [SPEC-0023-campanhas-mapeamento-progressao.md](SPEC-0023-campanhas-mapeamento-progressao.md) | PARTIAL |
+| SPEC-0024 | PG-24 Variantes cegas | [SPEC-0024-variantes-cegas.md](SPEC-0024-variantes-cegas.md) | PARTIAL |
+| SPEC-0025 | PG-25 World model | [SPEC-0025-modelo-de-mundo.md](SPEC-0025-modelo-de-mundo.md) | PARTIAL |
+| SPEC-0026 | PG-26 Planejamento híbrido | [SPEC-0026-planejamento-hibrido.md](SPEC-0026-planejamento-hibrido.md) | PARTIAL |
+| SPEC-0027 | PG-27 Cooperação e gerações | [SPEC-0027-cooperacao-geracoes.md](SPEC-0027-cooperacao-geracoes.md) | PARTIAL |
+| SPEC-0028 | PG-28 Treinamento paralelo | [SPEC-0028-treinamento-paralelo.md](SPEC-0028-treinamento-paralelo.md) | PARTIAL |
+| SPEC-0029 | PG-29 Laboratório desktop e documentação navegável | [SPEC-0029-laboratorio-desktop.md](SPEC-0029-laboratorio-desktop.md) | PARTIAL |

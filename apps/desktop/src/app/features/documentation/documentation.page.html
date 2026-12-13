@@ -1,0 +1,157 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">{{ i18n.t('docs.eyebrow') }}</p>
+    <h1>{{ i18n.t('docs.title.' + scope) }}</h1>
+    <p class="muted">{{ i18n.t('docs.description') }}</p>
+  </div>
+</section>
+
+@if (scope === 'atlas') {
+  <section class="namespace-notice" aria-label="{{ i18n.t('docs.atlasSeparation') }}">
+    <strong>{{ i18n.t('docs.atlasSeparation') }}</strong>
+    <p>{{ i18n.t('docs.atlasNote') }}</p>
+  </section>
+}
+
+@if (loading()) {
+  <p class="state" role="status">{{ i18n.t('docs.loading') }}</p>
+} @else if (error()) {
+  <section class="state error" role="alert">
+    <h2>{{ i18n.t('docs.errorTitle') }}</h2>
+    <p>{{ i18n.t('docs.errorBody') }}</p>
+    <button type="button" (click)="loadCatalog()">{{ i18n.t('docs.retry') }}</button>
+  </section>
+} @else if (catalog(); as index) {
+  <section class="browser-toolbar" aria-label="{{ i18n.t('docs.filters') }}">
+    <label>
+      <span>{{ i18n.t('docs.search') }}</span>
+      <input
+        type="search"
+        [value]="query()"
+        (input)="setQuery($any($event.target).value)"
+        [placeholder]="i18n.t('docs.searchPlaceholder')"
+      />
+    </label>
+    <label>
+      <span>{{ i18n.t('docs.category') }}</span>
+      <select [value]="category()" (change)="setCategory($any($event.target).value)">
+        @for (item of categories(); track item) {
+          <option [value]="item">{{ item === 'all' ? i18n.t('docs.allCategories') : item }}</option>
+        }
+      </select>
+    </label>
+    <p class="count" aria-live="polite">
+      {{ filtered().length }} {{ i18n.t('docs.results') }} · {{ index.document_count }}
+      {{ i18n.t('docs.catalogTotal') }}
+    </p>
+    <button class="export-button" type="button" (click)="exportIndex()">
+      {{ i18n.t('docs.exportIndex') }}
+    </button>
+  </section>
+
+  @if (filtered().length === 0) {
+    <section class="state">
+      <h2>{{ i18n.t('docs.emptyTitle') }}</h2>
+      <p>{{ i18n.t('docs.emptyBody') }}</p>
+    </section>
+  } @else {
+    <div class="browser-layout">
+      @if (scope === 'atlas') {
+        <nav class="document-index atlas-index" aria-label="{{ i18n.t('docs.documentList') }}">
+          <section>
+            <h2>{{ i18n.t('docs.referenceGroup') }}</h2>
+            @for (doc of referenceDocuments(); track doc.id) {
+              <button
+                type="button"
+                class="document-link"
+                [class.selected]="selectedId() === doc.id"
+                [attr.aria-current]="selectedId() === doc.id ? 'page' : null"
+                (click)="select(doc.id)"
+              >
+                <strong>{{ doc.title }}</strong><small>{{ doc.path }}</small>
+              </button>
+            }
+            @if (referenceDocuments().length === 0) {
+              <p class="muted">{{ i18n.t('docs.noReference') }}</p>
+            }
+          </section>
+          <section>
+            <h2>{{ i18n.t('docs.observedGroup') }}</h2>
+            @for (doc of observedDocuments(); track doc.id) {
+              <button
+                type="button"
+                class="document-link"
+                [class.selected]="selectedId() === doc.id"
+                [attr.aria-current]="selectedId() === doc.id ? 'page' : null"
+                (click)="select(doc.id)"
+              >
+                <strong>{{ doc.title }}</strong><small>{{ doc.path }}</small>
+              </button>
+            }
+            @if (observedDocuments().length === 0) {
+              <p class="muted">{{ i18n.t('docs.noObserved') }}</p>
+            }
+          </section>
+        </nav>
+      } @else {
+        <nav class="document-index" aria-label="{{ i18n.t('docs.documentList') }}">
+          @for (doc of visibleDocuments(); track doc.id) {
+            <button
+              type="button"
+              class="document-link"
+              [class.selected]="selectedId() === doc.id"
+              [attr.aria-current]="selectedId() === doc.id ? 'page' : null"
+              (click)="select(doc.id)"
+            >
+              <strong>{{ doc.title }}</strong><small>{{ doc.path }}</small>
+              <span class="status" [attr.data-status]="doc.status ?? 'unknown'">
+                {{ statusLabel(doc.status) }}
+              </span>
+            </button>
+          }
+        </nav>
+      }
+
+      @if (selected(); as doc) {
+        <article class="document-detail" aria-live="polite">
+          <header>
+            <p class="eyebrow">{{ namespaceLabel(doc.namespace) }}</p>
+            <h2>{{ doc.title }}</h2>
+            <p class="doc-meta">
+              <code>{{ doc.path }}</code>
+              @if (doc.phase) {
+                <span>{{ doc.phase }}</span>
+              }
+              <span class="status" [attr.data-status]="doc.status ?? 'unknown'">
+                {{ statusLabel(doc.status) }}
+              </span>
+            </p>
+            <p class="doc-hash">SHA-256 {{ doc.sha256 }}</p>
+          </header>
+          @if (doc.references.length > 0) {
+            <nav class="references" aria-label="{{ i18n.t('docs.references') }}">
+              <h3>{{ i18n.t('docs.references') }}</h3>
+              <div>
+                @for (ref of doc.references; track ref.target_id) {
+                  <button type="button" (click)="openReference(ref.target_id)">
+                    {{ ref.label }}<span>{{ ref.target_id }}</span>
+                  </button>
+                }
+              </div>
+            </nav>
+          }
+          <pre class="markdown-source">{{ doc.content }}</pre>
+        </article>
+      }
+    </div>
+    <nav class="pagination" aria-label="{{ i18n.t('docs.pagination') }}">
+      <button type="button" [disabled]="page() === 0" (click)="changePage(-1)">
+        {{ i18n.t('docs.previous') }}
+      </button>
+      <span>{{ page() + 1 }} / {{ pageCount() }}</span>
+      <button type="button" [disabled]="page() + 1 >= pageCount()" (click)="changePage(1)">
+        {{ i18n.t('docs.next') }}
+      </button>
+    </nav>
+  }
+}

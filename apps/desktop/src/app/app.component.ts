@@ -28,6 +28,7 @@ export class App {
     { path: '/replays', label: 'nav.replays', glyph: '▷' },
     { path: '/logs', label: 'nav.logs', glyph: '≡' },
     { path: '/settings', label: 'nav.settings', glyph: '⚙' },
+    { path: '/documentation', label: 'nav.documentation', glyph: '▤' },
   ];
 
   @HostListener('window:keydown', ['$event'])

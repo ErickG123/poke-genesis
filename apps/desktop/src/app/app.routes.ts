@@ -20,8 +20,10 @@ export const routes: Routes = [
   {
     path: 'atlas',
     loadComponent: () =>
-      import('./features/empty-feature.page').then((module) => module.EmptyFeaturePage),
-    data: { titleKey: 'nav.atlas' },
+      import('./features/documentation/documentation.page').then(
+        (module) => module.DocumentationPage,
+      ),
+    data: { scope: 'atlas' },
   },
   {
     path: 'knowledge',
@@ -32,8 +34,10 @@ export const routes: Routes = [
   {
     path: 'experiments',
     loadComponent: () =>
-      import('./features/empty-feature.page').then((module) => module.EmptyFeaturePage),
-    data: { titleKey: 'nav.experiments' },
+      import('./features/documentation/documentation.page').then(
+        (module) => module.DocumentationPage,
+      ),
+    data: { scope: 'experiments' },
   },
   {
     path: 'training',
@@ -44,8 +48,18 @@ export const routes: Routes = [
   {
     path: 'replays',
     loadComponent: () =>
-      import('./features/empty-feature.page').then((module) => module.EmptyFeaturePage),
-    data: { titleKey: 'nav.replays' },
+      import('./features/documentation/documentation.page').then(
+        (module) => module.DocumentationPage,
+      ),
+    data: { scope: 'replays' },
+  },
+  {
+    path: 'documentation',
+    loadComponent: () =>
+      import('./features/documentation/documentation.page').then(
+        (module) => module.DocumentationPage,
+      ),
+    data: { scope: 'all' },
   },
   {
     path: 'logs',

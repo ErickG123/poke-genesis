@@ -13,6 +13,10 @@ Aplicação local Tauri 2 + Angular 22, zoneless e Signals. As rotas são indepe
 | Logs | Eventos estruturados recebidos no processo UI atual | lista vazia ou eventos reais recebidos; nenhum frame serializado como log |
 | Configurações | Preferências locais | idioma PT-BR/EN, tema claro/escuro persistidos em localStorage |
 
+## PG-29 — documentação navegável
+
+O catálogo local estático é gerado por `scripts/pg29_docs_catalog.py` a partir de allowlist de Markdown em `docs/`, com denylist de ROM identity/inventário local; nunca lê `.local/`. Document Explorer em `/documentation` permite busca, categorias, paginação e links internos. `/atlas` apresenta referências e cobertura observada em seções separadas. `/experiments` e `/replays` indexam documentos permitidos pelo tipo/ID; não carregam métricas nem sessões reais de EventStore. Exporta somente metadados do índice. Ver [SPEC-0029](../specifications/SPEC-0029-laboratorio-desktop.md), [auditoria UX](PG-29-ux-audit.md) e [relatório PG-29](../reports/PG-29-report.md).
+
 No navegador fora do Tauri, UI avisa que IPC está indisponível. A prévia de frame permanece visivelmente indisponível; a captura binária já existe no backend de sessão, mas canal de frame não foi implementado na interface.
 
 ## Acessibilidade e teclado

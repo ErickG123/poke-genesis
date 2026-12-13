@@ -122,3 +122,7 @@ Na sessão real de 2026-12-13, dois comandos A ×1 + neutral ×60 avançaram dua
 ## PG-28 — infraestrutura de treinamento paralelo
 
 O smoke PG-28 executou workers locais sintéticos em processos Windows `spawn`, com falha e crash injetados, tentativas isoladas e journals verificáveis. Não acessou ROM, save ou jogo, e não treinou modelo. O preflight PG-15 retornou BLOCKED; nenhuma experiência ou episódio de jogo foi adicionado. A cobertura observada permanece `0/unknown`. Consulte [run card](../training/PG-28-parallel-run-card.md), [resource report](../training/PG-28-resource-report.md) e [relatório PG-28](../reports/PG-28-report.md).
+
+## PG-29 — laboratório desktop e documentação
+
+Document Explorer apresenta documentos de protocolo e relatórios versionados a partir de um bundle allowlisted. E2E de browser testou busca documental, não sessão FireRed ou EventStore. O atlas de referência e os documentos de cobertura observada permanecem em grupos distintos. Nenhuma observação foi acrescentada; `observed=0/unknown`. Veja [auditoria UX](../desktop/PG-29-ux-audit.md) e [relatório PG-29](../reports/PG-29-report.md).

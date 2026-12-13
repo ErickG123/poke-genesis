@@ -6,7 +6,9 @@ Atualizado em 2026-12-13. Fonte de status por fase; PASS exige critérios e test
 
 PG-28 também permanece PARTIAL após a implementação do scheduler local e da Training Arena; o smoke só executou jobs sintéticos e o preflight PG-15 bloqueou treino real. Consulte `docs/reports/PG-28-report.md`.
 
-PG-08 e PG-10 a PG-27 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real. PG-20 acrescenta somente orquestração e journal locais testados por fixtures; não houve agente jogando, experimento FireRed, avaliação cega ou benchmark comparativo. PG-21 produz apenas protocolo balanceado e validator, sem campanha real. PG-22 acrescenta plano e validação descritiva, sem batalha executada. PG-23 adiciona scheduler/dashboard sem jornada. PG-24 adiciona contracts sem variante real. PG-25 adiciona predictor discreto testado em fixtures, sem modelo real de jogo ou rollout. PG-26 tem executor validado por adapter e autorização one-shot atômica; uma página de diálogo avançou em missão real usando o helper. Duas páginas de tutorial também avançaram, mas START não abriu menu. OCR `por` permanece ruidoso, sem label independente. PG-27 implementa contracts, lineage, UI e experimento local de três condições; resultado protocolar/inconclusivo, sem gameplay ou transferência comportamental demonstrada. Não houve promoção a `observed`; menu e comparação RL continuam bloqueados.
+PG-29 permanece PARTIAL: o Document Explorer local indexa documentos allowlisted com busca, paginação e referências; rotas de atlas/experimentos/replays não consultam ainda EventStore ou dados privados. Veja `docs/reports/PG-29-report.md`.
+
+PG-08 e PG-10 a PG-29 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real. PG-20 acrescenta somente orquestração e journal locais testados por fixtures; não houve agente jogando, experimento FireRed, avaliação cega ou benchmark comparativo. PG-21 produz apenas protocolo balanceado e validator, sem campanha real. PG-22 acrescenta plano e validação descritiva, sem batalha executada. PG-23 adiciona scheduler/dashboard sem jornada. PG-24 adiciona contracts sem variante real. PG-25 adiciona predictor discreto testado em fixtures, sem modelo real de jogo ou rollout. PG-26 tem executor validado por adapter e autorização one-shot atômica; uma página de diálogo avançou em missão real usando o helper. Duas páginas de tutorial também avançaram, mas START não abriu menu. OCR `por` permanece ruidoso, sem label independente. PG-27 implementa contracts, lineage, UI e experimento local de três condições; resultado protocolar/inconclusivo, sem gameplay ou transferência comportamental demonstrada. Não houve promoção a `observed`; menu e comparação RL continuam bloqueados.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -39,6 +41,7 @@ PG-08 e PG-10 a PG-27 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-26 Planejamento local e agentes híbridos | PARTIAL | PG-16/18/20/25 PARTIAL | executor por adapter e autorização one-shot atômica; 20 focados, suíte 290/2 skips; diálogo/tutorial avançaram, START não abriu menu; comparação RL BLOCKED |
 | PG-27 Cooperação, crítica e gerações | PARTIAL | PG-18/20/26 PARTIAL | 15 testes focados; suíte workspace 305/2 skips; Ollama local 3/3 braços passaram checagens de status/refs; sem gameplay, holdout ou replicação independente; `observed=0/unknown` |
 | PG-28 Treinamento paralelo e gerenciamento de recursos | PARTIAL | PG-15/17/20 PARTIAL | dois processos Windows `spawn` simultâneos; smoke sintético com falha/crash isolados; 310 testes/2 skips; PG-15 preflight BLOCKED; sem treino real; `docs/reports/PG-28-report.md` |
+| PG-29 Laboratório desktop e documentação navegável | PARTIAL | PG-05 PASS; PG-07/18/20/28 PARTIAL | catálogo estático redigido de 157 docs; 312 testes Python/2 skips, 12 Vitest, 6 E2E Chromium; sem frame/run store real; `docs/reports/PG-29-report.md` |
 
 ## Índice de fases
 
@@ -73,7 +76,7 @@ PG-08 e PG-10 a PG-27 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-26 Planejamento local e agentes híbridos | PARTIAL | PG-16, PG-18, PG-20, PG-25 | SPEC-0026/ADR-0025; planner bounded, prior Ollama local restrito, executor por adapter e autorização atômica; uma página de diálogo e duas de tutorial avançaram; START não abriu menu; comparação RL bloqueada |
 | PG-27 Cooperação, crítica e gerações | PARTIAL | PG-18, PG-20, PG-26 | SPEC-0027/ADR-0026; cards, relatório de transferência e relatório PG-27; três braços locais inconclusivos, sem teste comportamental |
 | PG-28 Treinamento paralelo e gerenciamento de recursos | PARTIAL | PG-15, PG-17, PG-20 | SPEC-0028/ADR-0027; scheduler `spawn`, manifests/journals e Training Arena local; sem treino real, sensor GPU e hard caps |
-| PG-29 Laboratório desktop e documentação navegável | NOT_STARTED | PG-05, PG-07, PG-18, PG-20, PG-28 |
+| PG-29 Laboratório desktop e documentação navegável | PARTIAL | PG-05, PG-07, PG-18, PG-20, PG-28 | SPEC-0029/ADR-0028; catálogo allowlisted, buscas, referências, estados e E2E; dados operacionais reais e módulos privados não integrados |
 | PG-30 Benchmark científico e ablações | NOT_STARTED | PG-20, PG-22, PG-24, PG-25, PG-26, PG-27 |
 | PG-31 Auditoria, segurança, backup e release | NOT_STARTED | todas as fases aplicáveis |
 
@@ -88,7 +91,7 @@ PG-08 e PG-10 a PG-27 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 
 ## Evidências
 
-- Relatórios: `docs/reports/PG-00-report.md` a `docs/reports/PG-28-report.md`.
+- Relatórios: `docs/reports/PG-00-report.md` a `docs/reports/PG-29-report.md`.
 - Inventário: `docs/operations/inventario-ambiente.md`.
 - Artefatos privados: `.local/` (ignorado pelo Git).
 - Dataset PG-09 contém somente duas capturas correlacionadas da tela título, sem labels e ambas no split train; não servem como avaliação independente nem justificam classificação ou treino.

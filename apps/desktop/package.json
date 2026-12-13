@@ -7,6 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "docs:catalog": "python ../../scripts/pg29_docs_catalog.py --root ../.. --output apps/desktop/public/docs/catalog.json",
+    "docs:catalog:check": "python ../../scripts/pg29_docs_catalog.py --root ../.. --output apps/desktop/public/docs/catalog.json --check",
     "lint": "ng lint",
     "format:check": "prettier --check src angular.json package.json playwright.config.ts e2e",
     "tauri": "tauri",
