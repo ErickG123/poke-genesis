@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg24-variant-manifest.schema.json",
+  "title": "PG-24 variant manifest",
+  "type": "object",
+  "required": ["schema_version", "variant_id", "status", "target", "backend", "mode", "simulated", "base_hash", "patch_hash", "semantic_changes", "split_manifest_sha256", "verification"],
+  "properties": {
+    "schema_version": {"const": "pg24-v1"}, "variant_id": {"type": "string", "pattern": "^var-[a-f0-9]{16,64}$"},
+    "status": {"enum": ["software_fixture_only", "verified_variant"]}, "target": {"enum": ["none", "pokemon_game_variant"]},
+    "backend": {"enum": ["software_fixture", "local_build"]}, "mode": {"const": "VISION_ONLY"}, "simulated": {"type": "boolean"},
+    "base_hash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}, "patch_hash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "semantic_changes": {"type": "array", "items": {"type": "object"}}, "split_manifest_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "verification": {"type": "object", "required": ["base_unchanged", "build", "boot", "playability"]},
+    "verification_refs": {"type": "object", "required": ["base_unchanged", "build", "boot", "playability"], "additionalProperties": {"type": "string"}}
+  }
+}

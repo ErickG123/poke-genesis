@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg24-split-manifest.schema.json",
+  "title": "PG-24 private preregistered split map",
+  "type": "object",
+  "required": ["method", "variant_ids", "split_map", "secret_commitment", "selection_locked", "split_manifest_sha256"],
+  "properties": {
+    "method": {"const": "HMAC-SHA256 rank; approximate 70/15/15 with minimum 1 per split"},
+    "variant_ids": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "pattern": "^var-[a-f0-9]{16,64}$"}},
+    "split_map": {"type": "object", "additionalProperties": {"enum": ["train", "dev", "test"]}},
+    "secret_commitment": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "selection_locked": {"const": true},
+    "split_manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

@@ -17,6 +17,8 @@ PG-22 não adicionou entidades/claims de batalha. Plano e testes são fixtures d
 
 PG-23 não realizou jornada ou validou acesso de regiões. Planner usa IDs opacos e observed records revisados; denominator permanece unknown sem scope independente. Consulte o [dashboard PG-23](../progression/PG-23-coverage-dashboard.md) e o [relatório](../reports/PG-23-report.md).
 
+PG-24 não criou variant, não alterou a ROM e não mediu adaptação. Contratos de split/blind view e fixture software não contam como conteúdo de jogo. Veja o [relatório PG-24](../reports/PG-24-report.md).
+
 PG-07 adicionou sete fatos estruturais curados do perfil-fonte inglês `pret/pokefirered`, commit `ce6406d8c2eaf46d543c8a2606de0c3cb1951982`: três IDs/tipos de mapa e quatro conexões dirigidas. Eles são `VERIFIED` somente nas linhas citadas da fonte upstream; compatibilidade com a ROM local permanece não verificada. O catálogo não cobre o jogo completo e não é memória do agente. Consulte o [atlas de referência](reference-atlas.md) e o [relatório PG-07](../reports/PG-07-report.md).
 
 Os denominadores permanecem `unknown`; portanto não há fração de cobertura. Os zeros dos demais namespaces indicam estado dos respectivos catálogos e não provam ausência de conteúdo no jogo.

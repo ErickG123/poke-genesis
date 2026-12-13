@@ -9,3 +9,5 @@ PG-21 (`campaign.py`) gera protocolo balanceado active/passive/random, separa ta
 PG-22 (`battle_science.py`) planeja intervenções em opções visíveis com ID opaco, jornada sem rewind, captures de mensagens/turno/status e proporção visual de HP; proíbe campos privilegiados e sempre deixa efetividade/causalidade como null. Nenhuma batalha real foi executada.
 
 PG-23 (`progression.py`) agenda objetivos com preconditions explícitas e budget finito, calcula observed coverage sem inventar denominador e compara snapshots sem mesclar referência. Não executa journey nem altera mapas observados.
+
+PG-24 (`variants.py`) define manifests privados, compromisso de split e allowlist agent-facing. Fixture só de software fica `simulated=true`, `target=none`; não cria nem simula mundo FireRed modificado.

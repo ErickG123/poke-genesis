@@ -4,7 +4,7 @@ Atualizado em 2026-12-12. Fonte de status por fase; PASS exige critérios e test
 
 ## Fase atual
 
-PG-08 e PG-10 a PG-22 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real. PG-20 acrescenta somente orquestração e journal locais testados por fixtures; não houve agente jogando, experimento FireRed, avaliação cega ou benchmark comparativo. PG-21 produz apenas protocolo balanceado e validator, sem campanha real. PG-22 acrescenta plano e validação descritiva, sem batalha executada.
+PG-08 e PG-10 a PG-24 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026-12-12 com dataset privado de duas capturas reais da tela de título, split auditável e comparação OpenCV local. PG-18 continua PARTIAL: grafo íntegro e cadeia científica versionada concluída com resultado inconclusivo; PG-13 e gameplay permanecem sem validação. PG-19 foi implementada e validada como PARTIAL, sem execução causal real. PG-20 acrescenta somente orquestração e journal locais testados por fixtures; não houve agente jogando, experimento FireRed, avaliação cega ou benchmark comparativo. PG-21 produz apenas protocolo balanceado e validator, sem campanha real. PG-22 acrescenta plano e validação descritiva, sem batalha executada. PG-23 adiciona scheduler/dashboard sem jornada. PG-24 adiciona contracts sem variante real.
 
 | Fase | Status | Dependências | Última evidência |
 |---|---|---|---|
@@ -32,6 +32,7 @@ PG-08 e PG-10 a PG-22 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-21 Mecânicas de terreno e encontros | PARTIAL | PG-20 PARTIAL | protocolo balanceado, blind view estrutural, manifest validator; 9 focados, suíte 229/1 skip; sem worker, gameplay observado ou campanha; `observed` inalterado; GAME-01 BLOCKED |
 | PG-22 Descoberta de mecânicas de batalha | PARTIAL | PG-13/17/20 PARTIAL | protocolo JOURNEY para options opacas, HP visual separado e resumo descritivo; 10 testes focados; sem batalha real, regra ou holdout; BATTLE-REAL BLOCKED |
 | PG-23 Campanhas de mapeamento e progressão | PARTIAL | PG-07/12/13/20/22 PARTIAL | planner opaco, gates de precondition, dashboard denominator-aware e diff observed; 14 focados, suíte 253/1 skip; jornada real BLOCKED |
+| PG-24 Mundos modificados e avaliação cega | PARTIAL | PG-01/06/17/20 PARTIAL | contratos privados de manifests/split/blind view; 9 focados, suíte 262/1 skip; somente software fixture; nenhuma variante/avaliação real; ADAPT-REAL BLOCKED |
 
 ## Índice de fases
 
@@ -61,7 +62,7 @@ PG-08 e PG-10 a PG-22 permanecem PARTIAL. PG-09 foi revalidada como PASS em 2026
 | PG-21 Mecânicas de terreno e encontros | PARTIAL | PG-20 PARTIAL | SPEC-0021/ADR-0020; protocolo balanceado e validator; execução/relatório de jogo real BLOCKED |
 | PG-22 Descoberta de mecânicas de batalha | PARTIAL | PG-13, PG-17, PG-20 | SPEC-0022/ADR-0021; protocolo JOURNEY e gate trial; batalha/avaliação real BLOCKED |
 | PG-23 Campanhas de mapeamento e progressão | PARTIAL | PG-07, PG-12, PG-13, PG-20, PG-22 | SPEC-0023/ADR-0022; scheduler e coverage contracts; jornada real BLOCKED |
-| PG-24 Mundos modificados e avaliação cega | NOT_STARTED | PG-01, PG-06, PG-17, PG-20 |
+| PG-24 Mundos modificados e avaliação cega | PARTIAL | PG-01, PG-06, PG-17, PG-20 | SPEC-0024/ADR-0023; manifests privados, split commitment e fixture software; variante real BLOCKED |
 | PG-25 World model e previsão de consequências | NOT_STARTED | PG-09, PG-14, PG-17, PG-18 |
 | PG-26 Planejamento local e agentes híbridos | NOT_STARTED | PG-16, PG-18, PG-20, PG-25 |
 | PG-27 Cooperação, crítica e gerações | NOT_STARTED | PG-18, PG-20, PG-26 |
