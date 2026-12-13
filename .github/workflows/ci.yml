@@ -131,7 +131,28 @@ jobs:
             exit $formatExitCode
           }
       - run: npm run lint
-      - run: npm test -- --watch=false
+      - name: Run desktop unit tests
+        shell: pwsh
+        run: |
+          $testOutput = & npm test -- --watch=false 2>&1
+          $testExitCode = $LASTEXITCODE
+          $testOutput | Out-Host
+          if ($testExitCode -ne 0) {
+            $diagnostics = @($testOutput | ForEach-Object { "$($_)" } | Where-Object {
+              $_ -match '(?i)\b(FAIL|failed|error|assertionerror|test files|tests\s+\d+)\b'
+            } | Select-Object -First 30)
+            if ($diagnostics.Count -eq 0) {
+              $diagnostics = @($testOutput | ForEach-Object { "$($_)" } | Where-Object { $_.Trim().Length -gt 0 } | Select-Object -Last 20)
+            }
+            foreach ($line in $diagnostics) {
+              $safeLine = $line -replace [regex]::Escape($env:GITHUB_WORKSPACE), '<workspace>'
+              $safeLine = [regex]::Replace($safeLine, '(?i)https?://\S+', '<url>')
+              $safeLine = [regex]::Replace($safeLine, '(?i)[A-Z]:\\[^\s]+', '<path>')
+              $safeLine = $safeLine.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error title=Desktop unit test diagnostic::$safeLine"
+            }
+            exit $testExitCode
+          }
       - run: npm run build
       - run: npx playwright install chromium
       - run: npm run test:e2e

@@ -35,7 +35,7 @@ As primeiras execuções remotas mostraram três diferenças do host local: o jo
 
 Evidência local após as correções: suíte Python completa com 341 testes e 1 skip; teste de backup com alias curto Windows passou. `npm ci`, `npm audit`, Prettier, lint, 12 testes unitários, build Angular e E2E 6/6 passaram. A CI remota destes commits de correção ainda deve ser executada para avaliar o runner; status permanece PARTIAL até lá.
 
-O run remoto `49085890717` reproduziu fragilidade no mock de symlink, corrigida após a comparação de paths resolvidos. O run `49087381956` aprovou Python/Gitleaks, mas encontrou 49 arquivos Prettier divergentes no checkout Windows CRLF e falha no build Tauri. `endOfLine:auto` passou em worktree CRLF; workflow agora captura diagnóstico Tauri sanitizado. Novo run permanece pendente.
+O run remoto `49089675653` passou Python/scanners, cargo-audit e verificações Rust, Prettier e lint, mas Vitest falhou sem diagnóstico público e o build Tauri reportou TS2307 para `backend.model.ts`. A causa foi `**/models/` ocultando um arquivo de código TypeScript já usado pelo serviço. Exceção específica no `.gitignore`, arquivo versionado e teste de regressão foram preparados; build local passou e CI remoto após correção continua pendente.
 
 Gitleaks v8.30.0 foi executado via `go run` com cache Go temporário, validado por fixture positivo sintético e aplicado a 56 commits/refs locais com redaction 100%; exit 0, zero findings. Evidência estruturada: `docs/security/PG-31-gitleaks-scan.json`; o workflow fixa Go 1.24.0 e Gitleaks v8.30.0 para repetir o scan. Este resultado limitado a patches Git não fecha revisão independente nem os demais gates de release.
 

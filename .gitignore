@@ -20,6 +20,9 @@
 **/snapshots/
 **/datasets/
 **/models/
+# This typed application contract is source code, not a private trained model artifact.
+!apps/desktop/src/app/core/models/
+!apps/desktop/src/app/core/models/*.model.ts
 **/checkpoints/
 **/oracle/
 !docs/datasets/

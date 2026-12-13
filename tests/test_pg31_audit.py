@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -10,6 +11,22 @@ from pg31_audit import is_private_path
 
 
 class PrivatePathAuditTests(unittest.TestCase):
+    def test_desktop_typescript_model_contract_is_not_ignored_as_a_model_artifact(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [
+                "git",
+                "check-ignore",
+                "--no-index",
+                "-q",
+                "--",
+                "apps/desktop/src/app/core/models/backend.model.ts",
+            ],
+            cwd=root,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 1)
+
     def test_rom_save_state_bios_dump_and_private_local_paths_are_flagged(self) -> None:
         for path in (
             "firered.gba",
