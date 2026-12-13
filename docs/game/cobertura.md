@@ -9,6 +9,8 @@ Este é o índice inicial de cobertura, não um mapa do jogo. O catálogo comple
 | agent_knowledge | 7 nós PG-18 (10 versões) | unknown | PARTIAL; apenas observação de tela título e cadeia de revisão inconclusiva |
 | oracle_eval | 0 | unknown | NOT_MAPPED |
 
+PG-20 não altera namespaces de cobertura. O cientista possui apenas infraestrutura local de state machine; não realizou sessão de jogo, avaliação cega ou benchmark com orçamento pareado. Consulte o [relatório PG-20](../reports/PG-20-report.md) e o [run card](../scientist/PG-20-run-card.md).
+
 PG-07 adicionou sete fatos estruturais curados do perfil-fonte inglês `pret/pokefirered`, commit `ce6406d8c2eaf46d543c8a2606de0c3cb1951982`: três IDs/tipos de mapa e quatro conexões dirigidas. Eles são `VERIFIED` somente nas linhas citadas da fonte upstream; compatibilidade com a ROM local permanece não verificada. O catálogo não cobre o jogo completo e não é memória do agente. Consulte o [atlas de referência](reference-atlas.md) e o [relatório PG-07](../reports/PG-07-report.md).
 
 Os denominadores permanecem `unknown`; portanto não há fração de cobertura. Os zeros dos demais namespaces indicam estado dos respectivos catálogos e não provam ausência de conteúdo no jogo.

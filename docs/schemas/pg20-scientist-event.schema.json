@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg20-scientist-event.schema.json",
+  "title": "PokéGenesis PG-20 Scientist Journal Event",
+  "type": "object",
+  "required": ["sequence", "event_id", "timestamp_utc", "event_type", "state", "cycle", "mode", "simulated", "payload", "previous_hash", "event_hash"],
+  "properties": {
+    "sequence": {"type": "integer", "minimum": 1},
+    "event_id": {"type": "string", "minLength": 1},
+    "timestamp_utc": {"type": "string", "format": "date-time"},
+    "event_type": {"type": "string", "minLength": 1},
+    "state": {"type": "string", "minLength": 1},
+    "cycle": {"type": "integer", "minimum": 1},
+    "mode": {"const": "VISION_ONLY"},
+    "simulated": {"type": "boolean"},
+    "payload": {"type": "object"},
+    "previous_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "event_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false
+}

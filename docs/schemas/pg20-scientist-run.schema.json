@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pg20-scientist-run.schema.json",
+  "title": "PokéGenesis PG-20 Scientist Run Card",
+  "type": "object",
+  "required": ["schema_version", "run_id", "created_at", "mode", "simulated", "state", "cycle", "budget", "usage", "last_hash"],
+  "properties": {
+    "schema_version": {"const": "pg20-v1"},
+    "run_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "mode": {"const": "VISION_ONLY"},
+    "simulated": {"type": "boolean"},
+    "state": {"enum": ["observe", "question", "hypothesize", "plan", "experiment", "analyze", "revise", "publish", "select_next", "paused", "blocked", "stopped", "complete"]},
+    "cycle": {"type": "integer", "minimum": 1},
+    "budget": {"$ref": "#/$defs/resources"},
+    "usage": {"$ref": "#/$defs/resources"},
+    "last_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "active_wall_seconds": {"type": "number", "minimum": 0},
+    "paused_from": {"type": ["string", "null"]}
+  },
+  "$defs": {"resources": {"type": "object", "required": ["cycles", "steps", "frames", "branches", "wall_seconds", "journal_bytes"], "properties": {"cycles": {"type": "integer", "minimum": 0}, "steps": {"type": "integer", "minimum": 0}, "frames": {"type": "integer", "minimum": 0}, "branches": {"type": "integer", "minimum": 0}, "wall_seconds": {"type": "number", "minimum": 0}, "journal_bytes": {"type": "integer", "minimum": 0}}, "additionalProperties": false}}
+}
