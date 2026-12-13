@@ -4,6 +4,7 @@ local HOST = "127.0.0.1"
 local PORT = __PORT__
 local FRAME_PATH = __FRAME_PATH__
 local STATE_PATH = __STATE_PATH__
+local ROLLBACK_BETWEEN_CALLS = __ROLLBACK_BETWEEN_CALLS__
 local PROTOCOL_VERSION = 1
 
 local client, connect_error = socket.connect(HOST, PORT)
@@ -14,6 +15,20 @@ end
 local alive = true
 local pending = nil
 local input_buffer = ""
+local has_stable_state = false
+
+local function load_stable_state()
+    if not ROLLBACK_BETWEEN_CALLS or not has_stable_state then return true end
+    return emu:loadStateFile(STATE_PATH)
+end
+
+local function save_stable_state()
+    if not ROLLBACK_BETWEEN_CALLS then return true end
+    local ok = emu:saveStateFile(STATE_PATH)
+    if ok then has_stable_state = true end
+    return ok
+end
+
 local function send_line(line)
     if alive then
         client:send(line .. "\n")
@@ -39,6 +54,8 @@ client:add("received", function()
             local mask, count = tonumber(a), tonumber(b)
             if pending or not mask or not count or mask < 0 or mask > 1023 or count < 1 or count > 60000 then
                 send_line("ERROR\tBAD_STEP")
+            elseif not load_stable_state() then
+                send_line("ERROR\tSTATE_RESTORE")
             else
                 emu:setKeys(mask)
                 local start_frame = emu:currentFrame()
@@ -49,6 +66,8 @@ client:add("received", function()
             if pending or not neutral or not mask or not count or neutral < 1 or neutral > 60000
                 or mask < 0 or mask > 1023 or count < 1 or count > 60000 then
                 send_line("ERROR\tBAD_STEP_SEQUENCE")
+            elseif not load_stable_state() then
+                send_line("ERROR\tSTATE_RESTORE")
             else
                 emu:setKeys(0)
                 local start_frame = emu:currentFrame()
@@ -62,6 +81,8 @@ client:add("received", function()
             if pending or not target or target < 0 or not mask or mask < 0 or mask > 1023
                 or not count or count < 1 or count > 60000 then
                 send_line("ERROR\tBAD_STEP_AT")
+            elseif not load_stable_state() then
+                send_line("ERROR\tSTATE_RESTORE")
             elseif emu:currentFrame() > target then
                 send_line(string.format("ERROR\tLATE_STEP_AT\t%d\t%d", target, emu:currentFrame()))
             else
@@ -73,14 +94,21 @@ client:add("received", function()
             end
         elseif verb == "CAPTURE" then
             if pending then send_line("ERROR\tBUSY")
+            elseif not load_stable_state() then send_line("ERROR\tSTATE_RESTORE")
             else pending = { kind = "CAPTURE", target = emu:currentFrame() } end
         elseif verb == "RESET" then
             emu:setKeys(0)
             emu:reset()
-            send_line(string.format("OK\tRESET\t%d", emu:currentFrame()))
+            local ok = save_stable_state()
+            send_line(string.format("%s\tRESET\t%d", ok and "OK" or "ERROR", emu:currentFrame()))
         elseif verb == "SAVE" then
             emu:setKeys(0)
-            local ok = emu:saveStateFile(STATE_PATH)
+            local ok = load_stable_state()
+            if ok then
+                emu:setKeys(0)
+                ok = emu:saveStateFile(STATE_PATH)
+            end
+            if ok then has_stable_state = true end
             if ok then
                 local capture_ok = pcall(function() emu:screenshot(FRAME_PATH) end)
                 ok = capture_ok
@@ -89,6 +117,7 @@ client:add("received", function()
         elseif verb == "RESTORE" then
             emu:setKeys(0)
             local ok = emu:loadStateFile(STATE_PATH)
+            if ok then has_stable_state = true end
             if ok then
                 local capture_ok = pcall(function() emu:screenshot(FRAME_PATH) end)
                 ok = capture_ok
@@ -136,7 +165,13 @@ callbacks:add("frame", function()
         pending = nil
         emu:setKeys(0)
         local ok, message = pcall(function() emu:screenshot(FRAME_PATH) end)
-        if not ok then
+        local saved = true
+        if operation == "STEP" or operation == "STEP_SEQUENCE" or operation == "STEP_AT" then
+            saved = save_stable_state()
+        end
+        if not saved then
+            send_line("ERROR\tSTATE_SAVE")
+        elseif not ok then
             send_line("ERROR\tCAPTURE")
         else
             if operation == "STEP" or operation == "STEP_SEQUENCE" or operation == "STEP_AT" then

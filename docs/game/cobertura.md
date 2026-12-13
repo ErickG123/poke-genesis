@@ -107,7 +107,7 @@ Nenhuma demonstração real foi importada/revisada; o split revalidado em 2026-1
 
 ## PG-17 — multiverso e contrafactuais
 
-Nenhuma observação de jogo foi acrescentada. Snapshots sintéticos e hashes de pixels nos testes validam somente os contratos; não são evidência de movimentação FireRed. REAL-01 (movimento bloqueado versus permitido) não foi executado porque o adapter disponível não comprova worker/runtime/save privados por branch. Revalidação de 2026-12-13 confirmou os mesmos limites e não alterou cobertura. Os namespaces observados e de conhecimento permanecem inalterados. Consulte [SPEC-0017](../specifications/SPEC-0017-multiverso-contrafactual.md), [protocolo operacional](../multiverse/PG-17-operator-protocol.md) e [relatório PG-17](../reports/PG-17-report.md).
+Em 2026-12-13, BranchManager executou em mGBA real três branches privadas a partir do mesmo snapshot: UP, no-op e DOWN. A repetição no mesmo snapshot reproduziu exatamente os hashes; após 60 frames neutros, UP retornou à imagem-base e DOWN mostrou deslocamento visual aparente do personagem. Isso é evidência de um experimento privado de uma âncora, não regra mecânica nem réplica independente. `observed=0/unknown`, `agent_knowledge=0/unknown` e `oracle_eval=0/unknown` permanecem sem alteração. Consulte [SPEC-0017](../specifications/SPEC-0017-multiverso-contrafactual.md), [protocolo operacional](../multiverse/PG-17-operator-protocol.md) e [relatório PG-17](../reports/PG-17-report.md).
 
 ## PG-18 — memória científica e experimento de tela título
 

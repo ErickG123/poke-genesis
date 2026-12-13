@@ -8,7 +8,7 @@
 
 ## Diagnóstico e execução permitida
 
-PG-17 ainda não fornece worker de emulador isolado por branch; PG-18 guarda uma observação real da tela de título, sem eventos de gameplay action/outcome elegíveis. O processo mGBA aberto na revisão tinha script antigo sem host ligado e o path de ROM/save carregado era desconhecido. Portanto, a fase não gerou hipótese FireRed, não iniciou experimento ou input e não atualizou `observed`/`agent_knowledge`. Nenhuma ROM, save, atlas ou oracle foi consultado.
+No diagnóstico inicial, PG-17 ainda não fornecia worker isolado. Em 2026-12-13, além do probe neutro, BranchManager executou UP/no-op/DOWN reais e um replay exato no mesmo snapshot, com um run de settle. Há uma observação exploratória visual, mas só uma âncora; ela não é um conjunto independente de eventos action/outcome revisados para causalidade. PG-18 guarda uma observação real da tela de título, sem eventos de gameplay. Portanto, PG-19 não gerou hipótese FireRed nem experimento causal e não atualizou `observed`/`agent_knowledge`. Nenhum atlas ou oracle foi consultado.
 
 ## Implementação
 
@@ -30,7 +30,7 @@ Resultados sintéticos ficam marcados no teste/artifact e não são dados de Pok
 | RANK-01 | PASS determinístico; heurísticas explícitas e não calibradas |
 | EXP-01 | PASS de plano balanceado/hash-bound e orçamento finito em fixture; runner emulador inexistente |
 | STAT-01 | PASS de intervalos/limiares/direção/Bonferroni/missingness em fixtures; sem validade empírica FireRed |
-| GAME-01 | BLOCKED: faltam eventos de jogo revisados, worker PG-17 isolado, sessões independentes e execução registrada |
+| GAME-01 | BLOCKED: branches A/B PG-17 existem, mas faltam eventos de jogo revisados, âncoras independentes e execução causal preregistrada |
 
 ## Cobertura, falhas e limites
 

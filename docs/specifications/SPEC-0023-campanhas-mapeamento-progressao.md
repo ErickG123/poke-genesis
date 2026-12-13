@@ -1,7 +1,7 @@
 # SPEC-0023 — Campanhas de mapeamento e progressão
 
 - **Status/data:** PARTIAL / 2026-12-12.
-- **Dependências:** PG-07/12/13/20/22 PARTIAL. Observed atlas tem denominador unknown; battle/terrain campaigns não foram executadas; sem worker isolado ou journey real.
+- **Dependências:** PG-07/12/13/20/22 PARTIAL. Observed atlas tem denominador unknown; battle/terrain campaigns não foram executadas; PG-17 executou branches de movimento via BranchManager em uma âncora, sem campanha ou journey real.
 - **Diagnóstico:** não há cobertura validada de regiões/rotas/quest, progresso observável, captura/inventário/cura/gym, nem checklist local independente de referência. Não declarar áreas acessíveis a partir de fonte técnica ou nome de região.
 - **Escopo:** criar scheduler de campanhas usando somente IDs de alvos fornecidos e estado observado, gates de precondição unknown, budgets e cobertura sem inventar denominadores; comparar reports existentes sem importar atlas de referência.
 

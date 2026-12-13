@@ -1,7 +1,7 @@
 # SPEC-0019 — Hipóteses e descoberta causal
 
 - **Fase/status/data:** PG-19 / PARTIAL / 2026-12-12
-- **Dependências:** PG-17 PARTIAL e PG-18 PARTIAL. Branches e grafo científico existem, mas PG-17 não fornece worker mGBA isolado e PG-18 só contém uma observação de tela de título com cadeia inconclusiva.
+- **Dependências:** PG-17 PARTIAL e PG-18 PARTIAL. PG-17 agora fornece BranchManager A/B/no-op real em uma âncora, com replay exato dependente; ainda faltam observações independentes revisadas para causalidade. PG-18 só contém uma observação de tela de título com cadeia inconclusiva.
 - **Diagnóstico:** não há eventos estruturados de ação/resultado de jogo, amostras independentes, nem dados reais elegíveis para gerar uma hipótese de mecânica. Python `.venv` 3.12.3; implementação deve usar stdlib e preservar o EventEnvelope. Nenhuma ROM/save/atlas/oráculo será consultado.
 - **Limite da fase:** motor contract-first que transforma eventos explícitos não privilegiados em propostas associativas testáveis, planeja intervenções pré-registradas e analisa contagens proporcionais com incerteza. Sem runner de jogo PG-17 disponível; não produzir descoberta causal real, hipótese de gameplay confirmada ou resultado de treino.
 
@@ -41,6 +41,6 @@
 | RANK-01 | PASS com ordenação determinística e expected-information unknown preservado |
 | EXP-01 | PASS em randomização equilibrada por réplica, budgets finitos e hash do protocolo; nenhum experimento executado |
 | STAT-01 | PASS em fixtures conhecidos para suporte/refutação/inconclusivo, missingness e correção Bonferroni; sem métrica empírica de FireRed |
-| GAME-01 | BLOCKED: PG-17 não tem worker/runtime/save isolados verificáveis nem observações reais revisadas |
+| GAME-01 | BLOCKED: worker no-op existe, mas faltam branches A/B reais, eventos de jogo revisados e replicações independentes |
 
 Validação: 16 testes focados; suíte workspace 206 testes/1 skip; Ruff focado, compileall, parse JSON dos três schemas e smoke CLI sintético passaram. Logs completos em `.local/runs/run-pg19-complete-20261212/validation-run.json` (privado). Parsing valida sintaxe JSON; nenhum validador externo de JSON Schema foi executado.

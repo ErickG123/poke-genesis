@@ -11,7 +11,7 @@ As dependências PG-12/17/18/19 estão PARTIAL. A evidência real anterior é de
 
 O novo `python/pokegenesis/scientist.py` mantém a ordem observe→question→hypothesize→plan→experiment→analyze→revise→publish→select_next e registra transições. O scheduler usa apenas heurísticas informadas pelo chamador; deduplica perguntas escolhidas e não converte valores em probabilidades. O run card limita cycles/steps/frames/branches/active wall seconds/journal bytes. O consumo é verificado nos pontos de chamada; a implementação não intercepta um worker externo. O journal JSONL contém timestamp UTC, IDs sequenciais, modo, marca synthetic, payload, previous hash e event hash. Resume revalida a cadeia e recusa divergências. Reports e run IDs não sobrescrevem arquivos existentes. Referências visuais são strings fornecidas pelo chamador e não são verificadas contra artefatos revisados.
 
-O módulo bloqueia explicitamente pedido de execução real sem worker PG-17. Ele não implementa policy, adapter mGBA, integração semântica PG-19, análise estatística, avaliação cega por oracle, comparação random sob budget pareado, notebook científico ou enciclopédia. O estado `experiment` é apenas parte do fluxo auditável e não significa experimento executado.
+O módulo bloqueia execução real sem integração end-to-end com BranchManager PG-17: o worker e BranchManager já passaram uma comparação live A/B/no-op de uma âncora, mas o scientist não orquestra esse ciclo. O módulo não implementa policy, adapter supervisor PG-17, integração semântica PG-19, análise estatística, avaliação cega por oracle, comparação random sob budget pareado, notebook científico ou enciclopédia. O estado `experiment` é apenas parte do fluxo auditável e não significa experimento executado.
 
 ## Validação
 
@@ -29,14 +29,14 @@ Foram adicionados schemas JSON de run card e journal event. O parse JSON do sche
 | BUD-01 | PARTIAL: limits aplicados no consumo solicitado e tamanho de journal antes de append; não há worker sob supervisão nem interrupt wall-clock assíncrono |
 | ISO-01 | PASS para VISION_ONLY explícito e marcação synthetic/test_fixture nos contratos do módulo; não substitui auditoria de worker |
 | PUB-01 | PASS para export privado, criado uma vez, referenciando journal local |
-| GAME-01 | BLOCKED: worker PG-17, ações/outcomes elegíveis, avaliação cega separada e partida real curta ausentes |
+| GAME-01 | BLOCKED: integração scientist↔worker PG-17, ações/outcomes elegíveis, avaliação cega separada e partida real curta ausentes |
 | Benchmark equal-budget scientist vs random | BLOCKED: nenhuma execução de jogo nem oracle post-run disponível |
 
 ## Cobertura, limitações e retomada
 
 Antes/depois: `observed` permanece 0/unknown; `agent_knowledge` não recebeu nós; `oracle_eval` permanece 0/unknown. Nenhum dataset/modelo foi criado. A ROM `firered.gba` e save foram preservados e não tocados.
 
-Para completar o restante da fase: (1) registrar worker PG-17 com runtime e save isolados por branch, health/cleanup comprovados; (2) coletar e revisar observações visuais independentes de ações e outcomes; (3) ligar hipóteses e planos PG-19 ao ciclo, mantendo preregistro íntegro; (4) separar um avaliador oracle pós-run do armazenamento visível ao agente; (5) rodar sessão real curta e comparação cientista/random com igual orçamento de frames e branches; (6) auditar diário, erros, hashes, limites e resultados inconclusivos. Até isso ocorrer, PG-20 permanece PARTIAL.
+Para completar o restante da fase: (1) integrar worker/BranchManager PG-17 ao ciclo do scientist, com runtime/save isolados por branch e health/cleanup; (2) coletar e revisar observações visuais independentes de ações e outcomes; (3) ligar hipóteses e planos PG-19 ao ciclo, mantendo preregistro íntegro; (4) separar um avaliador oracle pós-run do armazenamento visível ao agente; (5) rodar sessão real curta e comparação cientista/random com igual orçamento de frames e branches; (6) auditar diário, erros, hashes, limites e resultados inconclusivos. Até isso ocorrer, PG-20 permanece PARTIAL.
 
 ## Estabilidade do teste de wall-time — 2026-12-13
 

@@ -100,6 +100,33 @@ class MGBABridgeHandshakeTests(unittest.TestCase):
             self.assertIs(result, frame)
             self.assertEqual(adapter.last_step_range, (14847, 14849))
 
+    def test_snapshot_exposes_the_frame_anchored_to_the_saved_state(self):
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = MGBALuaAdapter(Path(temp))
+            adapter._state_path.write_bytes(b"private-state")
+            adapter._request = Mock(return_value=["OK", "SAVE", "1234"])
+            frame = RGBFrame(1234, 240, 160, bytes(240 * 160 * 3))
+            adapter._capture = Mock(return_value=frame)
+
+            state = adapter.snapshot()
+
+            self.assertEqual(state, b"private-state")
+            self.assertIs(adapter.last_snapshot_frame, frame)
+
+    def test_bridge_template_marks_rollback_as_opt_in(self):
+        with tempfile.TemporaryDirectory() as temp:
+            normal = MGBALuaAdapter(Path(temp) / "normal")
+            worker = MGBALuaAdapter(Path(temp) / "worker", rollback_between_calls=True)
+            try:
+                normal_script = normal.prepare().read_text(encoding="utf-8")
+                worker_script = worker.prepare().read_text(encoding="utf-8")
+                self.assertIn("ROLLBACK_BETWEEN_CALLS = false", normal_script)
+                self.assertIn("ROLLBACK_BETWEEN_CALLS = true", worker_script)
+                self.assertNotIn("__ROLLBACK_BETWEEN_CALLS__", worker_script)
+            finally:
+                normal.close()
+                worker.close()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,7 +14,7 @@ CLI `scripts/pg21_campaign.py` prepara `campaign-plan-private.json` e `agent-tas
 
 ## Diagnóstico e limite
 
-PG-20 é PARTIAL, e PG-17 não fornece worker isolado comprovado. PG-18 tem apenas evidência visual de tela título; não há dados reais de gameplay para movimento, tile, colisão, warp, interação ou encontro. Nenhum nome de terreno/resposta foi consultado. Um protocolo preparado com IDs de teste é somente software; não constitui campanha. Não há tabelas/plots reais porque não há resultados. `observed` permanece 0/unknown, `agent_knowledge` inalterado e `oracle_eval` não consultado.
+PG-20 é PARTIAL. PG-17 agora tem branches A/B/no-op do BranchManager em mGBA real para movimento em uma âncora, mas não uma campanha PG-21. PG-18 tem apenas evidência visual de tela título; não há dados reais revisados de gameplay para terreno, tile, colisão, warp, interação ou encontro. Nenhum nome de terreno/resposta foi consultado. Um protocolo preparado com IDs de teste é somente software; não constitui campanha. Não há tabelas/plots reais porque não há resultados de campanha. `observed` permanece 0/unknown, `agent_knowledge` inalterado e `oracle_eval` não consultado.
 
 ## Validação
 
@@ -30,4 +30,4 @@ PG-20 é PARTIAL, e PG-17 não fornece worker isolado comprovado. PG-18 tem apen
 
 ## Retomada necessária
 
-Completar PG-17 worker/runtime/save privado; capturar area inicial real sem consultar atlas/oracle; revisar visualmente contexto/steps/eventos e refs; guardar plano e manifestos apenas em `.local`; garantir isolamento ACL do evaluador até close de todos os runs; executar active/passive/random com frames e branches iguais; analisar outcomes após fechamento e reportar incerteza, falhas e eventos não observados como amostra censurada. Só então podem ser adicionados mapa, propriedades ou regras a `observed`.
+Reusar o worker PG-17 já integrado ao BranchManager; capturar área inicial real sem consultar atlas/oracle; revisar visualmente contexto/steps/eventos e refs; guardar plano e manifestos apenas em `.local`; garantir isolamento ACL do avaliador até close de todos os runs; executar active/passive/random com frames e branches iguais; analisar outcomes após fechamento e reportar incerteza, falhas e eventos não observados como amostra censurada. Só então podem ser adicionados mapa, propriedades ou regras a `observed`.

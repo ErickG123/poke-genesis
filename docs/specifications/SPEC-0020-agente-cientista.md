@@ -1,7 +1,7 @@
 # SPEC-0020 — Agente cientista autônomo
 
 - **Fase/status/data:** PG-20 / PARTIAL / 2026-12-12
-- **Dependências:** PG-12, PG-17, PG-18 e PG-19 estão PARTIAL. Atlas observado não tem mapa real; branch manager não atesta worker/runtime/save isolado; grafo contém observação apenas da tela título; PG-19 não tem evento ou experimento de jogo elegível.
+- **Dependências:** PG-12, PG-17, PG-18 e PG-19 estão PARTIAL. Atlas observado não tem mapa real; PG-17 passou A/B/no-op live via BranchManager em uma âncora, sem replay independente ou integração com scientist; grafo contém observação apenas da tela título; PG-19 não tem evento ou experimento causal elegível.
 - **Diagnóstico:** há contratos locais para atlas, knowledge graph, causal candidates/plans e modelagem de budget. Não há pipeline que ligue captura real → hipótese → experimento executado. A sessão mGBA aberta em revisão anterior tinha script sem host e ROM/save path desconhecido. Sem OCR/template FireRed calibrado, agente científico não pode atuar com segurança no jogo.
 - **Escopo desta fase:** orquestrador determinístico de ciclo científico, seleção de perguntas, estados auditáveis, budget, pausa/retomada por journal append-only, bloqueio de execução se não houver evidência real/worker registrado, e relatório local. Sem controlador de emulador, policy de baixa latência, consulta a atlas/oracle, treinamento ou conclusão de gameplay.
 
@@ -25,7 +25,7 @@
 | BUD-01 | budgets de ciclo/step/frame/branch/wall/disk interrompem e registram | testes de limite |
 | ISO-01 | fonte/mode/simulation propagados; privileged/synthetic não viram gameplay real | testes adversariais |
 | PUB-01 | relatório de pesquisa gera somente a partir de journal | teste de export privado |
-| GAME-01 | investigação real observada, limitada, encerrada e comparada sob orçamento | BLOCKED sem PG-17 worker e dados de gameplay elegíveis |
+| GAME-01 | investigação real observada, limitada, encerrada e comparada sob orçamento | BLOCKED sem integração scientist↔BranchManager e dados de gameplay independentes elegíveis |
 
 ## Histórico
 

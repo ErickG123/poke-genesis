@@ -34,10 +34,12 @@ class MGBALuaAdapter:
         *,
         expected_game_code: str = "AGB-BPRE",
         timeout_seconds: float = 10.0,
+        rollback_between_calls: bool = False,
     ) -> None:
         self.runtime_dir = Path(runtime_dir)
         self.expected_game_code = expected_game_code
         self.timeout_seconds = timeout_seconds
+        self.rollback_between_calls = rollback_between_calls
         self._listener: socket.socket | None = None
         self._connection: socket.socket | None = None
         self._reader: Any = None
@@ -47,6 +49,7 @@ class MGBALuaAdapter:
         self._current_frame: int | None = None
         self._last_step_range: tuple[int, int] | None = None
         self._last_frame: RGBFrame | None = None
+        self._last_snapshot_frame: RGBFrame | None = None
         self._snapshot_pixels: bytes | None = None
         self._opened = False
         self._started_at: float | None = None
@@ -74,6 +77,11 @@ class MGBALuaAdapter:
         """Exact frame interval reported by the last STEP request, if any."""
         return self._last_step_range
 
+    @property
+    def last_snapshot_frame(self) -> RGBFrame | None:
+        """Frame captured at the exact emulator frame saved by ``snapshot``."""
+        return self._last_snapshot_frame
+
     def prepare(self) -> Path:
         if self._listener is not None:
             return self._script_path
@@ -88,7 +96,9 @@ class MGBALuaAdapter:
         source = source.replace("__PORT__", str(port))
         source = source.replace("__FRAME_PATH__", _lua_string(str(self._frame_path)))
         source = source.replace("__STATE_PATH__", _lua_string(str(self._state_path)))
-        if "__PORT__" in source or "__FRAME_PATH__" in source or "__STATE_PATH__" in source:
+        source = source.replace("__ROLLBACK_BETWEEN_CALLS__", "true" if self.rollback_between_calls else "false")
+        if ("__PORT__" in source or "__FRAME_PATH__" in source or "__STATE_PATH__" in source
+                or "__ROLLBACK_BETWEEN_CALLS__" in source):
             listener.close()
             raise RuntimeError("mGBA bridge template contains unresolved placeholders")
         self._script_path.write_text(source, encoding="utf-8", newline="\n")
@@ -205,6 +215,7 @@ class MGBALuaAdapter:
         snapshot = self._state_path.read_bytes()
         anchor = self._capture(int(response[2]), "snapshot")
         self._snapshot_pixels = anchor.pixels
+        self._last_snapshot_frame = anchor
         self._event(
             "snapshot",
             frame_index=int(response[2]),

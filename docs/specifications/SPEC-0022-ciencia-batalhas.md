@@ -1,7 +1,7 @@
 # SPEC-0022 — Descoberta de mecânicas de batalha
 
 - **Status/data:** PARTIAL / 2026-12-12.
-- **Dependências:** PG-13, PG-17 e PG-20 estão PARTIAL. PG-13 possui contratos de trace, mas sem batalha real; PG-17 sem worker isolado; PG-20 sem integração de execução real.
+- **Dependências:** PG-13, PG-17 e PG-20 estão PARTIAL. PG-13 possui contratos de trace, mas sem batalha real; PG-17 executou branches A/B/no-op para movimento em uma âncora, sem branches de batalha; PG-20 sem integração de execução real.
 - **Diagnóstico:** nenhuma batalha, label, movimento, status, hp bar ou resultado real foi registrado. O estimador PG-13 reporta apenas razão visual, não HP numérico; OCR ruidoso da tela título não confirma combate. Sem prova de battle UI ou controles observáveis, não tocar no save/ROM.
 - **Escopo implementável:** plano preregistrado de intervenções por IDs opacos de opções observadas; verificador de manifests battle-vision com eventos/observações parciais; separar estimativas visuais de outcome oracle; nunca adjudicar tipo/efetividade sem evidência independente.
 
