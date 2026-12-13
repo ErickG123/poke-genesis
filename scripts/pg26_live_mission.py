@@ -1,8 +1,8 @@
-"""Run a single, review-gated PG-26 title-menu mission through mGBA Lua.
+"""Run a single, review-gated PG-26 mission step through mGBA Lua.
 
-This mission presses START and releases it. It never chooses a save/menu item.
-The operator visually reviews the captured private preflight frame before
-typing `execute` into this process.
+Modes are `title-start`, `tutorial-next`, `tutorial-back`, and `tutorial-menu`.
+None selects a save/menu item.
+The operator reviews the private preflight frame and authorizes its exact hash.
 """
 
 from __future__ import annotations
@@ -35,6 +35,8 @@ def write_new(path: Path, value: object) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", default=DEFAULT_RUN_ID)
+    parser.add_argument("--mode", choices=("title-start", "tutorial-next", "tutorial-back", "tutorial-menu"),
+                        default="title-start")
     parser.add_argument("--wait-timeout", type=float, default=300.0)
     args = parser.parse_args()
     if not args.run_id.startswith("run-pg26-live-title-menu-") or any(
@@ -44,6 +46,24 @@ def main() -> int:
     if not 1 <= args.wait_timeout <= 900:
         parser.error("--wait-timeout must be 1..900 seconds")
     run_id = args.run_id
+    mode_settings = {
+        "title-start": {"mission": "open_title_start_menu_and_stop_before_save_selection",
+                        "skill_id": "open_title_menu_experimental_v1", "button": GbaButton.START,
+                        "hold_frames": 1, "decision": "title_screen_confirmed",
+                        "goal": "start_menu_visible", "precondition": "fire_red_title_visible"},
+        "tutorial-next": {"mission": "advance_one_visible_tutorial_page_without_selecting_save",
+                          "skill_id": "advance_tutorial_page_experimental_v1", "button": GbaButton.A,
+                          "hold_frames": 1, "decision": "tutorial_a_next_confirmed",
+                          "goal": "next_tutorial_page_visible", "precondition": "tutorial_a_next_visible"},
+        "tutorial-back": {"mission": "return_to_prior_tutorial_page_without_selecting_save",
+                          "skill_id": "return_tutorial_page_experimental_v1", "button": GbaButton.B,
+                          "hold_frames": 1, "decision": "tutorial_b_back_confirmed",
+                          "goal": "previous_tutorial_page_visible", "precondition": "tutorial_b_back_visible"},
+        "tutorial-menu": {"mission": "open_start_menu_without_selecting_any_item",
+                          "skill_id": "open_start_menu_experimental_v1", "button": GbaButton.START,
+                          "hold_frames": 1, "decision": "tutorial_start_menu_confirmed",
+                          "goal": "start_menu_visible", "precondition": "tutorial_start_opens_menu_visible"},
+    }[args.mode]
     run_dir = ROOT / ".local" / "runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     preflight_dir = run_dir / "preflight"
@@ -55,13 +75,16 @@ def main() -> int:
     report: dict = {
         "schema_version": "pg26-live-mission-v1", "run_id": run_id,
         "created_at_utc": datetime.now(timezone.utc).isoformat(), "mode": "VISION_ONLY",
-        "simulated": False, "mission": "open_title_start_menu_and_stop_before_save_selection",
+        "simulated": False,
+        "mission": mode_settings["mission"],
         "mission_outcome": "pending_visual_review",
-        "skill_id": "open_title_menu_experimental_v1", "rom_id": "rom-575ba876bc795f23",
+        "skill_id": mode_settings["skill_id"],
+        "rom_id": "rom-575ba876bc795f23",
         "rom_sha256_registry": "575ba876bc795f233febadc8e1fb2f95a732ef232812a233016d4dfc75256b5d",
         "game_code_expected": "AGB-BPRE", "emulator": "mGBA GUI Lua bridge 0.10.5",
-        "configuration": {"button": "START", "button_mask": int(GbaButton.START),
-                           "hold_frames": 15, "release_frames": 60,
+        "configuration": {"button": mode_settings["button"].name,
+                           "button_mask": int(mode_settings["button"]),
+                           "hold_frames": mode_settings["hold_frames"], "release_frames": 60,
                            "frame_budget": 60_000, "save_menu_selection": False},
         "external_data_sent": False, "observed_namespace_written": False,
     }
@@ -74,20 +97,25 @@ def main() -> int:
                             "backend": health.get("backend"), "simulated": health.get("simulated")}
         def capture_preflight(sequence: int) -> dict:
             frame = adapter.get_frame()
-            filename = f"title-before-{sequence:03d}.png"
+            prefix = "title-before" if args.mode == "title-start" else "tutorial-before"
+            filename = f"{prefix}-{sequence:03d}.png"
             (preflight_dir / filename).write_bytes(encode_rgb8_png(frame.width, frame.height, frame.pixels))
             digest = hashlib.sha256(frame.pixels).hexdigest()
+            evidence_prefix = "pg26-title-before-" if args.mode == "title-start" else "pg26-tutorial-before-"
             value = {"frame_index": frame.frame_index, "pixels_sha256": digest,
-                     "file": f"preflight/{filename}", "evidence_ref": "pg26-title-before-" + digest[:16],
+                     "file": f"preflight/{filename}", "evidence_ref": evidence_prefix + digest[:16],
                      "visual_review_required": True}
             report.setdefault("preflight_observations", []).append(value)
             return value
 
         latest = capture_preflight(0)
-        print(json.dumps({"status": "PREFLIGHT_READY", "frame_index": latest["frame_index"],
+        print(json.dumps({"status": "PREFLIGHT_READY", "mode": args.mode, "frame_index": latest["frame_index"],
                           "pixels_sha256": latest["pixels_sha256"],
                           "image": str(run_dir / latest["file"]),
-                          "instructions": "Review this frame. Use refresh signal for a new capture; authorize only if title is visible."}), flush=True)
+                          "instructions": ("Review this frame. Authorize only if the FireRed title is visible."
+                                           if args.mode == "title-start" else
+                                           "Review this frame and authorize only if the matching on-screen cue is visible: "
+                                           + mode_settings["decision"])}), flush=True)
         deadline = time.monotonic() + args.wait_timeout
         processed_refresh: set[str] = set()
         while time.monotonic() < deadline:
@@ -110,24 +138,28 @@ def main() -> int:
                 time.sleep(0.05)
                 continue
             authorization = json.loads(execute_path.read_text(encoding="utf-8"))
-            if authorization.get("decision") != "title_screen_confirmed" or authorization.get("evidence_ref") != latest["evidence_ref"]:
+            decision = mode_settings["decision"]
+            if authorization.get("decision") != decision or authorization.get("evidence_ref") != latest["evidence_ref"]:
                 report["authorization_rejected"] = {"reason": "decision or evidence_ref did not match latest preflight",
                                                      "evidence_ref_requested": authorization.get("evidence_ref"),
                                                      "latest_evidence_ref": latest["evidence_ref"]}
                 raise ValueError("execution authorization did not match latest reviewed frame")
-            skill = {"skill_id": "open_title_menu_experimental_v1",
-                     "preconditions": ["fire_red_title_visible:" + latest["pixels_sha256"][:16]],
-                     "effects": ["start_menu_visible"],
-                     "actions": [{"buttons": int(GbaButton.START), "frames": 15},
+            skill = {"skill_id": mode_settings["skill_id"],
+                     "preconditions": [mode_settings["precondition"] + ":" + latest["pixels_sha256"][:16]],
+                     "effects": [mode_settings["goal"]],
+                     "actions": [{"buttons": int(mode_settings["button"]),
+                                  "frames": mode_settings["hold_frames"]},
                                  {"buttons": 0, "frames": 60}],
-                     "cost": 75, "source": "experimental_skill_card", "simulated": False}
+                     "cost": mode_settings["hold_frames"] + 60,
+                     "source": "experimental_skill_card", "simulated": False}
+            goal_fact = mode_settings["goal"]
             plan = Planner().plan(observed_facts=skill["preconditions"],
-                                  goal_facts=["start_menu_visible"], skills=[skill],
+                                  goal_facts=[goal_fact], skills=[skill],
                                   max_depth=1, max_actions=2, max_frames=60_000)
-            request = create_action_request(plan, request_id="pg26-title-menu-action-001")
+            request = create_action_request(plan, request_id=run_id[:80] + "-action-001")
             report["plan"] = plan
             report["action_request"] = request
-            report["visual_precondition_review"] = {"reviewer": "operator", "decision": "title_screen_confirmed",
+            report["visual_precondition_review"] = {"reviewer": "operator", "decision": decision,
                                                     "evidence_ref": latest["evidence_ref"]}
             execution = SkillExecutor().execute(request, adapter,
                                                 evidence_dir=run_dir / "execution-evidence",

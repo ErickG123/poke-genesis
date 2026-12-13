@@ -1,9 +1,9 @@
 # Relatório PG-26 — Planejamento local e agentes híbridos
 
-- **Status:** PARTIAL; software planner, prior Ollama local sintético e execução auditada por adapter validados. Uma sequência real foi enviada ao jogo, mas o menu objetivo não foi observado. Comparação RL BLOCKED.
+- **Status:** PARTIAL; software planner, prior Ollama local sintético e execução auditada por adapter validados. START real foi enviado com precondition visual revisada, mas as capturas permaneceram no título. O executor não observou o menu nem alterou `observed`. Comparação RL BLOCKED.
 - **SPEC/ADR:** [SPEC-0026](../specifications/SPEC-0026-planejamento-hibrido.md), [ADR-0025](../adr/ADR-0025-hybrid-planner-and-llm-prior.md).
 - **Planner/prompt/mission:** [planner card](../skills/PG-26-planner-card.md), [prompt registry](../skills/PG-26-prompt-registry.md), [mission report](../skills/PG-26-mission-run-report.md).
-- **Evidência privada:** `.local/runs/run-pg26-validation-20261212/validation-run.json`; tentativa real e revisão visual em `.local/runs/run-pg26-live-title-menu-retry1-20261212/`.
+- **Evidência privada:** `.local/runs/run-pg26-validation-20261212/validation-run.json`; evidência START anterior em `.local/runs/run-pg26-live-title-menu-retry1-20261212/`; revisão visual mais recente em `.local/runs/run-pg26-live-title-menu-retry6-20261213/mission-report-reconciled.json`.
 
 ## Implementação
 
@@ -19,7 +19,7 @@ O Ollama local versão 0.34.2 já estava instalado, com `qwen2.5:3b` disponível
 
 ## Validação e limitações
 
-14 testes focados passaram; suíte workspace: 282 passaram, 2 skipped e 39 subtests. Ruff 0.16.0, `py_compile`, parse do schema JSON e `git diff --check` passaram. CLI de planner e prior e comparação sintética também foram exercitados. Comandos, versões, durações, exit codes e falhas estão em `.local/runs/run-pg26-validation-final-20261213/validation-run.json` e `development-attempts.md`. A tentativa real capturou precondição, enviou START por 15 frames e neutral por 2, e persistiu hashes; o menu não apareceu nos frames pós-ação. Uma tentativa adicional foi cancelada antes de qualquer input porque a interface de scripting não permitiu carregar o bridge. Tentativa inicial de fixture, erros de configuração de import, divergência temporal e OCR ruidoso permanecem documentados nos artefatos privados.
+14 testes focados passaram; suíte workspace do commit anterior: 282 passaram, 2 skipped e 39 subtests. Na validação deste follow-up: 14 testes focados e 6 subtests passaram; Ruff e `py_compile` passaram. Um pytest inicial sem `PYTHONPATH=python` falhou na coleta; a repetição com o path correto passou. Comandos, versões, durações, exit codes e falhas deste follow-up estão registrados no run manifest privado. CLI de planner/prior e comparação sintética também foram exercitados. A tentativa real mais recente revisada capturou título, enviou START por 15 frames e neutral por 60; o menu não apareceu. O runner agora suporta preflight hash-gated para título e páginas de tutorial; duas tentativas de START por 1 frame foram abortadas sem input porque a captura mostrava telas de tutorial, fora da precondition. A avaliação anterior de que a interface de scripting não permitia carregar scripts foi corrigida: o seletor carregou o path absoluto conferido do run. Tentativa inicial de fixture, erros de configuração de import, divergência temporal e OCR ruidoso permanecem documentados nos artefatos privados.
 
 | Critério | Resultado |
 |---|---|
@@ -30,8 +30,8 @@ O Ollama local versão 0.34.2 já estava instalado, com `qwen2.5:3b` disponível
 | OCR injection / hallucination / timeout | PASS de contrato e fixture; não prova robustez em distribuição real |
 | LLM vs planner simbólico | Comparação executada apenas em fixture e desempate; sem claim de desempenho |
 | RL baseline | BLOCKED; não há política elegível e tarefa comum |
-| MISSION-REAL | PARTIAL; ação real e evidência revisada existem, mas a transição do menu não foi observada e a skill não pode ser promovida |
+| MISSION-REAL | PARTIAL; ação START real e evidência revisada existem, mas a transição do menu não foi observada e a skill não pode ser promovida |
 
-Cobertura estruturada antes/depois não mudou: `observed=0/unknown` para mecânicas de gameplay. Capturas privadas de execução existem, mas não constituem transição bem-sucedida nem skill aceita. Nenhum save/menu item foi selecionado, e nenhum write da ROM/save foi solicitado.
+Cobertura estruturada antes/depois não mudou: `observed=0/unknown` para mecânicas de gameplay. A tela de título mostrou ciclos de demonstração e tutorial em capturas posteriores, mas elas não constituem observação de menu aberta pelo planner nem skill aceita. Nenhum save/menu item foi selecionado, e nenhum write da ROM/save foi solicitado.
 
-Para fechar a fase: repetir a tarefa até observar independentemente a abertura do menu em evidência pós-ação; então manter a skill experimental até revisão e provenance elegível. Para COMPARE-RL, PG-15 precisa fornecer baseline elegível e a tarefa/budget devem ser comuns. A tentativa repetida de 2026-12-13 foi abortada antes de input porque o mGBA não permitiu carregar o bridge. Até os dois gates serem satisfeitos, PG-26 permanece PARTIAL.
+Para fechar a fase: obter uma precondition estável e observar independentemente a abertura do menu em evidência pós-ação; então manter a skill experimental até revisão e provenance elegível. Para COMPARE-RL, PG-15 precisa fornecer baseline elegível e a tarefa/budget devem ser comuns. As tentativas de 1 frame foram canceladas no preflight sem input após captura de telas tutorial. Até os dois gates serem satisfeitos, PG-26 permanece PARTIAL.

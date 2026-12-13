@@ -2,7 +2,7 @@
 
 - **Status/data:** PARTIAL / 2026-12-13.
 - **Dependências:** PG-16/18/20/25 PARTIAL. Não há skill de gameplay aceita, transições reais de PG-25 nem policy RL elegível para comparação.
-- **Diagnóstico:** configuração HYBRID de produção permanece default deny. Runtime Ollama foi verificado apenas com fixture sintética. Executor local agora encaminha pedidos validados por adapter e possui uma tentativa real inconclusiva.
+- **Diagnóstico:** configuração HYBRID de produção permanece default deny. Runtime Ollama foi verificado apenas com fixture sintética. Executor local encaminha pedidos validados por adapter. Tentativas reais de título/tutorial estão registradas; nenhuma delas autoriza promover a skill do menu.
 - **Escopo:** planner simbólico local, checagem de preconditions, replan após falha, limites de ação, executor com provenance/artefatos e boundary estruturado opcional para proposta LLM. Nenhum modelo pode gerar ações ou gravar observed.
 
 ## Plano e critérios
@@ -22,13 +22,13 @@
 | PROV-01 | PASS de contrato — predicted effects não entram em observed; LLM não pode criar facts/actions |
 | OCR-INJECTION | PASS de contrato/integration smoke — OCR classificado como dado não confiável, sem tools; sem garantia contra ataques semânticos em missões reais |
 | COMPARE-RL | BLOCKED — não há política RL elegível ou missão comum com critérios pareados |
-| MISSION-REAL | PARTIAL — precondition revisada e START executado em mGBA real; menu não observado nos frames pós-ação. Skill não promovida |
+| MISSION-REAL | PARTIAL — START real (15 frames) aceito e capturado; a tela permaneceu no título, sem menu. Revisão seguinte mostrou que o título alterna com sequência demonstrativa; tentativa de toque de 1 frame foi abortada no preflight em tela tutorial. Skill não promovida |
 
 ## Validação executada
 
-Artefatos e comandos, versões, durações, códigos de saída e falhas de software estão em `.local/runs/run-pg26-validation-20261212/validation-run.json` e `development-attempts.md`. A execução mGBA e revisão visual estão em `.local/runs/run-pg26-live-title-menu-retry1-20261212/mission-report-reconciled.json` e `mission-visual-review-final.json`. A tentativa seguinte foi abortada antes de input porque a UI de scripting não permitiu carregar o bridge.
+Artefatos e comandos, versões, durações, códigos de saída e falhas de software estão em `.local/runs/run-pg26-validation-20261212/validation-run.json` e `development-attempts.md`. A tentativa START de 15 frames e capturas revisadas estão em `.local/runs/run-pg26-live-title-menu-retry6-20261213/mission-report-reconciled.json` e `mission-visual-review.json`. As tentativas retry4/retry5 e tap1/tap2 preservam seus relatórios brutos; retry4 capturou a animação de batalha da demonstração, retry5 foi cancelada antes da ação por limitação operacional do painel, e tap1/tap2 foram canceladas no preflight ao capturar páginas de tutorial em vez da tela de título. O carregamento foi realizado pelo seletor do mGBA com o path absoluto do run conferido no diálogo; a avaliação anterior de que o seletor estava indisponível foi corrigida.
 
 ## Histórico
 
 - 2026-12-12: planner, políticas e boundary pending-only implementados; 13 testes focados e suíte final 289 testes (1 skip); inferência local estruturada com Qwen concluída em fixture, sem dados externos.
-- 2026-12-13: executor auditado via adapter adicionado; teste de execução sintética e tentativa mGBA real registrados. START foi aceito em 15 frames, seguido de 2 frames neutral; menu não observado. 14 testes focados e suíte workspace 282/2 skips passaram; MISSION-REAL segue PARTIAL e COMPARE-RL BLOCKED.
+- 2026-12-13: executor auditado via adapter adicionado; teste de execução sintética e tentativa mGBA real registrados. START foi aceito em 15 frames, seguido de 60 frames neutral; menu não observado. O runner agora oferece modos com preflight hash-gated para título/tutorial e configura toque START de 1 frame; duas tentativas de toque foram abortadas sem input porque a captura já estava em tutorial. Validação focada atual: 14 testes e 6 subtests passaram; Ruff e py_compile passaram. MISSION-REAL segue PARTIAL e COMPARE-RL BLOCKED.
